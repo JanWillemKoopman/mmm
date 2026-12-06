@@ -12,8 +12,8 @@ Besluiten (zie mmm-workspace/discovery/answers.md):
 - website_bezoeken weggelaten (mediator)
 - weken: ISO-week, start maandag
 
-Draaien (heeft pandas + openpyxl nodig):
-    python3 -I scripts/prepare_udenhout.py
+Draaien:
+    .venv-mmm/bin/python scripts/prepare_udenhout.py
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def nl_number(s: pd.Series) -> pd.Series:
 
 
 def week_monday(dt: pd.Series) -> pd.Series:
-    return dt - pd.to_timedelta(dt.dt.dayofweek, unit="D")
+    return dt - pd.to_timedelta(dt.dt.day_of_week, unit="D")
 
 
 def online_channel(platform: str, campagne: str) -> str:
@@ -216,7 +216,7 @@ def main() -> int:
             model = year_media.loc[jaar, cols].sum()
             f = fy[(post, jaar)]
             rows.append({"post": post, "jaar": jaar, "dataset": round(model, 2), "factuur": round(f, 2),
-                         "verschil": round(model - f, 2), "verschil_pct": round(100 * (model - f) / f, 2)})
+                         "verschil": round(model - f, 2) + 0.0, "verschil_pct": round(100 * (model - f) / f, 2) + 0.0})
     rec = pd.DataFrame(rows)
     rec.to_csv(OUT / "aansluiting_facturen.csv", index=False)
     total = rec["dataset"].sum() / rec["factuur"].sum() - 1
