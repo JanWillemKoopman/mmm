@@ -1,7 +1,7 @@
 # mmm_ai: spelregels voor Claude
 
 Ontwikkelomgeving voor Marketing Mix Models (MMM) met PyMC (pymc-marketing).
-Voorlopig werken we alleen met **demodata** (`data/demo/`). Echte klantdata komt niet in deze repository.
+Voorlopig werken we alleen met **demodata** (`data/demo/`) en **fictieve proefdata van Van den Udenhout** (`data/udenhout/`). Echte klantdata komt niet in deze repository.
 
 ## Communicatie: voor wie schrijf je (gaat vóór alle andere stijlinstructies)
 
