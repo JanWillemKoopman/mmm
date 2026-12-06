@@ -84,7 +84,10 @@ def main() -> None:
             "test_end": str(df[spec.date_column][cut + horizon - 1].date()),
             "r2_train": m.get("r2_insample"),
             **{k: v for k, v in (m.get("holdout_fit") or {}).items()},
-            "roas": {ch: s["roas"] for ch, s in res["channel_summary"].items()},
+            # Kanalen zonder kosten (organisch) hebben geen ROAS.
+            "roas": {ch: s["roas"] for ch, s in res["channel_summary"].items() if s.get("roas")},
+            "kpi_kind": res.get("kpi_kind"),
+            "diagnostics": res.get("diagnostics"),
             "baseline_share": res.get("baseline_share"),
             "run_id": run_id,
         })
@@ -111,23 +114,37 @@ def main() -> None:
     lines = [f"# Time-slice cross-validation `{cv_id}`", "",
              f"{len(folds)} folds · eerste trainingsperiode {n_init} · horizon {horizon} · stap {step} · "
              f"sampler {sampler}", "",
-             "| Fold | Training t/m | Test | R² train | R² test | MAPE test |",
-             "|---|---|---|---|---|---|"]
+             "| Fold | Training t/m | Test | R² train | R² test | MAPE test | Divergenties | max R-hat | min ESS |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for f in folds:
         lines.append(f"| {f['fold']} | {f['train_end']} | {f['test_start']} – {f['test_end']} | "
                      f"{f['r2_train']:.3f} | {f.get('r2_holdout', float('nan')):.3f} | "
-                     f"{f.get('mape_holdout', float('nan')):.1%} |")
+                     f"{f.get('mape_holdout', float('nan')):.1%} | "
+                     f"{(f.get('diagnostics') or {}).get('divergences', '–')} | "
+                     f"{(f.get('diagnostics') or {}).get('max_rhat', float('nan')):.3f} | "
+                     f"{(f.get('diagnostics') or {}).get('min_ess', float('nan')):.0f} |")
     lines += ["", f"**Gemiddeld:** R² test {summary['r2_cv']:.3f}, MAPE test {summary['mape_cv']:.1%}, "
                   f"verschil train−test {summary.get('overfit_gap', float('nan')):.3f}", "",
-              "## ROAS per fold (gemiddelde [5% – 95%])", "",
+              ]
+    # Bij een niet-monetaire target (leads) is 'ROAS' = extra eenheden per euro; we tonen dan
+    # kosten per extra eenheid (1/ROAS), waarbij de 5%- en 95%-grens van plaats wisselen.
+    per_unit = folds and folds[0].get("kpi_kind") not in (None, "revenue", "monetary")
+    lines += [("## Kosten per extra eenheid per fold (1 / gemiddelde opbrengst per euro [90%-band])" if per_unit
+               else "## ROAS per fold (gemiddelde [5% – 95%])"), "",
               "| Kanaal | " + " | ".join(f"Fold {f['fold']}" for f in folds) + " |",
               "|---|" + "---|" * len(folds)]
     for ch in spec.channel_columns():
         cells = []
         for f in folds:
             r = f["roas"].get(ch)
-            cells.append(f"{r['mean']:.2f} [{r['p05']:.2f} – {r['p95']:.2f}]" if r else "–")
-        lines.append(f"| {ch} | " + " | ".join(cells) + " |")
+            if not r:
+                cells.append("–")
+            elif per_unit:
+                cells.append(f"€ {1 / r['mean']:.0f} [€ {1 / r['p95']:.0f} – € {1 / r['p05']:.0f}]")
+            else:
+                cells.append(f"{r['mean']:.2f} [{r['p05']:.2f} – {r['p95']:.2f}]")
+        if any(c != "–" for c in cells):
+            lines.append(f"| {ch} | " + " | ".join(cells) + " |")
     (out / "cv_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"\nCV_SUMMARY {out / 'cv_summary.json'}")
