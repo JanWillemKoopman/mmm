@@ -57,3 +57,14 @@ Let op: Robyn rekent anders. Het is niet Bayesiaans, gebruikt geen priors en gee
 - [ ] Robyn toevoegen aan de vergelijking (die ondersteunt nu alleen PyMC en Meridian), of eerst met de hand vergelijken
 
 Inschatting: 1 à 2 dagen. Dit is het meest foutgevoelige deel.
+
+## Doorlopend: begrijpelijke communicatie voor data-analisten
+
+Doelgroep: data-analisten zonder ervaring met MMM of diepgaande statistiekkennis (besluit 2026-12-06).
+
+- [x] Communicatieregels bovenaan `CLAUDE.md`: benoem en leg uit, eerst de conclusie, leg keuzes uit, vertaal intervallen, diagnostiek als oordeel
+- [x] Begrippenlijst `docs/begrippen.md`: elke vakterm met wat het is, waarom het ertoe doet en waar je op let
+- [x] Doelgroepblok bovenaan alle 11 agents (agent-mmm en PyMC Labs)
+- [ ] De rapporten die de Python-code maakt (`audit_report.md`, `diagnostics_report.md`, `prior_audit_report.md`, `cv_report.md`, rapporten voor directie en marketing) uitbreiden met een Nederlandse samenvatting in gewone taal bovenaan; de technische details blijven eronder staan
+- [ ] Een commando `/mmm-uitleg <begrip of bestand>` dat een term of rapport in gewone taal uitlegt
+- [ ] Na de eerste echte sessies: controleren of de antwoorden begrijpelijk zijn, en de regels en de begrippenlijst aanscherpen op basis van wat onduidelijk bleef
