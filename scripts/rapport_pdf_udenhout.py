@@ -363,6 +363,99 @@ def fig_cv_varianten():
     return save(fig, "10_cv_varianten")
 
 
+def fig_residuen(res, dates):
+    """Residuen over de tijd: agent-mmm noemt dit de nuttigste controle (patroon = iets mist)."""
+    s = res["series"]
+    r = np.array(s["actual"]) - np.array(s["expected_mean"])
+    gl = pd.Series(r).rolling(8, center=True, min_periods=4).mean().values
+    fig, ax = plt.subplots(figsize=(10, 2.9))
+    ax.axhline(0, color=AXIS, lw=0.8)
+    ax.bar(dates, r, width=5, color=np.where(r >= 0, GREEN, GREY), lw=0)
+    ax.plot(dates, gl, color=INK, lw=1.6, label="Gemiddelde over 8 weken")
+    miss = pd.Timestamp("2025-06-02")
+    ax.axvline(miss, color=ORANGE, lw=1, ls="--")
+    ax.set_ylabel("werkelijk − model (leads)")
+    datums(ax)
+    ax.legend(loc="upper left", fontsize=8.5)
+    return save(fig, "01b_residuen"), r
+
+
+def fig_aandeel(res):
+    """Aandeel in de leads met 90%-interval, inclusief basislijn (agent-mmm png_share)."""
+    cs = res["channel_summary"]
+    rijen = [("Basislijn", res["baseline_share"], GREY)]
+    rijen += sorted([(NAMEN[ch], cs[ch]["share"], GREEN) for ch in ALL_CH], key=lambda x: -x[1]["mean"])
+    fig, ax = plt.subplots(figsize=(10, 3.6))
+    for i, (naam, sh, kl) in enumerate(rijen):
+        ax.barh(i, sh["mean"] * 100, color=kl, height=0.6)
+        ax.plot([sh["p05"] * 100, sh["p95"] * 100], [i, i], color=INK, lw=1.2)
+        ax.text(sh["p95"] * 100 + 0.8, i, f"{nl(sh['mean'] * 100, 1)}%  ({nl(sh['p05'] * 100, 1)}–{nl(sh['p95'] * 100, 1)})",
+                va="center", fontsize=8, color=INK)
+    ax.set_yticks(range(len(rijen)), [r[0] for r in rijen])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 95)
+    ax.set_xlabel("aandeel in alle leads 2023–2025 (%)")
+    ax.grid(axis="y", visible=False)
+    return save(fig, "02b_aandeel")
+
+
+def fig_scatter(post, scale, fit):
+    """Wekelijkse besteding tegen wekelijkse bijdrage: laat zien waar de data ophoudt."""
+    cc = post["channel_contribution"].mean(("chain", "draw")) * scale
+    fig, axes = plt.subplots(2, 4, figsize=(10, 4.8))
+    for ax, ch in zip(axes.ravel(), PAID):
+        x = fit[ch].values
+        y = cc.sel(channel=ch).values
+        ax.scatter(x / 1000, y, s=9, color=GREEN, alpha=0.7, lw=0)
+        ax.axvline(x.max() / 1000, color=ORANGE, lw=1, ls="--")
+        ax.set_title(NAMEN[ch], fontsize=9.5)
+        ax.tick_params(labelsize=7.5)
+        ax.set_ylim(bottom=0)
+        ax.set_xlim(left=0)
+    axes.ravel()[-1].axis("off")
+    axes.ravel()[-1].text(0, 0.5, "x = besteding per week (× € 1.000)\ny = bijdrage in leads per week\n"
+                          "oranje = hoogste weekbesteding ooit:\nrechts daarvan heeft het model\ngeen data gezien",
+                          fontsize=8.5, color=MUTED, va="center")
+    fig.tight_layout()
+    return save(fig, "06b_scatter")
+
+
+def kansen(post, scale, fit):
+    """Kansuitspraken per kanaal uit de trekkingen: kosten per lead = besteding / bijdrage."""
+    cc = post["channel_contribution"].sum("date") * scale
+    cpl = {ch: fit[ch].sum() / cc.sel(channel=ch).values.ravel() for ch in PAID}
+    rijen = []
+    for ch in PAID:
+        c = cpl[ch]
+        goedkoper = "–" if ch == "occasionplatforms" else f"{nl((c < cpl['occasionplatforms']).mean() * 100)}%"
+        rijen.append([NAMEN[ch]] + [f"{nl((c < t).mean() * 100)}%" for t in (50, 100, 250)] + [goedkoper])
+    return rijen
+
+
+def fig_cv_stabiliteit(res):
+    """Kosten per lead per fold: blijft de schatting staan als er data bijkomt?"""
+    d = json.loads((WS / "cv" / CV_ID / "cv_summary.json").read_text())
+    cs = res["channel_summary"]
+    fig, axes = plt.subplots(1, 7, figsize=(10, 3.0), sharey=True, sharex=True)
+    for ax, ch in zip(axes, PAID):
+        pts = [(f"F{f['fold']}", f["roas"][ch]) for f in d["folds"]] + [("Eind", cs[ch]["roas"])]
+        for i, (lab, r) in enumerate(pts):
+            kl = GREEN_TEXT if lab == "Eind" else INK
+            ax.plot([1 / r["p95"], 1 / r["p05"]], [i, i], color=kl, lw=1.2)
+            ax.plot(1 / r["mean"], i, "o", color=kl, ms=4)
+        ax.set_xscale("log")
+        ax.set_title(NAMEN[ch], fontsize=8.5)
+        ax.tick_params(labelsize=7)
+        ax.set_yticks(range(len(pts)), [p[0] for p in pts])
+        ax.set_xlim(10, 20000)
+        ax.set_xticks([10, 100, 1000, 10000], ["10", "100", "1k", "10k"])
+        ax.xaxis.set_minor_formatter(plt.NullFormatter())
+    axes[0].invert_yaxis()
+    fig.supxlabel("kosten per lead (€, log-schaal)", fontsize=8.5, color=MUTED)
+    fig.tight_layout()
+    return save(fig, "10b_cv_stabiliteit")
+
+
 def diagnostiek(dt):
     import arviz as az
     post = dt["posterior"].to_dataset()
@@ -430,6 +523,12 @@ def main() -> int:
     f_pp = fig_prior_posterior(post, prior)
     f_cv, _ = fig_cv(res)
     f_cvv = fig_cv_varianten()
+    f_res, resid = fig_residuen(res, dates)
+    f_aan = fig_aandeel(res)
+    f_sca = fig_scatter(post, scale, fit)
+    kans_rijen = kansen(post, scale, fit)
+    f_cvs = fig_cv_stabiliteit(res)
+    sampler = json.loads((WS / "runs" / RUN / "metrics.json").read_text()).get("sampler_config", {})
 
     actual = np.array(res["series"]["actual"])
     exp = np.array(res["series"]["expected_mean"])
@@ -489,6 +588,16 @@ varieerden te weinig om hun effect scherp te bepalen.</li>
           "breed omdat hij ook de toevallige schommeling per week bevat.")}
 <p class="muted">agent-mmm noemt een R² van 0,375. Dat getal is per gesimuleerde reeks berekend, inclusief de
 toevallige ruis per week, en is daardoor stelselmatig lager. Het is niet te vergelijken met een gewone R².</p>
+<h3>Waar zit het model naast? Residuen over de tijd</h3>
+<p>Een <b>residu</b> is werkelijk min model, per week. Volgens agent-mmm is dit de nuttigste controle: losse uitschieters
+zijn normaal, maar een <b>patroon</b> (maandenlang te hoog, of elk jaar in dezelfde periode) wijst op iets dat het model mist,
+zoals een actie of een prijsverandering. De zwarte lijn moet rond nul blijven.</p>
+{fig_html(f_res, "Residu per week (groen = werkelijk hoger dan het model, grijs = lager) met het gemiddelde over 8 weken. "
+          f"Grootste afwijking: {nl(np.abs(resid).max())} leads. Oranje stippellijn = de ingevulde leadweek.")}
+<p>Wat valt op? In de eerste weken van 2023 zit het model te laag: het kent de doorwerking van media van vóór 2023 niet
+(dat is normaal bij het begin van een reeks). In het najaar van 2024 en rond augustus 2025 ligt de lijn een paar
+maanden aan één kant van nul. Dat kan een actie of marktbeweging zijn die niet in het model zit; de leaseprijs, die in
+het eindmodel ontbreekt, is een kandidaat. Verder blijft de lijn rond nul, dus het model mist geen groot structureel patroon.</p>
 
 <h2 class="page">2. Waar komen de leads vandaan? Basislijn en kanalen over de tijd</h2>
 <p><b>Ongeveer twee derde van de leads komt er hoe dan ook.</b> De basislijn (alles behalve media) is
@@ -501,6 +610,11 @@ komt van media en nieuwsbrief, vooral occasionplatforms en Google Search.</p>
 schaal. Let op de schaal: het startniveau is veruit het grootste deel.</p>
 {fig_html(f_bas, "Onderdelen van de basislijn. Het startniveau is vast; trend, seizoen en de stuurvariabelen bewegen "
           "eromheen. De seizoensgolf telt over een jaar op tot ongeveer nul.")}
+<h3>Aandeel per bron, met onzekerheid</h3>
+<p>Hetzelfde verhaal als één getal per bron, maar nu mét 90%-band. Let op het verschil tussen <b>grootte</b> en
+<b>rendement</b>: een groot aandeel zegt niet dat een kanaal goedkoop is (dat staat in paragraaf 6).</p>
+{fig_html(f_aan, "Aandeel in alle leads 2023–2025: balk = gemiddelde, zwarte lijn = 90%-band. De basislijn en de "
+          "media lenen van elkaar: is de basislijn hoger, dan zijn de kanalen samen kleiner.")}
 
 <h2 class="page">3. Wat doet elk kanaal over de tijd?</h2>
 <p>Per kanaal de geschatte bijdrage in leads per week (groene lijn). Grijs gearceerd zijn de weken waarin het kanaal
@@ -528,6 +642,12 @@ hoeveel leads per jaar het kanaal oplevert bij een andere besteding, terwijl de 
 <p>Een vlakke curve rond de huidige besteding betekent dat extra geld weinig oplevert; een steile curve dat er nog ruimte
 is. Omdat de vorm van de curve grotendeels uit de aanname vooraf komt (paragraaf 7), is de helling onzekerder dan het
 niveau.</p>
+<h3>Wat heeft het model echt gezien?</h3>
+<p>De curves hierboven zijn doorgetrokken. Hieronder elke week als punt: wat er werd uitgegeven en wat het model als
+bijdrage toekent. Waar de punten ophouden, houdt de kennis van het model op. Een kanaal met weinig verschillende
+bestedingen (bijvoorbeeld altijd aan of altijd uit) geeft weinig informatie over de vorm van de curve.</p>
+{fig_html(f_sca, "Besteding per week tegen bijdrage per week (gemiddelde van het model). De punten liggen op één lijn "
+          "omdat de bijdrage een vaste functie van de besteding is, met doorwerking uit eerdere weken als spreiding.")}
 
 <h2 class="page">6. Kosten per lead per kanaal</h2>
 <p>Het model rekent in leads per euro. Kosten per lead (CPL) is 1 gedeeld door dat getal, dus de onder- en bovenkant van
@@ -536,6 +656,11 @@ de band wisselen van plaats. <b>Kosten per extra lead</b> is de prijs van een le
           "oranje = kosten per extra lead. Groene band = valt helemaal onder € 100.")}
 {tabel(["Kanaal", "Uitgaven/jaar", "Leads/jaar (90%-band)", "Kosten per lead (90%-band)", "Per extra lead"],
        kanaal_rijen, rechts=(1, 2, 3, 4))}
+<h3>Hoe zeker is het? In kansen</h3>
+<p>Een band is lastig te gebruiken voor een besluit. Daarom ook als kans, rechtstreeks uit de {nl(d['chains'] * d['draws'])}
+trekkingen van het model: in welk deel van de trekkingen zijn de kosten per lead lager dan een drempel?</p>
+{tabel(["Kanaal", "P(CPL < € 50)", "P(CPL < € 100)", "P(CPL < € 250)", "P(goedkoper dan occasionplatforms)"],
+       kans_rijen, rechts=(1, 2, 3, 4))}
 <p>Alleen bij de occasionplatforms is de band smal genoeg om stellig te zijn. Bij Google Search loopt hij van zeer
 goedkoop tot matig. Bij radio, buitenreclame en YouTube is hij zeer breed.</p>
 
@@ -559,6 +684,11 @@ kwartaal voorspellen. Dat herhalen we 4 keer (folds), steeds een kwartaal verder
           "eindmodel geworden.")}
 <p>We sturen hier op de fout in leads (MAPE) en niet op R²: binnen 13 weken schommelen de leads weinig, dus een paar
 procent fout is al groot vergeleken met die spreiding en R² zakt dan onder nul.</p>
+<h3>Blijven de kosten per lead staan als er data bijkomt?</h3>
+<p>Elke fold is een model op minder data. Springt de schatting per fold heen en weer, dan is hij niet stabiel en hangt hij
+van toevallige weken af. Overlappen de banden, dan is er niets wezenlijks veranderd.</p>
+{fig_html(f_cvs, "Kosten per lead per kanaal in fold 1–4 (zwart) en in het eindmodel op alle data (groen), met 90%-band. "
+          "Logaritmische schaal: elke streep op de as is een factor.")}
 
 <h2 class="page">9. Is het rekenwerk betrouwbaar?</h2>
 <p><b>Ja.</b> {d['chains']} losse rekenrondes van elk {nl(d['draws'])} trekkingen komen op hetzelfde uit, nergens vloog
@@ -571,6 +701,10 @@ het rekenwerk uit de bocht, en er zijn ruim genoeg bruikbare trekkingen.</p>
     ["MCSE", "Hoeveel verschuiven de getallen door toeval in het rekenwerk?",
      f"max {nl(d['mcse'] * 100, 1)}% van de onzekerheid", "klein"],
 ], rechts=(2,))}
+<p class="muted">Instellingen van de sampler (het rekenprogramma, NUTS): {sampler.get('chains')} rekenrondes,
+{nl(sampler.get('tune', 0))} opwarmstappen die worden weggegooid, {nl(sampler.get('draws', 0))} trekkingen per ronde,
+target_accept {nl(sampler.get('target_accept', 0), 2)} (hoe voorzichtig de stapgrootte is; hoger = kleinere stappen, minder
+kans op uit de bocht vliegen, trager). De CV-folds draaiden met 1.500 opwarmstappen, 1.000 trekkingen en 0,95.</p>
 
 <h2>10. Keuzes en beperkingen</h2>
 <h3>Belangrijkste keuzes</h3>
