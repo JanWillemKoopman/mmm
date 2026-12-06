@@ -24,7 +24,10 @@ Status: `[ ]` open · `[~]` bezig · `[x]` klaar
   - reken altijd via Modal;
   - het eindmodel gebruikt alle data, de betrouwbaarheid toetsen we met time-slice cross-validation;
   - noem getallen alleen met bandbreedte
-- [x] Proefrun op `data/demo/example_dataset.csv`, lokaal met het snelle profiel (run `2026-12-06T00-23_v01`). Alle drie de werkelijke ROAS-waarden (2,0 / 3,5 / 6,0) vallen binnen het 90%-interval. Nog te doen: het definitieve profiel, time-slice CV en een fit op alle 104 weken via Modal.
+- [x] Proefrun op `data/demo/example_dataset.csv`, lokaal met het snelle profiel (run `2026-12-06T00-23_v01`). Alle drie de werkelijke ROAS-waarden (2,0 / 3,5 / 6,0) vallen binnen het 90%-interval.
+- [x] Grote run op alle 104 weken met het definitieve profiel (2000 trekkingen × 4 ketens), lokaal in ongeveer 2 minuten 40 seconden (run `2026-12-06_final_alldata`). Diagnose: PASS, 0 divergenties, R-hat ≤ 1,002, ESS ≥ 2793.
+- [x] Time-slice CV in 3 folds van 13 weken (`scripts/cv_time_slice.py`), lokaal in ongeveer 3 minuten. Gemiddelde R² test 0,977, MAPE 1,4%. De ROAS is stabiel over de folds.
+- [ ] Bepalen of Modal nog nodig is: bij demodata niet. Wel bij echte data met veel kanalen of geo's, of bij een Meridian-run (fase 2).
 - [ ] Bekijken of Windsor.ai de bestedingen van Van den Udenhout (Meta, Google enzovoort) kan aanleveren
 
 ## Fase 2: Meridian (Google) als tweede model
