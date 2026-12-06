@@ -1,6 +1,6 @@
 # Backlog: MMM-omgeving Van den Udenhout
 
-Plan: Claude Code (web) met de plugins agent-mmm en PyMC Labs. Het rekenwerk draait op Modal, de uitkomsten gaan naar Supabase (GEO, tabellen `website_mmm_*`).
+Plan: Claude Code (web), met eigen kopieën van agent-mmm en de PyMC Labs-skills in een privérepository, dus zonder plugins. Het rekenwerk draait op Modal, de uitkomsten gaan naar Supabase (GEO, tabellen `website_mmm_*`).
 Er gaat geen klantdata in deze openbare repository.
 
 Status: `[ ]` open · `[~]` bezig · `[x]` klaar
@@ -9,8 +9,12 @@ Status: `[ ]` open · `[~]` bezig · `[x]` klaar
 
 - [ ] Modal-token aanmaken en `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` in de omgevingsinstellingen zetten (dit doet de gebruiker zelf)
 - [ ] Privérepository `mmm-van-den-udenhout` aanmaken, met de datamap in `.gitignore`
-- [ ] Plugins vastleggen in `.claude/settings.json` en controleren of ze laden in de webomgeving
-  - Laden ze niet: de PyMC Labs-skills kopiëren naar `.claude/skills/` (dat mag, de licentie is MIT)
+- [ ] Alles kopiëren naar de privérepository, zonder plugins of externe afhankelijkheden (besluit 2026-12-06):
+  - agent-mmm (de gebruiker heeft toestemming): skills, commands, agents, `lib/`, `references/`, tests; de bron-commit en de toestemming vastleggen in `THIRD_PARTY.md`
+  - PyMC Labs `pymc-core` en `pymc-marketing` (MIT / Apache-2.0): skills, agents, commands en hooks, met de licentiebestanden erbij
+  - alles op een plek zetten waar Claude Code het automatisch laadt (`.claude/skills`, `.claude/commands`, `.claude/agents`)
+  - verwijzingen naar `${CLAUDE_PLUGIN_ROOT}` vervangen door paden binnen de repository, en ervoor zorgen dat `references/` gevonden wordt
+  - weghalen wat niet nodig is (voor later bewaren: Meridian en Robyn)
 - [ ] Testje met `modal run` om te zien of Modal vanuit de cloudsessie werkt
 - [ ] Versies vastzetten: de tests van agent-mmm draaien op pymc-marketing 1.2; als die falen, 1.1 gebruiken
 - [ ] `modal_fit.py` schrijven (opgezet zoals `mmm_sampler.py` in decision-lab)
