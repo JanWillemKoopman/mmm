@@ -58,7 +58,7 @@ Alles is gekopieerd, er worden geen plugins gebruikt. Wijzigingen ten opzichte v
    - De naslag is geschreven voor oudere versies: `mmm-api-reference` voor 1.1, de PyMC Labs-skills voor 1.2. In `.claude/rules/pymc-marketing.md` staat bovendien "1.2.0 vereist PyMC < 6.4". Die regel is achterhaald; de lock in deze repository gaat voor. Controleer bij twijfel een functie met `help()` of `inspect.signature()` in de geïnstalleerde versie, niet in de naslag.
 4. **Python-omgeving:** `.venv-mmm/bin/python` (de commando's lezen `$MMM_PYTHON`). Is die er niet, maak hem dan aan:
    `uv venv .venv-mmm --python 3.12 && uv pip install --python .venv-mmm/bin/python -r requirements-lock.txt -e .`
-5. **Rekenwerk:** het zware fitten gaat naar Modal (`modal_fit.py`, nog te bouwen), zodra de Modal-sleutels er zijn. Tot die tijd mag fitten lokaal, maar alleen op de demodata.
+5. **Rekenwerk:** het zware fitten gaat naar Modal (`modal_fit.py`, nog te bouwen), zodra de Modal-sleutels er zijn. Tot die tijd mag fitten lokaal, maar alleen op de demodata en de fictieve Udenhout-proefdata.
 6. **Validatie:** het eindmodel fit je op álle data. Hoe betrouwbaar het is, toets je met time-slice cross-validation.
 7. **Getallen:** noem alleen getallen die uit de uitvoer komen, altijd met hun interval (bijvoorbeeld het 90%-interval), en leg het interval uit in woorden (zie Communicatie, regel 4). Verzin geen getallen.
 8. **Opslag:** samenvattingen gaan naar Supabase-project GEO, in tabellen met het voorvoegsel `website_mmm_` en herkenbare kolomnamen. Raak andere tabellen in GEO niet aan.
