@@ -73,6 +73,16 @@ controls:
     category: other
     expected_sign: positive
     notes: "Alleen aan/uit; labels in de bron onbetrouwbaar."
+  - column: trend
+    label: Groeitrend (rechte lijn)
+    category: calendar
+    expected_sign: unconstrained
+    notes: "Leads groeien ca. 1.083 -> 1.177 -> 1.265 per week (2023-2025). Lineair: flexibele trend kan media-effect opslokken bij 156 weken."
+  - column: kerstperiode
+    label: Kerstperiode
+    category: calendar
+    expected_sign: negative
+    notes: "Weken die beginnen tussen 15 en 28 december; leads 15-22% lager dan omliggende weken."
   - column: ontbrekende_leadweek
     label: Ontbrekende leadweek (2-8 juni 2025)
     category: data_quality
@@ -80,7 +90,6 @@ controls:
     notes: "1 alleen in de week waarvan de leads ontbraken (gevuld met gemiddelde buurweken). Neemt die week uit de schatting."
 seasonality:
   yearly_fourier_modes: 2
-  holiday_country: NL
 geo:
   is_panel: false
 notes: >-

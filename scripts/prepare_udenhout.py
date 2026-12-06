@@ -194,12 +194,18 @@ def main() -> int:
              "die indicator vangt het verschil op, zodat deze week de schattingen per kanaal niet beinvloedt.")
         df.loc[w, "leads"] = fill
         df.loc[w, "ontbrekende_leadweek"] = 1
+    # Fase 6: lineaire trend (0 in de eerste week, 1 in de laatste) en kerstperiode.
+    df["trend"] = [i / (len(df) - 1) for i in range(len(df))]
+    md = df.index.month * 100 + df.index.day
+    df["kerstperiode"] = ((md >= 1215) & (md <= 1228)).astype(int)
+    note(f"Fase 6: trend toegevoegd (rechte lijn 0 -> 1) en kerstperiode "
+         f"(weken die beginnen tussen 15 en 28 december: {int(df['kerstperiode'].sum())} weken).")
     dropped = sorted(set(media.index) - set(weeks))
     if dropped:
         note(f"Venster: {len(dropped)} mediaweek(en) buiten {FIRST_WEEK.date()} t/m {LAST_WEEK.date()} "
              f"niet gebruikt: {[d.date().isoformat() for d in dropped]}.")
     df = df[["leads", *channels, "nieuwsbrief_verzonden", "leaseprijs_index",
-             "concurrent_bestedingen", "voorraad_occasions", "showroom_actie", "ontbrekende_leadweek"]].round(2)
+             "concurrent_bestedingen", "voorraad_occasions", "showroom_actie", "ontbrekende_leadweek", "trend", "kerstperiode"]].round(4)
 
     gaps = df.isna().sum()
     if gaps.any():

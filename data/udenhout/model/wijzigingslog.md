@@ -1,6 +1,6 @@
 # Wijzigingslog weekdataset Van den Udenhout
 
-Gemaakt door `scripts/prepare_udenhout.py` uit `data/udenhout/raw/`. Resultaat: 156 weken × 14 kolommen.
+Gemaakt door `scripts/prepare_udenhout.py` uit `data/udenhout/raw/`. Resultaat: 156 weken × 16 kolommen.
 
 - Online: 56 exact dubbele regels verwijderd (maart 2024).
 - Online: testcampagne verwijderd (21 regels, € 75.18).
@@ -18,4 +18,5 @@ Gemaakt door `scripts/prepare_udenhout.py` uit `data/udenhout/raw/`. Resultaat: 
 - Overig: showroom_actie als aan/uit (1 in 16 weken); labels genegeerd.
 - Overig: website_bezoeken weggelaten (mediator).
 - Leads: week 2025-06-02 ontbreekt in de CRM-export (exportfout). Gevuld met het gemiddelde van de buurweken (1324 en 1185 -> 1254) plus indicator ontbrekende_leadweek = 1; die indicator vangt het verschil op, zodat deze week de schattingen per kanaal niet beinvloedt.
+- Fase 6: trend toegevoegd (rechte lijn 0 -> 1) en kerstperiode (weken die beginnen tussen 15 en 28 december: 6 weken).
 - Aansluiting: totaal dataset vs. facturen 2023-2025: -0.00% (grootste afwijking per post/jaar: 7.56%). Resterende verschillen komen door weken die over een jaargrens lopen.
