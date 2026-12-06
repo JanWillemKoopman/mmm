@@ -1,0 +1,49 @@
+# Backlog: MMM-omgeving Van den Udenhout
+
+Plan: Claude Code (web) met de plugins agent-mmm en PyMC Labs. Het rekenwerk draait op Modal, de uitkomsten gaan naar Supabase (GEO, tabellen `website_mmm_*`).
+Er gaat geen klantdata in deze openbare repository.
+
+Status: `[ ]` open · `[~]` bezig · `[x]` klaar
+
+## Fase 1: basis met PyMC (nu)
+
+- [ ] Modal-token aanmaken en `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` in de omgevingsinstellingen zetten (dit doet de gebruiker zelf)
+- [ ] Privérepository `mmm-van-den-udenhout` aanmaken, met de datamap in `.gitignore`
+- [ ] Plugins vastleggen in `.claude/settings.json` en controleren of ze laden in de webomgeving
+  - Laden ze niet: de PyMC Labs-skills kopiëren naar `.claude/skills/` (dat mag, de licentie is MIT)
+- [ ] Testje met `modal run` om te zien of Modal vanuit de cloudsessie werkt
+- [ ] Versies vastzetten: de tests van agent-mmm draaien op pymc-marketing 1.2; als die falen, 1.1 gebruiken
+- [ ] `modal_fit.py` schrijven (opgezet zoals `mmm_sampler.py` in decision-lab)
+- [ ] Supabase-tabellen aanmaken: `website_mmm_stappen`, `_specs`, `_runs`, `_kanaalresultaten`, `_budgetplannen`
+- [ ] `CLAUDE.md` met spelregels schrijven:
+  - stop bij elke stap;
+  - reken altijd via Modal;
+  - het eindmodel gebruikt alle data, de betrouwbaarheid toetsen we met time-slice cross-validation;
+  - noem getallen alleen met bandbreedte
+- [ ] Proefrun op de voorbeelddata van decision-lab (104 weken, ROAS 2,0 / 3,5 / 6,0) en controleren of het model die waarden terugvindt
+- [ ] Bekijken of Windsor.ai de bestedingen van Van den Udenhout (Meta, Google enzovoort) kan aanleveren
+
+## Fase 2: Meridian (Google) als tweede model
+
+Doel: twee Bayesiaanse modellen op dezelfde invoer en dezelfde testperiode, en die met elkaar vergelijken via `/mmm-compare`.
+Zijn ze het eens met smalle bandbreedtes, dan is dat getal betrouwbaar. Zijn ze het oneens, dan is dat kanaal een kandidaat voor een test.
+
+- [ ] Een aparte Modal-omgeving voor Meridian, met JAX/TensorFlow (dat botst met PyMC, dus niet in dezelfde omgeving)
+- [ ] Uitzoeken welke Meridian-versie werkt: agent-mmm noemt zowel 1.8 als 2.2
+- [ ] `meridian_runner.py` van agent-mmm via Modal draaien, met dezelfde spec en dezelfde testperiode
+- [ ] PyMC en Meridian tegelijk laten draaien op Modal
+- [ ] `/mmm-compare` uitvoeren en de vergelijking opslaan in Supabase
+
+Inschatting: ongeveer een halve dag. Weinig risico.
+
+## Fase 3: Robyn (Meta), optioneel
+
+Alleen oppakken als het echt nodig is, bijvoorbeeld omdat een opdrachtgever erom vraagt.
+Let op: Robyn rekent anders. Het is niet Bayesiaans, gebruikt geen priors en geeft geen echte bandbreedtes. Vergelijken met PyMC en Meridian kan daarom alleen met de nodige voorzichtigheid.
+
+- [ ] Een Modal-omgeving met R, Robyn (CRAN) en Nevergrad
+- [ ] Het R-script draaien dat agent-mmm maakt (`/mmm-build`); agent-mmm draait het zelf niet
+- [ ] Een omzetter schrijven van de Robyn-uitkomst naar `results.json` (die ontbreekt in agent-mmm)
+- [ ] Robyn toevoegen aan de vergelijking (die ondersteunt nu alleen PyMC en Meridian), of eerst met de hand vergelijken
+
+Inschatting: 1 à 2 dagen. Dit is het meest foutgevoelige deel.
