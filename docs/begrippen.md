@@ -90,7 +90,7 @@ De Engelse term staat erbij, zodat je hem herkent in de uitvoer en kunt opzoeken
 
 ### Fitten / samplen (fit, sampling, MCMC, NUTS)
 - **Wat:** de computer probeert duizenden mogelijke combinaties van waarden uit en houdt vooral de combinaties die goed bij de data passen. Die verzameling vormt de posterior. *MCMC* is de naam van de methode, *NUTS* het specifieke algoritme.
-- **Waarom:** zo ontstaan de bandbreedtes. Het kost rekentijd, daarom draait het eventueel op Modal.
+- **Waarom:** zo ontstaan de bandbreedtes. Het kost rekentijd. Is een model te zwaar voor de sessie, dan raadt Claude Modal aan (extra rekenkracht in de cloud, betaald per minuut).
 
 ### Keten, trekkingen, opwarmen (chains, draws, tune)
 - **Wat:** het rekenwerk loopt meestal 4 keer los van elkaar (4 **ketens**). Elke keten "warmt eerst op" (**tune**): die stappen worden weggegooid. Daarna bewaart hij een aantal **trekkingen** (**draws**), bijvoorbeeld 2000.

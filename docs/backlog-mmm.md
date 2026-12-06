@@ -15,19 +15,19 @@ Status: `[ ]` open · `[~]` bezig · `[x]` klaar
   - alles op een plek zetten waar Claude Code het automatisch laadt (`.claude/skills`, `.claude/commands`, `.claude/agents`)
   - verwijzingen naar `${CLAUDE_PLUGIN_ROOT}` vervangen door paden binnen de repository, en ervoor zorgen dat `references/` gevonden wordt
   - weghalen wat niet nodig is (voor later bewaren: Meridian en Robyn)
-- [ ] Testje met `modal run` om te zien of Modal vanuit de cloudsessie werkt
+- [ ] Testje met `modal run` om te zien of Modal vanuit de cloudsessie werkt (`/mmm-modal-inrichten`, stap 3 en 4; api.modal.com is bereikbaar, een echte run wacht op een account)
 - [x] Versies vastzetten: pymc-marketing 1.5.0, PyMC 6.4.0 en ArviZ 1.3.0 (`requirements-lock.txt`). Alle 578 tests slagen.
-- [ ] `modal_fit.py` schrijven (opgezet zoals `mmm_sampler.py` in decision-lab)
+- [x] `scripts/modal_fit.py` geschreven: dezelfde fit op Modal, met de versies uit de lock. Het rekendeel is lokaal getest; een echte Modal-run nog niet.
 - [ ] Supabase-tabellen aanmaken: `website_mmm_stappen`, `_specs`, `_runs`, `_kanaalresultaten`, `_budgetplannen`
 - [x] `CLAUDE.md` met spelregels schrijven:
   - stop bij elke stap;
-  - reken altijd via Modal;
+  - reken in de sessie; Modal alleen als de rekenkrachtcheck (`lib/mmm_ai/rekenkracht.py`) dat aanraadt (aangepast 2026-12-06);
   - het eindmodel gebruikt alle data, de betrouwbaarheid toetsen we met time-slice cross-validation;
   - noem getallen alleen met bandbreedte
 - [x] Proefrun op `data/demo/example_dataset.csv`, lokaal met het snelle profiel (run `2026-12-06T00-23_v01`). Alle drie de werkelijke ROAS-waarden (2,0 / 3,5 / 6,0) vallen binnen het 90%-interval.
 - [x] Grote run op alle 104 weken met het definitieve profiel (2000 trekkingen × 4 ketens), lokaal in ongeveer 2 minuten 40 seconden (run `2026-12-06_final_alldata`). Diagnose: PASS, 0 divergenties, R-hat ≤ 1,002, ESS ≥ 2793.
 - [x] Time-slice CV in 3 folds van 13 weken (`scripts/cv_time_slice.py`), lokaal in ongeveer 3 minuten. Gemiddelde R² test 0,977, MAPE 1,4%. De ROAS is stabiel over de folds.
-- [ ] Bepalen of Modal nog nodig is: bij demodata niet. Wel bij echte data met veel kanalen of geo's, of bij een Meridian-run (fase 2).
+- [x] Bepalen of Modal nog nodig is: alleen als de rekenkrachtcheck vóór een fit "modal" zegt (te weinig tijd, geheugen of schijf in de sessie), bijvoorbeeld bij data per regio of veel fits achter elkaar.
 - [ ] Bekijken of Windsor.ai de bestedingen van Van den Udenhout (Meta, Google enzovoort) kan aanleveren
 
 ## Fase 2: Meridian (Google) als tweede model

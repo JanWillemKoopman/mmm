@@ -15,7 +15,14 @@ Run the tournament + posterior-informed refinement loop.
    - "How many variants per round? (default: 4)"
 
 3. Explain what will happen:
-   > I'll run [rounds × variants] model configurations, score each on CV R² × (1 − overfit gap) × convergence × plausibility, then use the best model's posterior to tighten priors for the next round. Each round takes [rounds × variants × ~15min] minutes approximately.
+   > I'll run [rounds × variants] model configurations, score each on CV R² × (1 − overfit gap) × convergence × plausibility, then use the best model's posterior to tighten priors for the next round.
+
+   Give the time from the compute check, not a guess:
+   ```bash
+   python3 -I lib/mmm_ai/rekenkracht.py check --profiel cv --runs ROUNDS_X_VARIANTS_X_FOLDS
+   ```
+   `achtergrond` → run in the background and say how long; `modal` → stop and recommend
+   Modal as in `/mmm-model-doorrekenen` step 3b, or fewer rounds/variants.
 
 4. Run the tournament:
    ```bash

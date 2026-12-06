@@ -16,6 +16,7 @@ CLI::
     python3 -I lib/mmm_ai/projecten.py migreer --klant "Naam" [--soort ...]   # bestaande mmm-workspace/ omzetten
     python3 -I lib/mmm_ai/projecten.py sql-opslaan [--kort]                  # SQL voor Supabase (actief project)
     python3 -I lib/mmm_ai/projecten.py herstel BUNDEL.json                    # project terugzetten uit Supabase
+    python3 -I lib/mmm_ai/projecten.py instellingen [--modal]                 # persoonlijke instellingen
 """
 from __future__ import annotations
 
@@ -38,6 +39,7 @@ from mmm_ai.project_scan import LAATSTE_STAP, SIMPEL, STAGES  # noqa: E402
 PROJECTEN = "mmm-projecten"
 WORKSPACE = "mmm-workspace"
 META = "project.json"
+INSTELLINGEN = "mmm-instellingen.json"  # per user, git-ignored
 SOORTEN = ("fictief", "demo", "echt")
 # Supabase SQL: functions created by migration website_mmm_projecten (see sql/website_mmm_projecten.sql).
 SQL_OVERZICHT = "select * from website_mmm_overzicht();"
@@ -312,6 +314,29 @@ def herstel(base: Path, b: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# Per-user settings (never in git)
+# --------------------------------------------------------------------------- #
+def lees_instellingen(base: Path) -> dict:
+    p = base / INSTELLINGEN
+    try:
+        data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except (OSError, ValueError):
+        data = {}
+    return data if isinstance(data, dict) else {}
+
+
+def schrijf_instellingen(base: Path, **wijzig) -> dict:
+    data = lees_instellingen(base) | wijzig
+    (base / INSTELLINGEN).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return data
+
+
+def supabase_project(base: Path) -> str | None:
+    """The user's Supabase project id, or None when Supabase is not used."""
+    return lees_instellingen(base).get("supabase_project_id") or None
+
+
+# --------------------------------------------------------------------------- #
 # CLI
 # --------------------------------------------------------------------------- #
 def _md(rows: list[dict], base: Path) -> str:
@@ -343,6 +368,8 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("sql-opslaan"); a.add_argument("--kort", action="store_true")
     a = sub.add_parser("herstel"); a.add_argument("bundel")
     sub.add_parser("sql-overzicht")
+    a = sub.add_parser("instellingen")
+    a.add_argument("--modal", action="store_true", help="Modal is ingericht (/mmm-modal-inrichten)")
     args = ap.parse_args(argv)
     base = Path(args.base).resolve()
 
@@ -366,6 +393,9 @@ def main(argv: list[str] | None = None) -> int:
         b = json.loads(Path(args.bundel).read_text(encoding="utf-8"))
         m = herstel(base, b)
         print(f"Project '{m['slug']}' teruggezet uit Supabase en geopend. Lees {PROJECTEN}/{m['slug']}/HERSTELD.md.")
+    elif args.cmd == "instellingen":
+        data = schrijf_instellingen(base, modal_ingericht_op=_nu()) if args.modal else lees_instellingen(base)
+        print(json.dumps(data, indent=2, ensure_ascii=False))
     return 0
 
 

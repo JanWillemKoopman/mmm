@@ -25,6 +25,15 @@ the target framework cannot express.
 
 ---
 
+## Rekenkracht (mmm-ai)
+
+Before every fit, run `python3 -I lib/mmm_ai/rekenkracht.py check --profiel P --runs N` and
+obey it: `hier` → run; `achtergrond` → run in the background and report the expected minutes;
+`modal` → do not run it here. Return to the main conversation that this session has too little
+compute, why (time, memory or disk), and that Modal is recommended (`/mmm-modal-inrichten`, then
+`scripts/modal_fit.py`). After a killed or timed-out fit, run `rekenkracht.py na-fout` and report
+its verdict. Never start a Modal run yourself: it costs money and needs the user's agreement.
+
 ## Pipeline
 
 ```python

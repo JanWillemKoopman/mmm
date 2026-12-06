@@ -204,6 +204,15 @@ down before it runs.*
   (nothing modelled before the dataset is agreed).
 * **Check what comes back** before passing it on.
 
+## Compute: this session first, Modal when it is not enough
+
+mmm-ai is made for Claude Code on the web: everything runs inside this session. Before every
+fit (stages 7 to 11, and CV) run `python3 -I lib/mmm_ai/rekenkracht.py check --profiel P --runs N`.
+`hier` → go; `achtergrond` → run in the background and tell the user how long; `modal` → stop and
+recommend Modal clearly (`/mmm-modal-inrichten`, then `scripts/modal_fit.py`), with the lighter
+alternatives in one sentence. After a fit is killed or runs out of time, run `rekenkracht.py
+na-fout`; recommend Modal only when it says so.
+
 ## When a stage fails
 
 Moving backwards is the correct response.

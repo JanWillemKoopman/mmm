@@ -13,10 +13,19 @@ FIT_COMMAND_RE = re.compile(
     re.IGNORECASE,
 )
 
-FIT_SCRIPT_HINT_RE = re.compile(
-    r"(?:python3?|pixi\s+run|uv\s+run)\b.*(?:fit|sample|train|mmm|clv|model).*\.py\b",
-    re.IGNORECASE,
-)
+# A command that runs a Python script whose *file name* suggests fitting. Matching on the
+# file name (not the whole command line) avoids treating test runs or helper scripts in a
+# folder such as lib/mmm_ai/ as model fits.
+RUNNER_RE = re.compile(r"(?:python[\d.]*|pixi\s+run|uv\s+run|\$\{?PY\}?|\$\{?MER\}?)\b", re.IGNORECASE)
+SCRIPT_NAME_RE = re.compile(r"([\w.-]+)\.py\b")
+FIT_NAME_RE = re.compile(r"fit|sample|train|runner|iter_loop|cv_time_slice", re.IGNORECASE)
+TEST_RUN_RE = re.compile(r"\bpytest\b|\bunittest\b")
+
+
+def _looks_like_fit_script(cmd: str) -> bool:
+    if TEST_RUN_RE.search(cmd) or not RUNNER_RE.search(cmd):
+        return False
+    return any(FIT_NAME_RE.search(name) for name in SCRIPT_NAME_RE.findall(cmd))
 
 DIAGNOSTIC_RE = re.compile(
     r"\b(?:az\.summary|arviz\.summary|arviz_stats|az\.rhat|az\.ess|az\.bfmi|az\.plot_trace|az\.plot_rank|"
@@ -44,7 +53,7 @@ def record_workflow_activity(
 
     saw_fit = bool(
         FIT_COMMAND_RE.search(text_cmd)
-        or (FIT_SCRIPT_HINT_RE.search(text_cmd) and not event.tool_error)
+        or (_looks_like_fit_script(text_cmd) and not event.tool_error)
         or re.search(r"Sampling\s+\d+\s+chains", text_out)
     )
     saw_diag = bool(DIAGNOSTIC_RE.search(combined))

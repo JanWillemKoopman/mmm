@@ -22,6 +22,7 @@ Overgenomen code staat in deze repository zelf, zodat ze niet afhankelijk is van
   - `.claude/hooks/pymc/pymc_hooks/env_probe.py`: zoekt ook in `.venv-mmm`, anders controleerde de versiebewaker de Python van het systeem
   - `.claude/rules/pymc-marketing.md`: de versieregel ("1.2.0 vereist PyMC < 6.4") vervangen door de versies uit `requirements-lock.txt`
   - `pymc-mmm` (voorheen `pymc-marketing-mmm`) en `mmm-pymc-marketing-naslag`: een waarschuwing dat ze voor een oudere versie zijn geschreven
+  - `.claude/hooks/pymc/pymc_hooks/workflow_guard.py`: een fit wordt alleen herkend aan de naam van het script (fit, sample, train, runner), niet meer aan elk Pythoncommando met "mmm" of "model" erin; testruns tellen niet mee
   - niet gebruikte skills verwijderd: `pymc-marketing-clv`, `pymc-marketing-choice`, `bambi-modeling`, `nutpie-sampling`, `pytensor-workflows`, met hun regels in `.claude/rules/`
 
 ## PyMC Labs: decision-lab

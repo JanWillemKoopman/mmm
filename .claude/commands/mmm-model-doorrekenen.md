@@ -19,6 +19,22 @@ Run the full fit pipeline: build → prior predictive check → lift-test calibr
    iteration, or `final` (2000 / 3000 / 4 at target_accept 0.97) for anything that will
    move budget. Default: quick."
 
+3b. **Check the compute first** (always, before every fit; read-only, takes a second):
+   ```bash
+   python3 -I lib/mmm_ai/rekenkracht.py check --profiel PROFILE --runs N
+   ```
+   (`--runs` = how many fits in a row, e.g. variants x CV folds.) Act on the verdict:
+   - `hier` → run it as below.
+   - `achtergrond` → run it in the background (it takes longer than a command may run in the
+     foreground) and tell the user beforehand, in one sentence, how many minutes to expect.
+   - `modal` → do not start it here. Tell the user clearly, in plain words, that this session
+     has too little compute for this model and why (time, memory or disk), and recommend Modal:
+     `/mmm-modal-inrichten` once, then
+     `uvx --from modal modal run scripts/modal_fit.py --profiel PROFILE`. Offer the alternatives
+     in one sentence (a lighter profile, fewer runs, fewer regions). When Modal is already set
+     up (`projecten.py instellingen` shows `modal_ingericht_op`), go straight to the Modal run
+     after the user agrees.
+
 4. Run the pymc-marketing fit:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
@@ -85,7 +101,10 @@ Run the full fit pipeline: build → prior predictive check → lift-test calibr
    - **Divergences** → raise `target_accept`; if they persist the geometry is the problem,
      usually a channel with almost no spend variation. That is a specification fix.
    - **Low ESS** → more draws.
-   - **Memory** → fewer chains, or fewer geos while validating the pipeline.
+   - **Killed, out of memory, or out of time** → classify it:
+     `python3 -I lib/mmm_ai/rekenkracht.py na-fout --exit-code CODE --log LOGFILE`.
+     If it says `"modal": true`, recommend Modal exactly as in step 3b; otherwise it is not a
+     compute problem and Modal will not help.
    - **`ValueError: cannot write NetCDF files`** → `pip install h5netcdf`. The model fitted
      fine; only the save failed.
 

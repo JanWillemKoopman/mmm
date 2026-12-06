@@ -1,6 +1,6 @@
 # mmm_ai: spelregels voor Claude
 
-Ontwikkelomgeving voor Marketing Mix Models (MMM) met PyMC (pymc-marketing).
+Ontwikkelomgeving voor Marketing Mix Models (MMM) met PyMC (pymc-marketing). Gemaakt voor **Claude Code op het web** (claude.ai/code): alles draait in de sessie. Alleen als het rekenwerk te zwaar wordt, raadt Claude Modal aan (zie regel 5).
 Voorlopig werken we alleen met **demodata** (`data/demo/`) en **fictieve proefdata van Van den Udenhout** (`data/udenhout/`). Echte klantdata komt niet in deze repository.
 
 ## Communicatie: MMM voor beginners (gaat vóór alle andere stijlinstructies)
@@ -66,12 +66,14 @@ Elk bericht aan de gebruiker heeft deze vorm. Zo weet de gebruiker altijd waar h
 | `.claude/hooks/pymc/` | Bewakers die waarschuwen voor verkeerde PyMC-code | PyMC Labs |
 | `lib/mmm_ai/` | De Python-code (data, model, diagnose, budget, rapporten) | eigen |
 | `references/` | Catalogi met priors en controlevariabelen, plus onderzoeksbronnen | eigen |
-| `tests/` | 591 tests | eigen |
+| `tests/` | 602 tests | eigen |
 | `data/demo/example_dataset.csv` | 104 weken synthetische data met bekende uitkomst | decision-lab |
 | `third_party/` | Licenties en het Modal-voorbeeld | zie `THIRD_PARTY.md` |
 | `docs/begrippen.md` | Begrippenlijst in gewone taal | eigen |
 | `docs/stappenplan.md` | De 15 stappen in gewone taal, plus de welkomsttekst voor een nieuw project | eigen |
 | `scripts/cv_time_slice.py` | Time-slice cross-validation | eigen |
+| `lib/mmm_ai/rekenkracht.py` | Schat vóór elke fit of de sessie genoeg rekenkracht heeft, anders advies Modal | eigen |
+| `scripts/modal_fit.py` + `/mmm-modal-inrichten` | Dezelfde fit op Modal, alleen als het nodig is | eigen |
 | `mmm-projecten/<klant>/` | Eén map per klant (model). `mmm-workspace` verwijst naar het actieve project. Niet in git. | lokaal |
 | `lib/mmm_ai/projecten.py` | Projecten per klant: lijst, nieuw, open, omzetten, opslaan in en terugzetten uit Supabase | eigen |
 | `sql/website_mmm_projecten.sql` | De tabellen en functies in Supabase GEO voor de projecten | eigen |
@@ -90,7 +92,11 @@ Onderdelen met herkomst "eigen" zijn deels afgeleid van een extern open-sourcepr
    - De naslag is geschreven voor oudere versies: `mmm-pymc-marketing-naslag` voor 1.1, de PyMC Labs-skills voor 1.2. Beide hebben bovenaan een waarschuwing; de lock in deze repository gaat voor. Controleer bij twijfel een functie met `help()` of `inspect.signature()` in de geïnstalleerde versie, niet in de naslag.
 4. **Python-omgeving:** `.venv-mmm/bin/python` (de commando's lezen `$MMM_PYTHON`). Is die er niet, maak hem dan aan:
    `uv venv .venv-mmm --python 3.12 && uv pip install --python .venv-mmm/bin/python -r requirements-lock.txt -e .`
-5. **Rekenwerk:** het zware fitten gaat naar Modal (`modal_fit.py`, nog te bouwen), zodra de Modal-sleutels er zijn. Tot die tijd mag fitten lokaal, maar alleen op de demodata en de fictieve Udenhout-proefdata.
+5. **Rekenwerk: eerst in Claude Code, Modal alleen als het niet past.** mmm-ai is gemaakt voor Claude Code op het web (claude.ai/code): alles draait in de sessie. Vóór elke fit draai je `python3 -I lib/mmm_ai/rekenkracht.py check --profiel P --runs N`.
+   - `hier`: gewoon rekenen. `achtergrond`: op de achtergrond rekenen en vooraf zeggen hoeveel minuten het duurt.
+   - `modal`: niet hier starten. Zeg duidelijk dat de sessie te weinig rekenkracht heeft en waarom (tijd, geheugen of schijf), en raad Modal aan: eenmalig `/mmm-modal-inrichten`, daarna `scripts/modal_fit.py`. Noem in één zin de lichtere alternatieven (lichter profiel, minder runs, minder regio's).
+   - Stopt een fit door te weinig geheugen of tijd: `rekenkracht.py na-fout`. Raad Modal alleen aan als die dat zegt.
+   - Start nooit een Modal-run zonder akkoord: het kost geld.
 6. **Validatie:** het eindmodel fit je op álle data. Hoe betrouwbaar het is, toets je met time-slice cross-validation.
 7. **Getallen:** noem alleen getallen die uit de uitvoer komen, altijd met hun interval (bijvoorbeeld het 90%-interval), en leg het interval uit in woorden (zie Communicatie, regel 5). Verzin geen getallen.
 8. **Opslag:** samenvattingen gaan naar Supabase-project GEO, in tabellen met het voorvoegsel `website_mmm_` en herkenbare kolomnamen. Raak andere tabellen in GEO niet aan.
@@ -98,7 +104,7 @@ Onderdelen met herkomst "eigen" zijn deels afgeleid van een extern open-sourcepr
    - Na elke poort: `projecten.py sql-opslaan` en de SQL via de Supabase-connector uitvoeren (zie `/mmm-starten`, stap 0 en 5).
    - **Begin van elke sessie:** laat in je eerste antwoord het overzicht van de gevonden modellen zien (lokaal plus `select * from website_mmm_overzicht();`) en vraag of de gebruiker verder wil met een model of een nieuw model wil maken voor een klant. De SessionStart-hook herinnert je hieraan.
 9. **Demodata als toets:** de bekende ROAS is paid_search 2,0, social 3,5 en email 6,0. Een nieuwe opzet moet die waarden binnen de intervallen terugvinden.
-10. **Geen geheimen in de repository.** Modal-tokens en Supabase-sleutels horen alleen in de omgevingsinstellingen of in Modal Secrets.
+10. **Geen geheimen in de repository.** Modal-tokens (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`) en Supabase-sleutels horen alleen in de omgevingsinstellingen, nooit in git of in de chat.
 11. **Resultaten en presentaties altijd als artifact.** Een resultatenrapport of presentatie voor anderen maak je altijd als Claude-artifact, niet alleen als Markdown- of PowerPoint-bestand.
    - Een presentatie maak je met het artifacttype Slides. Een rapport of resultatenoverzicht maak je als document- of dashboard-artifact.
    - Gebruik het ontwerpsysteem Meridian, tenzij de gebruiker iets anders kiest.

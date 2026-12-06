@@ -24,3 +24,6 @@ data/*
 mmm-workspace/
 mmm-workspace
 mmm-projecten/
+
+# Persoonlijke instellingen (Modal ingericht)
+mmm-instellingen.json
