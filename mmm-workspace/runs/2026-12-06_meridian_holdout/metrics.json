@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-06_meridian_holdout",
+  "framework": "meridian",
+  "completed_at": "2026-12-06T09:42:04.485231",
+  "results_path": "mmm-workspace/runs/2026-12-06_meridian_holdout/results.json",
+  "holdout_fit": {
+    "r2_holdout": 0.9707950334551703,
+    "mape_holdout": 0.012555167679487491,
+    "wmape_holdout": 0.012392080203586706
+  },
+  "diagnostics": {
+    "max_rhat": 1.0070514889270106,
+    "divergences": 0,
+    "n_chains": 4,
+    "n_draws": 1000,
+    "min_ess": 1175.2635237470781
+  }
+}

@@ -35,11 +35,14 @@ Status: `[ ]` open · `[~]` bezig · `[x]` klaar
 Doel: twee Bayesiaanse modellen op dezelfde invoer en dezelfde testperiode, en die met elkaar vergelijken via `/mmm-compare`.
 Zijn ze het eens met smalle bandbreedtes, dan is dat getal betrouwbaar. Zijn ze het oneens, dan is dat kanaal een kandidaat voor een test.
 
-- [ ] Een aparte Modal-omgeving voor Meridian, met JAX/TensorFlow (dat botst met PyMC, dus niet in dezelfde omgeving)
-- [ ] Uitzoeken welke Meridian-versie werkt: agent-mmm noemt zowel 1.8 als 2.2
-- [ ] `meridian_runner.py` van agent-mmm via Modal draaien, met dezelfde spec en dezelfde testperiode
-- [ ] PyMC en Meridian tegelijk laten draaien op Modal
-- [ ] `/mmm-compare` uitvoeren en de vergelijking opslaan in Supabase
+- [x] Een aparte omgeving voor Meridian: `.venv-meridian` met TensorFlow 2.21 en JAX 0.12, lokaal (3 GB, niet in git). Modal is nog niet nodig: de fit duurt ongeveer 45 seconden.
+- [x] Meridian-versie: 2.2.2 (de nieuwste) werkt met `meridian_runner.py`
+- [x] `meridian_runner.py` lokaal gedraaid, met dezelfde spec en dezelfde 13 testweken als PyMC (runs `2026-12-06_meridian_holdout` en `2026-12-06_pymc_holdout`)
+  - Fout in agent-mmm gerepareerd: een landelijk Meridian-model heeft standaard geen seizoen (knots=1). Nu krijgt Meridian dezelfde Fourier-termen als PyMC, en wordt `trend.n_knots` doorgegeven
+- [ ] PyMC en Meridian tegelijk laten draaien (op Modal, zodra dat er is)
+- [x] `/mmm-compare` uitgevoerd (`mmm-workspace/comparison/`): gelijke voorspelfout (1,0% en 1,3%). Eens over paid search en email, oneens over social
+- [ ] Vergelijking opslaan in Supabase
+- [ ] Meridian overschat media op de demodata: paid search 2,64 [2,13–3,42] tegenover werkelijk 2,0, social 3,91 [3,74–4,10] tegenover 3,5, basisomzet 13% tegenover ongeveer 30%. Volgende stap: de ROI-priors uit de catalogus van agent-mmm doorgeven aan Meridian (`media_prior_type="roi"`); de runner gebruikt nu de standaardpriors van Meridian
 
 Inschatting: ongeveer een halve dag. Weinig risico.
 

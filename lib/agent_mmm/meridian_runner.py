@@ -84,6 +84,22 @@ def build_input(spec: Any, raw: "Any"):
 
     notes: list[str] = []
     df = raw.copy()
+    # mmm_ai: Meridian's national model has no time effect by default (knots=None -> 1
+    # knot), so yearly seasonality would be absorbed by media. Give it the same yearly
+    # Fourier terms the pymc-marketing model gets, as controls, so the two compare.
+    fourier_cols: list[str] = []
+    n_modes = spec.seasonality.yearly_fourier_modes if not spec.geo.is_panel else 0
+    if n_modes:
+        import numpy as np
+
+        t = df[spec.date_column].dt.dayofyear.to_numpy(dtype=float) / 365.25
+        for k in range(1, n_modes + 1):
+            for fn, name in ((np.sin, "sin"), (np.cos, "cos")):
+                col = f"fourier_{name}_{k}"
+                df[col] = fn(2 * np.pi * k * t)
+                fourier_cols.append(col)
+        notes.append(f"Yearly seasonality passed to Meridian as {len(fourier_cols)} Fourier controls "
+                     f"({n_modes} modes), matching the pymc-marketing model.")
     df[spec.date_column] = df[spec.date_column].dt.strftime("%Y-%m-%d")
 
     paid = spec.channels_with_role(ChannelRole.paid_media)
@@ -108,7 +124,7 @@ def build_input(spec: Any, raw: "Any"):
     kwargs: dict[str, Any] = dict(
         time=spec.date_column, kpi=spec.target_column,
         media=media_cols, media_spend=spend_cols,
-        controls=spec.control_columns() or None,
+        controls=(spec.control_columns() + fourier_cols) or None,
     )
     if spec.geo.is_panel:
         kwargs["geo"] = spec.geo.geo_column
@@ -164,6 +180,7 @@ def fit_and_extract(spec_path: str, run_id: str, base: str, holdout: str, chains
     model_spec = mspec.ModelSpec(
         holdout_id=holdout_id if hmask.any() else None,
         max_lag=spec.architecture.default_l_max,
+        knots=spec.trend.n_knots,  # mmm_ai: honour the spec; None keeps Meridian's default
     )
     mmm = model.Meridian(input_data=data, model_spec=model_spec)
     mmm.sample_posterior(n_chains=chains, n_adapt=adapt, n_burnin=burnin, n_keep=keep, seed=seed)

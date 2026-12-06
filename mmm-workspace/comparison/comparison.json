@@ -1,0 +1,250 @@
+{
+ "comparable": true,
+ "window": {
+  "train_start": "2022-01-03",
+  "train_end": "2023-09-25",
+  "n_train": 91,
+  "holdout_start": "2023-10-02",
+  "holdout_end": "2023-12-25",
+  "n_holdout": 13
+ },
+ "kpi_kind": "revenue",
+ "return_label": "ROAS",
+ "models": [
+  {
+   "label": "meridian (2026-12-06_meridian_holdout)",
+   "framework": "meridian",
+   "run_id": "2026-12-06_meridian_holdout",
+   "fit": {
+    "r2_train": 0.9799367159888416,
+    "mape_train": 0.015271414898084883,
+    "r2_holdout": 0.9707950334551703,
+    "mape_holdout": 0.012555167679487491,
+    "wmape_holdout": 0.012392080203586706
+   },
+   "diagnostics": {
+    "max_rhat": 1.0070514889270106,
+    "divergences": 0,
+    "n_chains": 4,
+    "n_draws": 1000,
+    "min_ess": 1175.2635237470781
+   },
+   "converged": true,
+   "convergence_issues": [],
+   "baseline_share": {
+    "mean": 0.1326387968301699,
+    "p05": -0.007046811603389566,
+    "p95": 0.2335843391316106
+   },
+   "notes": [
+    "Yearly seasonality passed to Meridian as 4 Fourier controls (2 modes), matching the pymc-marketing model.",
+    "Meridian uses its default ROI priors here; pymc-marketing uses the plugin's prior engine. Part of any difference between them comes from the priors."
+   ]
+  },
+  {
+   "label": "pymc-marketing (2026-12-06_pymc_holdout)",
+   "framework": "pymc-marketing",
+   "run_id": "2026-12-06_pymc_holdout",
+   "fit": {
+    "r2_train": 0.9873645559691038,
+    "mape_train": 0.01270978912475636,
+    "r2_holdout": 0.9782655870844064,
+    "mape_holdout": 0.009908051303645712,
+    "wmape_holdout": 0.009588498357161936
+   },
+   "diagnostics": {
+    "max_rhat": 1.001190111901022,
+    "min_ess": 3157.4986758661566,
+    "divergences": 0,
+    "n_chains": 4,
+    "n_draws": 2000
+   },
+   "converged": true,
+   "convergence_issues": [],
+   "baseline_share": {
+    "mean": 0.26190292575418644,
+    "p05": 0.16512000349461853,
+    "p95": 0.34010693151584503
+   },
+   "notes": []
+  }
+ ],
+ "common_channels": [
+  "paid_search",
+  "social",
+  "email"
+ ],
+ "channels_only_in": {},
+ "channels": {
+  "paid_search": {
+   "by_model": {
+    "meridian (2026-12-06_meridian_holdout)": {
+     "spend": 1406593.9007215844,
+     "share": {
+      "mean": 0.4100341858287247,
+      "p05": 0.33080166783707854,
+      "p95": 0.5311894106050664
+     },
+     "roas": {
+      "mean": 2.63718974933938,
+      "p05": 2.1263671995612246,
+      "p95": 3.4189193742445476
+     },
+     "mroas": {
+      "mean": 1.536581601013821,
+      "p05": 1.3670534385707838,
+      "p95": 1.7142065077396853
+     }
+    },
+    "pymc-marketing (2026-12-06_pymc_holdout)": {
+     "spend": 1406593.9007215844,
+     "share": {
+      "mean": 0.3149012560187972,
+      "p05": 0.26438759330519024,
+      "p95": 0.38081535823231716
+     },
+     "roas": {
+      "mean": 2.024172649450968,
+      "p05": 1.6993875994535403,
+      "p95": 2.4452804062499385
+     },
+     "mroas": {
+      "mean": 1.4739241474241982,
+      "p05": 1.315235274003937,
+      "p95": 1.6256680027057242
+     }
+    }
+   },
+   "intervals_overlap": true,
+   "mean_ratio": 1.302848227919039,
+   "relative_width": [
+    0.49012482890437037,
+    0.3684926811943202
+   ],
+   "agreement": "agree-precise"
+  },
+  "social": {
+   "by_model": {
+    "meridian (2026-12-06_meridian_holdout)": {
+     "spend": 679697.1885582274,
+     "share": {
+      "mean": 0.2939198461370432,
+      "p05": 0.28053499608143523,
+      "p95": 0.30833538156972434
+     },
+     "roas": {
+      "mean": 3.912010192326777,
+      "p05": 3.736921808714706,
+      "p95": 4.104249609931224
+     },
+     "mroas": {
+      "mean": 3.1275043823513466,
+      "p05": 2.996601796213528,
+      "p95": 3.256310085747749
+     }
+    },
+    "pymc-marketing (2026-12-06_pymc_holdout)": {
+     "spend": 679697.1885582274,
+     "share": {
+      "mean": 0.2610396157109668,
+      "p05": 0.25129521474485395,
+      "p95": 0.2708794338783908
+     },
+     "roas": {
+      "mean": 3.4724388215020907,
+      "p05": 3.344243463069891,
+      "p95": 3.602019919977738
+     },
+     "mroas": {
+      "mean": 3.237721209826675,
+      "p05": 3.133832610693888,
+      "p95": 3.338694381175069
+     }
+    }
+   },
+   "intervals_overlap": false,
+   "mean_ratio": 1.1265886581219993,
+   "relative_width": [
+    0.09389745505699706,
+    0.07423498876686882
+   ],
+   "agreement": "disagree"
+  },
+  "email": {
+   "by_model": {
+    "meridian (2026-12-06_meridian_holdout)": {
+     "spend": 192273.73239874857,
+     "share": {
+      "mean": 0.16340717120406226,
+      "p05": 0.11286950545595346,
+      "p95": 0.2389086945512042
+     },
+     "roas": {
+      "mean": 7.688449797560904,
+      "p05": 5.315704861252448,
+      "p95": 11.240754879888193
+     },
+     "mroas": {
+      "mean": 4.120897362172409,
+      "p05": 3.1654563040263106,
+      "p95": 5.161408973294441
+     }
+    },
+    "pymc-marketing (2026-12-06_pymc_holdout)": {
+     "spend": 192273.73239874857,
+     "share": {
+      "mean": 0.16215620251604945,
+      "p05": 0.11133608868253807,
+      "p95": 0.2315753809455524
+     },
+     "roas": {
+      "mean": 7.625235990561074,
+      "p05": 5.237654822560394,
+      "p95": 10.90202640414143
+     },
+     "mroas": {
+      "mean": 3.967939892576382,
+      "p05": 3.175858867098632,
+      "p95": 4.784024312815644
+     }
+    }
+   },
+   "intervals_overlap": true,
+   "mean_ratio": 1.008290078769769,
+   "relative_width": [
+    0.7706430001683067,
+    0.7428454133869037
+   ],
+   "agreement": "agree-precise"
+  }
+ },
+ "rank_correlation": {
+  "meridian (2026-12-06_meridian_holdout) vs pymc-marketing (2026-12-06_pymc_holdout)": 1.0
+ },
+ "findings": [
+  {
+   "kind": "forecast",
+   "finding": "Holdout error is a tie (best 1.0%, next 1.3%).",
+   "action": "Forecast accuracy does not separate the models; decide on agreement and plausibility instead."
+  },
+  {
+   "kind": "identification",
+   "finding": "The models disagree on ['social'].",
+   "action": "The data cannot pin these channels down. Do not move large budgets on them; test them first (/mmm-experiment-plan)."
+  },
+  {
+   "kind": "robust",
+   "finding": "The models agree, with reasonably tight intervals, on ['paid_search', 'email'].",
+   "action": "These are the most decision-ready numbers."
+  },
+  {
+   "kind": "baseline",
+   "finding": "At least one model attributes more than 80% of the outcome to media.",
+   "action": "That is rarely plausible; review priors and missing controls."
+  }
+ ],
+ "recommendation": {
+  "model": null,
+  "reason": "Converged models tie on holdout error. Report both; use channels where they agree for decisions."
+ }
+}

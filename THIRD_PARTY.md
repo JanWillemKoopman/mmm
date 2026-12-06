@@ -12,6 +12,7 @@ Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhan
   - `tests/test_plugin_components.py` en `tests/test_project_scan.py` aangepast aan de nieuwe indeling; de componenten van PyMC Labs zijn uitgesloten van die tests
   - `tests/test_plugin_manifest.py` en `tests/schemas/` verwijderd, omdat er geen pluginmanifest meer is
   - één verwijzing in een commentaar in `lib/agent_mmm/project_scan.py` aangepast
+  - `lib/agent_mmm/meridian_runner.py` (2026-12-06): een landelijk model krijgt de jaarlijkse Fourier-termen uit de spec als controles, en `ModelSpec(knots=spec.trend.n_knots)` wordt doorgegeven. Zonder deze wijziging heeft Meridian geen seizoen
 
 ## PyMC Labs: pymc-modeling (plugins `pymc-core` en `pymc-marketing`)
 
