@@ -55,16 +55,16 @@ channels:
     role: organic_media
     notes: "Eigen kanaal zonder mediakosten; om de week verstuurd. Geen kosten per lead, niet in budgetverdeling."
 controls:
-  - column: leaseprijs_index
+  - column: leaseprijs_index_geschaald
     label: Leaseprijsindex
     category: pricing
     expected_sign: negative
     notes: "2025 hersteld van schaal ~1,11 naar ~111."
-  - column: concurrent_bestedingen
+  - column: concurrent_bestedingen_geschaald
     label: Bestedingen concurrent (schatting)
     category: competitive
     expected_sign: negative
-  - column: voorraad_occasions
+  - column: voorraad_occasions_geschaald
     label: Voorraad occasions
     category: distribution
     expected_sign: positive

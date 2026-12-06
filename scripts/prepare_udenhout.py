@@ -200,12 +200,23 @@ def main() -> int:
     df["kerstperiode"] = ((md >= 1215) & (md <= 1228)).astype(int)
     note(f"Fase 6: trend toegevoegd (rechte lijn 0 -> 1) en kerstperiode "
          f"(weken die beginnen tussen 15 en 28 december: {int(df['kerstperiode'].sum())} weken).")
+    # Fase 7: pymc-marketing schaalt stuurvariabelen niet (de prior voor hun effect is bedoeld voor
+    # waarden rond 0-1). Continue variabelen: gecentreerd en gedeeld door hun bereik (-0,5..0,5),
+    # zodat het effect = verschil in leads tussen laagste en hoogste week. Ruwe kolommen blijven staan.
+    for col in ["leaseprijs_index", "concurrent_bestedingen", "voorraad_occasions"]:
+        v = df[col]
+        df[f"{col}_geschaald"] = (v - v.mean()) / (v.max() - v.min())
+    note("Fase 7: leaseprijs_index, concurrent_bestedingen en voorraad_occasions ook geschaald opgenomen "
+         "(kolommen *_geschaald: gecentreerd, gedeeld door bereik), omdat pymc-marketing stuurvariabelen "
+         "niet zelf schaalt.")
     dropped = sorted(set(media.index) - set(weeks))
     if dropped:
         note(f"Venster: {len(dropped)} mediaweek(en) buiten {FIRST_WEEK.date()} t/m {LAST_WEEK.date()} "
              f"niet gebruikt: {[d.date().isoformat() for d in dropped]}.")
     df = df[["leads", *channels, "nieuwsbrief_verzonden", "leaseprijs_index",
-             "concurrent_bestedingen", "voorraad_occasions", "showroom_actie", "ontbrekende_leadweek", "trend", "kerstperiode"]].round(4)
+             "concurrent_bestedingen", "voorraad_occasions", "showroom_actie", "ontbrekende_leadweek", "trend", "kerstperiode",
+             "leaseprijs_index_geschaald", "concurrent_bestedingen_geschaald",
+             "voorraad_occasions_geschaald"]].round(4)
 
     gaps = df.isna().sum()
     if gaps.any():
