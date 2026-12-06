@@ -94,7 +94,9 @@ Doel: junior data-analisten kunnen met deze repository een MMM van begin tot ein
 - [x] Opslaglaag `lib/agent_mmm/store.py` met tests (nepverbinding) en `scripts/supabase_opslaan.py`: data uploaden en ophalen, runs, rapporten, budget en spec opslaan
 - [x] Beschrijving voor een junior: `docs/supabase.md`
 - [ ] Live getest met echte sleutel tegen GEO (kan niet vanuit de cloudsessie: alleen het project "MMM" is aan de proxy gekoppeld, en dat is een andere app)
-- [ ] `/mmm-run` laten kiezen tussen CSV en Supabase, en na elke stap de voortgang in `stappen` opslaan
+- [x] Data in de chat plaatsen: `/mmm-data-uploaden` (onderzoeken, samen schoonmaken, akkoord vragen, opslaan in Supabase, teruglezen, opruimen). Excel wordt gelezen (openpyxl toegevoegd aan de lock). Wat er met de data is gedaan wordt mee opgeslagen (`bewerkingen`)
+- [ ] Het commando testen met een echt bestand dat in de chat is geplaatst (waar zo'n bestand in de sessie terechtkomt is nog niet getest)
+- [ ] Na elke stap van `/mmm-run` de voortgang in `stappen` opslaan, en een nieuwe sessie laten hervatten vanuit Supabase
 - [ ] Rapporten en runs automatisch opslaan na `/mmm-fit` en `/mmm-report`
 - [ ] Rijbeveiliging per gebruiker (nu: alleen service role) als meerdere mensen één project delen
 

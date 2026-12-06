@@ -20,3 +20,9 @@ data/*
 # Werkmap van de gebruiker (spec, audit, runs, rapporten): bevat bedrijfsgegevens, hoort niet in git.
 # De demo-uitvoer staat bewust in examples/demo-uitvoer/.
 mmm-workspace/
+
+# Bestanden die een gebruiker in de chat plaatst kunnen in de hoofdmap of in een uploadmap terechtkomen: nooit in git.
+/*.csv
+/*.xlsx
+/*.xls
+/uploads/

@@ -23,7 +23,7 @@ Een rapport in gewone taal ([voorbeeld](examples/demo-uitvoer/reports/rapport_nl
 ## Starten
 
 1. Maak een kopie van deze repository (knop *Use this template*, of fork hem) en houd hem **privé**.
-2. Open hem in Claude Code en typ **`/mmm-run`**. Claude controleert wat er al is en begint bij de eerste stap.
+2. Open hem in Claude Code en typ **`/mmm-run`**. Claude controleert wat er al is en begint bij de eerste stap. Je **plaatst je databestand (CSV of Excel) gewoon in de chat**: Claude onderzoekt het, maakt het samen met jou schoon en slaat het op in je eigen Supabase-project (`/mmm-data-uploaden`).
 3. Wil je eerst oefenen? Vraag Claude om de **demodata** (`data/demo/`) te gebruiken. De bekende uitkomst staat in `examples/demo-uitvoer/`, zodat je kunt vergelijken.
 
 Eenmalig per sessie maakt Claude de Python-omgeving aan:

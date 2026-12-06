@@ -66,7 +66,7 @@ change if the answer came back differently? This sets the required precision, th
 granularity, and whether an MMM is the right instrument at all.
 → *Gate: a decision is named, with a date and a consequence.*
 
-**1 — Discover.** *Dispatch `mmm-data-engineer`,* or run `/mmm-discover`. Profile every raw
+**1 — Discover.** *Standaard begint dit met `/mmm-data-uploaden`:* de gebruiker plaatst zijn bestand in de chat en jij onderzoekt, bewerkt en bewaart het in Supabase (de volgende stappen van `/mmm-data-uploaden` vervangen dan ook stap 3). Alleen voor een map ruwe exports die al lokaal staat: *dispatch `mmm-data-engineer`,* or run `/mmm-discover`. Profile every raw
 file. Bring the blocking questions back to the user and work through them.
 → *Gate: every blocking question answered, recorded in `mmm-workspace/discovery/answers.md`.*
 

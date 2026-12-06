@@ -123,7 +123,8 @@ class Opslag:
         return f"Verbinding werkt. Tabellen {self.prefix}* gevonden; {n} dataset(s)."
 
     def upload_dataset(self, df: pd.DataFrame, naam: str, bedrijf: Optional[str] = None, datumkolom: str = "date",
-                       granulariteit: str = "weekly", bron_bestand: Optional[str] = None) -> tuple[str, list[str]]:
+                       granulariteit: str = "weekly", bron_bestand: Optional[str] = None,
+                       bewerkingen: Optional[str] = None) -> tuple[str, list[str]]:
         """Slaat een brede tabel (een rij per periode) op in lang formaat. Geeft (dataset_id, overgeslagen kolommen)."""
         if datumkolom not in df.columns:
             raise SupabaseFout(f"Kolom '{datumkolom}' (de datum) staat niet in de data. Kolommen: {', '.join(map(str, df.columns))}.")
@@ -131,7 +132,7 @@ class Opslag:
         if perioden.isna().any():
             raise SupabaseFout(f"{int(perioden.isna().sum())} rij(en) hebben geen leesbare datum in kolom '{datumkolom}'.")
         dataset = self.invoegen("datasets", [{"naam": naam, "bedrijf": bedrijf, "granulariteit": granulariteit,
-                                              "bron_bestand": bron_bestand}], terug=True)[0]
+                                              "bron_bestand": bron_bestand, "bewerkingen": bewerkingen}], terug=True)[0]
         dataset_id = dataset["id"]
         overgeslagen, rijen = [], []
         for kolom in df.columns:

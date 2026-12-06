@@ -99,3 +99,26 @@ def test_ontbrekende_tabel_geeft_uitleg():
 def test_afgewezen_sleutel_geeft_uitleg():
     with pytest.raises(SupabaseFout, match="service-role"):
         opslag(NepHttp([(401, {"message": "Invalid API key"})])).controleer()
+
+
+def test_upload_slaat_bewerkingen_op():
+    df = pd.DataFrame({"date": ["2024-01-01"], "y": [1.0]})
+    http = NepHttp([(201, [{"id": "ds-1"}])])
+    opslag(http).upload_dataset(df, "demo", bewerkingen="Kolom X hernoemd; 2 gaten met nul opgevuld.")
+    assert http.verzoeken[0][3][0]["bewerkingen"].startswith("Kolom X hernoemd")
+
+
+def test_uploadmappen_staan_in_gitignore():
+    """Bedrijfsdata die in data/raw of data/schoon belandt, mag nooit in git komen."""
+    import subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for pad in ("data/raw/klant.xlsx", "data/schoon/klant.csv", "mmm-workspace/spec.yaml"):
+        r = subprocess.run(["git", "check-ignore", "-q", pad], cwd=root)
+        assert r.returncode == 0, f"{pad} wordt niet genegeerd door git"
+
+
+def test_excel_wordt_gelezen(tmp_path):
+    f = tmp_path / "x.xlsx"
+    pd.DataFrame({"date": ["2024-01-01"], "y": [1.0]}).to_excel(f, index=False)
+    assert pd.read_excel(f).shape == (1, 2)

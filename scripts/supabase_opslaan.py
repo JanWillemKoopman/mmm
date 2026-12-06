@@ -3,7 +3,7 @@
 Eerst instellen (docs/supabase.md): SUPABASE_URL, SUPABASE_SERVICE_KEY en eventueel MMM_TABEL_PREFIX.
 
   .venv-mmm/bin/python -I scripts/supabase_opslaan.py controleer
-  .venv-mmm/bin/python -I scripts/supabase_opslaan.py upload-data --csv data/mijn_data.csv --naam "Mijn bedrijf 2024" [--datumkolom date]
+  .venv-mmm/bin/python -I scripts/supabase_opslaan.py upload-data --csv data/schoon/mijn_data.csv --naam "Mijn bedrijf 2024" [--datumkolom date] [--bewerkingen-bestand bestand.md]
   .venv-mmm/bin/python -I scripts/supabase_opslaan.py laad-data --dataset <id of naam> --uit data/mijn_data.csv
   .venv-mmm/bin/python -I scripts/supabase_opslaan.py sla-run-op --dataset <id of naam> --run <run_id> [--soort eindmodel]
   .venv-mmm/bin/python -I scripts/supabase_opslaan.py sla-rapport-op --run-uuid <uuid> --bestand mmm-workspace/reports/rapport_nl.html
@@ -26,6 +26,7 @@ sub.add_parser("controleer")
 sub.add_parser("lijst")
 p = sub.add_parser("upload-data"); p.add_argument("--csv", required=True); p.add_argument("--naam", required=True)
 p.add_argument("--bedrijf"); p.add_argument("--datumkolom", default="date"); p.add_argument("--granulariteit", default="weekly")
+p.add_argument("--blad", help="bladnaam of nummer bij een Excel-bestand"); p.add_argument("--bewerkingen-bestand", help="tekstbestand met wat er met de data is gedaan")
 p = sub.add_parser("laad-data"); p.add_argument("--dataset", required=True); p.add_argument("--uit", required=True)
 p.add_argument("--datumkolom", default="date")
 p = sub.add_parser("sla-run-op"); p.add_argument("--dataset", required=True); p.add_argument("--run", required=True)
@@ -47,8 +48,13 @@ try:
             for r in s.lijst_runs(d["id"]):
                 print(f"    run {r['run_id']}  [{r['soort']}]  {r['framework']}  oordeel: {r.get('oordeel') or '-'}  uuid {r['id']}")
     elif a.cmd == "upload-data":
-        df = pd.read_csv(a.csv)
-        ds, over = s.upload_dataset(df, a.naam, a.bedrijf, a.datumkolom, a.granulariteit, Path(a.csv).name)
+        if a.csv.lower().endswith((".xlsx", ".xls")):
+            blad = int(a.blad) if a.blad and a.blad.isdigit() else (a.blad or 0)
+            df = pd.read_excel(a.csv, sheet_name=blad)
+        else:
+            df = pd.read_csv(a.csv)
+        bew = Path(a.bewerkingen_bestand).read_text(encoding="utf-8") if a.bewerkingen_bestand else None
+        ds, over = s.upload_dataset(df, a.naam, a.bedrijf, a.datumkolom, a.granulariteit, Path(a.csv).name, bew)
         print(f"Dataset opgeslagen: {ds} ({len(df)} rijen, {len(df.columns) - 1} kolommen).")
         if over:
             print("Overgeslagen (geen getallen): " + ", ".join(over))

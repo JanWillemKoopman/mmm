@@ -10,8 +10,11 @@ create table if not exists public.__P__datasets (
   bedrijf text,
   granulariteit text not null default 'weekly',
   bron_bestand text,
+  bewerkingen text,
   aangemaakt_op timestamptz not null default now()
 );
+alter table public.__P__datasets add column if not exists bewerkingen text;
+comment on column public.__P__datasets.bewerkingen is 'Wat er met de data is gedaan voor het opslaan (gekozen kolommen, opgevulde gaten, kanaaltoewijzing), in gewone taal.';
 comment on table public.__P__datasets is 'MMM: een dataset (bijvoorbeeld de weekdata van een bedrijf). De waarden staan in __P__datapunten.';
 
 create table if not exists public.__P__datapunten (

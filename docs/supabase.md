@@ -26,6 +26,8 @@ Je bedrijfsdata en je resultaten staan in een **eigen Supabase-project**, niet i
 
 ## Zo werk je ermee
 
+**De gewone route:** plaats je bestand (CSV of Excel) in de chat van Claude Code. Claude gebruikt `/mmm-data-uploaden`: het onderzoekt het bestand, legt vragen aan je voor, maakt de data schoon, laat je het resultaat controleren en slaat het pas op na jouw akkoord. De commando's hieronder zijn wat Claude daarvoor gebruikt; je kunt ze ook zelf draaien.
+
 | Wat | Commando |
 |---|---|
 | Je data uploaden (CSV met een datumkolom en een kolom per variabele) | `scripts/supabase_opslaan.py upload-data --csv data/mijn_data.csv --naam "Mijn bedrijf 2024"` |

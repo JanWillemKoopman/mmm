@@ -17,6 +17,7 @@ dependencies = [
     "statsmodels",
     "pydantic>=2",
     "pyyaml",
+    "openpyxl",  # Excel-bestanden lezen (uploads van gebruikers)
     "holidays",
     "xarray",
 ]
