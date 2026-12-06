@@ -75,4 +75,4 @@ be argued with before anyone spends time on styling.
    to HTML, PowerPoint or Slides; keep the spec as the source of truth so the next refresh
    edits an argument rather than a slide file.
 
-Load `agent-mmm:mmm-presentations` before writing or reviewing any of this.
+Load `mmm-presentations` before writing or reviewing any of this.

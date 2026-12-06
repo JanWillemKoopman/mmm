@@ -55,6 +55,7 @@ def find_python_executable(cwd: str) -> str | None:
 
     workspace = Path(cwd)
     for rel in (
+        ".venv-mmm/bin/python",  # mmm_ai: vaste projectomgeving (CLAUDE.md regel 4)
         ".venv/bin/python",
         "venv/bin/python",
         ".pixi/envs/default/bin/python",

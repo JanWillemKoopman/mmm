@@ -8,6 +8,7 @@ Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhan
 - **Licentie:** in de bron staat geen LICENSE-bestand; `pyproject.toml` vermeldt "MIT". De eigenaar van deze repository heeft van de maker toestemming gekregen om alles te kopiëren. Bewaar dat bericht.
 - **Overgenomen:** `lib/`, `references/`, `tests/`, `pyproject.toml`, `skills/` → `.claude/skills/`, `commands/` → `.claude/commands/`, `agents/` → `.claude/agents/`. De originele README staat in `third_party/agent-mmm-README.md`.
 - **Wijzigingen:**
+  - verwijzingen `agent-mmm:mmm-…` naar skills vervangen door `mmm-…` (16 plekken in commands en agents), omdat er geen pluginnaam meer is (2026-12-06)
   - `${CLAUDE_PLUGIN_ROOT}` in commands en agents vervangen door `$(git rev-parse --show-toplevel)`, omdat dit geen plugin meer is
   - `tests/test_plugin_components.py` en `tests/test_project_scan.py` aangepast aan de nieuwe indeling; de componenten van PyMC Labs zijn uitgesloten van die tests
   - `tests/test_plugin_manifest.py` en `tests/schemas/` verwijderd, omdat er geen pluginmanifest meer is
@@ -25,7 +26,12 @@ Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhan
   - agents (`model-reviewer`, `diagnostics-auditor`, `mmm-reviewer`) → `.claude/agents/`
   - `rules/AGENTS.md` → `.claude/rules/`
   - hookscripts → `.claude/hooks/pymc/`, aangesloten via `.claude/settings.json`
-- **Wijzigingen:** geen. De hookcommando's verwijzen naar `$CLAUDE_PROJECT_DIR` in plaats van `${CLAUDE_PLUGIN_ROOT}`.
+- **Wijzigingen** (2026-12-06, behalve de eerste):
+  - de hookcommando's verwijzen naar `$CLAUDE_PROJECT_DIR` in plaats van `${CLAUDE_PLUGIN_ROOT}`
+  - `.claude/hooks/pymc/pymc_hooks/env_probe.py`: zoekt ook in `.venv-mmm`, anders controleerde de versiebewaker de Python van het systeem
+  - `.claude/rules/pymc-marketing.md`: de versieregel ("1.2.0 vereist PyMC < 6.4") vervangen door de versies uit `requirements-lock.txt`
+  - `pymc-marketing-mmm` en `mmm-api-reference` (agent-mmm): een waarschuwing dat ze voor een oudere versie zijn geschreven
+  - niet gebruikte skills verwijderd: `pymc-marketing-clv`, `pymc-marketing-choice`, `bambi-modeling`, `nutpie-sampling`, `pytensor-workflows`, met hun regels in `.claude/rules/`
 
 ## PyMC Labs: decision-lab
 

@@ -76,7 +76,7 @@ from pymc_extras.prior import Prior
   summing.
 * Saving needs `h5netcdf` or `netCDF4` installed.
 
-Load `agent-mmm:mmm-api-reference` before writing or reviewing any pymc-marketing code.
+Load `mmm-api-reference` before writing or reviewing any pymc-marketing code.
 
 ---
 

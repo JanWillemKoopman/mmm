@@ -6,6 +6,8 @@ description: |
 
 # pymc-marketing API Reference (verified against v1.1.0)
 
+> **mmm_ai:** written for an older release (1.1.0). This repository pins pymc-marketing `1.5.0` with PyMC `6.4.0`, ArviZ `1.3.0`, pymc-extras `0.16.0` (see `requirements-lock.txt`). Verify signatures with `inspect.signature()` / `help()` in `.venv-mmm` before relying on an example here.
+
 **1.0 was a breaking release.** If you learned this library before August 2026, most
 of what you remember about imports, inference data and budget optimisation is wrong.
 Check §1 before writing a line.

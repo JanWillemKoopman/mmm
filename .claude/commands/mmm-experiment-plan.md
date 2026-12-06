@@ -103,4 +103,4 @@ channel does nothing", and budget moves on evidence that was never there.
    and check both that the channel moved towards the test and that the other channels did
    not quietly absorb the difference.
 
-Load `agent-mmm:mmm-experiment-roadmap` before interpreting any of this.
+Load `mmm-experiment-roadmap` before interpreting any of this.

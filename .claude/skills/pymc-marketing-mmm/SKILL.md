@@ -15,6 +15,8 @@ posterior uncertainty into constrained budget allocations.
 
 ## Resolve compatibility first
 
+> **mmm_ai:** written for an older release (1.2.x). This repository pins pymc-marketing `1.5.0` with PyMC `6.4.0`, ArviZ `1.3.0`, pymc-extras `0.16.0` (see `requirements-lock.txt`). Verify signatures with `inspect.signature()` / `help()` in `.venv-mmm` before relying on an example here.
+
 This guidance targets PyMC-Marketing `1.2.x` (PyMC `>=6.3.1,<6.4.0`, ArviZ
 `1.2+` DataTree, `pymc-extras >=0.15,<0.16`). Do not mutate or downgrade a
 working environment without user confirmation. Inspect installed versions and

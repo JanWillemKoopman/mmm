@@ -30,7 +30,7 @@ adstock looks like. Not to decorate a report with citations.
    It covers framework behaviour by version, methodology, adstock half-life ranges by
    channel, known-hard channels, and category-specific controls.
 
-2. Also check `agent-mmm:mmm-api-reference` before searching for anything about
+2. Also check `mmm-api-reference` before searching for anything about
    pymc-marketing. Most material online describes 0.x, which will not run on 1.x.
 
 3. For anything the corpus does not cover — a specific category, a specific market, a
@@ -61,4 +61,4 @@ adstock looks like. Not to decorate a report with citations.
    **weakly-informative** priors the data can overcome, and record the provenance in the
    spec so nobody has to guess later which numbers were assumptions.
 
-Load `agent-mmm:mmm-research` before starting.
+Load `mmm-research` before starting.

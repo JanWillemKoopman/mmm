@@ -37,7 +37,7 @@ Inhoudelijke regels, zoals stoppen bij poorten en diagnostiek controleren, blijv
 | `.claude/commands/mmm-*.md` | De stappen (`/mmm-run` is de hoofdknop) | agent-mmm |
 | `.claude/skills/mmm-*` | Naslagwerk per MMM-onderwerp | agent-mmm |
 | `.claude/agents/agent-mmm.md` + `mmm-*` | Hoofdagent en specialisten | agent-mmm |
-| `.claude/skills/pymc-*`, `arviz-*`, `nutpie-*`, `prior-*`, `bambi-*`, `pytensor-*` | Kennis van PyMC en pymc-marketing | PyMC Labs |
+| `.claude/skills/pymc-*`, `arviz-*`, `prior-*` | Kennis van PyMC en pymc-marketing | PyMC Labs |
 | `.claude/hooks/pymc/` | Bewakers die waarschuwen voor verkeerde PyMC-code | PyMC Labs |
 | `lib/agent_mmm/` | De Python-code (data, model, diagnose, budget, rapporten) | agent-mmm |
 | `references/` | Catalogi met priors en controlevariabelen, plus onderzoeksbronnen | agent-mmm |
@@ -52,10 +52,12 @@ Alles is gekopieerd, er worden geen plugins gebruikt. Wijzigingen ten opzichte v
 ## Regels
 
 1. **Werk via `/mmm-run`** en stop bij elke poort tot de gebruiker akkoord geeft. Sla geen stappen over.
+   - `/mmm-run` draai je in het hoofdgesprek: daar is Claude de projectleider en kan het de specialisten (`mmm-modeler`, `mmm-reporter` enzovoort) inschakelen.
+   - Start `agent-mmm` niet als losse agent voor een heel project. Een agent kan in Claude Code zelf geen andere agents starten, dus dan valt het doorgeven aan specialisten weg. Losse specialisten en de alleen-lezen reviewers (`mmm-reviewer`, `model-reviewer`, `diagnostics-auditor`) mag je wel als agent inzetten.
 2. **Laad de juiste PyMC Labs-skill** (`pymc-marketing-mmm`, `arviz-diagnostics`, `prior-elicitation`) voordat je pymc-marketing-, PyMC- of ArviZ-code schrijft.
 3. **Gebruik de vaste versies** uit `requirements-lock.txt`: pymc-marketing 1.5.0, PyMC 6.4.0, ArviZ 1.3.0, pymc-extras 0.16.0 en Python 3.12. Upgrade niet zonder akkoord, en draai na een upgrade de tests.
    - Op 2026-12-06 zijn alle 578 tests geslaagd op deze versies, ook de test die echt een model fit.
-   - De naslag is geschreven voor oudere versies: `mmm-api-reference` voor 1.1, de PyMC Labs-skills voor 1.2. In `.claude/rules/pymc-marketing.md` staat bovendien "1.2.0 vereist PyMC < 6.4". Die regel is achterhaald; de lock in deze repository gaat voor. Controleer bij twijfel een functie met `help()` of `inspect.signature()` in de geïnstalleerde versie, niet in de naslag.
+   - De naslag is geschreven voor oudere versies: `mmm-api-reference` voor 1.1, de PyMC Labs-skills voor 1.2. Beide hebben bovenaan een waarschuwing; de lock in deze repository gaat voor. Controleer bij twijfel een functie met `help()` of `inspect.signature()` in de geïnstalleerde versie, niet in de naslag.
 4. **Python-omgeving:** `.venv-mmm/bin/python` (de commando's lezen `$MMM_PYTHON`). Is die er niet, maak hem dan aan:
    `uv venv .venv-mmm --python 3.12 && uv pip install --python .venv-mmm/bin/python -r requirements-lock.txt -e .`
 5. **Rekenwerk:** het zware fitten gaat naar Modal (`modal_fit.py`, nog te bouwen), zodra de Modal-sleutels er zijn. Tot die tijd mag fitten lokaal, maar alleen op de demodata en de fictieve Udenhout-proefdata.

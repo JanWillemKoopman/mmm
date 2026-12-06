@@ -146,6 +146,6 @@ Write artefacts to `mmm-workspace/discovery/`, `mmm-workspace/prepared/` and
 
 ## Skills
 
-Load `agent-mmm:mmm-unstructured-data` before a discovery pass,
-`agent-mmm:mmm-data-engineering` for joins, currency, calendars and imputation, and
-`agent-mmm:mmm-data-quality` for reading the audit and judging readiness.
+Load `mmm-unstructured-data` before a discovery pass,
+`mmm-data-engineering` for joins, currency, calendars and imputation, and
+`mmm-data-quality` for reading the audit and judging readiness.

@@ -150,7 +150,7 @@ statistics do.
 
 ## Skills
 
-Load `agent-mmm:mmm-experiment-roadmap` for the roadmap deliverable,
-`agent-mmm:mmm-experimentation-calibration` for design theory and per-framework
-calibration, and `agent-mmm:mmm-causal-design` when the question is what the test is
+Load `mmm-experiment-roadmap` for the roadmap deliverable,
+`mmm-experimentation-calibration` for design theory and per-framework
+calibration, and `mmm-causal-design` when the question is what the test is
 actually identifying.

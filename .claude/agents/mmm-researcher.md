@@ -120,6 +120,6 @@ than a genuinely exceptional company.
 
 ## Skills
 
-Load `agent-mmm:mmm-research` for the research protocol and the curated offline corpus at
-`references/research_corpus.yaml`. Load `agent-mmm:mmm-external-factors-catalog` when the
+Load `mmm-research` for the research protocol and the curated offline corpus at
+`references/research_corpus.yaml`. Load `mmm-external-factors-catalog` when the
 question is which controls a category needs.

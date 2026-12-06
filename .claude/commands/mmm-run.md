@@ -8,7 +8,7 @@ The single entry point. Use it for a new project, an existing one, or to pick up
 last session stopped. **It is deliberately interruptible**: most gates are conversations,
 and a pipeline that runs to completion without stopping has almost certainly guessed.
 
-Load `agent-mmm:mmm-orchestration` first.
+Load `mmm-orchestration` first.
 
 ## The loop
 
@@ -26,7 +26,7 @@ stage's status, stale outputs, questions for the user, and the next stage.
 
 Tell the user in a few lines what you found: project type and why, what data exists, how
 far the pipeline got, anything stale or blocked. For **brownfield**, read the existing model
-code and artefacts before proposing anything, and load `agent-mmm:mmm-greenfield-vs-brownfield`.
+code and artefacts before proposing anything, and load `mmm-greenfield-vs-brownfield`.
 
 ### 3. Ask — the scan's questions, a few at a time
 

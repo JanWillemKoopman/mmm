@@ -76,4 +76,4 @@ decides nothing.
 * Discovery is read-only. It never modifies the source files.
 * For a very large folder, narrow it: `discover(root, patterns=["**/*.csv"])`, or pass
   `sample_rows=50_000` for a fast first pass.
-* Load `agent-mmm:mmm-unstructured-data` before interpreting the output.
+* Load `mmm-unstructured-data` before interpreting the output.
