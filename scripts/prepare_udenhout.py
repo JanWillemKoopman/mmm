@@ -6,9 +6,11 @@ Uitvoer: data/udenhout/model/udenhout_weekly.csv
          data/udenhout/model/aansluiting_facturen.csv (media vs. facturen per maand)
 
 Besluiten (zie mmm-workspace/discovery/answers.md):
-- target = alle CRM-leads, alle bronnen, zonder testvestiging; lege week jun-2025 = ontbrekend (NaN)
+- target = alle CRM-leads, alle bronnen, zonder testvestiging; lege week jun-2025 = ontbrekend:
+  gevuld met gemiddelde buurweken + indicator ontbrekende_leadweek (fase 4), zodat die week
+  de schattingen per kanaal niet beinvloedt
 - facturen leidend voor mediakosten
-- AutoScout24 + Marktplaats samen; Google Search gesplitst in merk/generiek
+- AutoScout24 + Marktplaats samen; Google Search merk + generiek samen (fase 4: r=0,98)
 - website_bezoeken weggelaten (mediator)
 - weken: ISO-week, start maandag
 
@@ -55,7 +57,7 @@ def online_channel(platform: str, campagne: str) -> str:
     if platform == "Google Ads":
         if "youtube" in c:
             return "youtube"
-        return "search_merk" if "merk" in c else "search_generiek"
+        return "google_search"  # merk + generiek samen: wekelijks r=0,98, niet te scheiden
     return {
         "Facebook Ads": "meta",
         "Meta Ads": "meta",
@@ -180,20 +182,26 @@ def main() -> int:
     weeks = pd.date_range(FIRST_WEEK, LAST_WEEK, freq="W-MON")
     df = pd.DataFrame(index=weeks).join(y).join(media).join(ov)
     df.index.name = "week_start"
-    channels = ["search_generiek", "search_merk", "meta", "occasionplatforms",
+    channels = ["google_search", "meta", "occasionplatforms",
                 "radio", "display", "buitenreclame", "youtube"]
     df[channels] = df[channels].fillna(0.0)
+    df["ontbrekende_leadweek"] = 0
     for w in MISSING_LEAD_WEEKS:
-        note(f"Leads: week {w.date()} heeft {df.loc[w, 'leads']:.0f} leads (exportfout) -> ontbrekend (leeg).")
-        df.loc[w, "leads"] = float("nan")
+        prev, nxt = df.loc[w - pd.Timedelta(weeks=1), "leads"], df.loc[w + pd.Timedelta(weeks=1), "leads"]
+        fill = round((prev + nxt) / 2)
+        note(f"Leads: week {w.date()} ontbreekt in de CRM-export (exportfout). Gevuld met het gemiddelde van de "
+             f"buurweken ({prev:.0f} en {nxt:.0f} -> {fill}) plus indicator ontbrekende_leadweek = 1; "
+             "die indicator vangt het verschil op, zodat deze week de schattingen per kanaal niet beinvloedt.")
+        df.loc[w, "leads"] = fill
+        df.loc[w, "ontbrekende_leadweek"] = 1
     dropped = sorted(set(media.index) - set(weeks))
     if dropped:
         note(f"Venster: {len(dropped)} mediaweek(en) buiten {FIRST_WEEK.date()} t/m {LAST_WEEK.date()} "
              f"niet gebruikt: {[d.date().isoformat() for d in dropped]}.")
     df = df[["leads", *channels, "nieuwsbrief_verzonden", "leaseprijs_index",
-             "concurrent_bestedingen", "voorraad_occasions", "showroom_actie"]].round(2)
+             "concurrent_bestedingen", "voorraad_occasions", "showroom_actie", "ontbrekende_leadweek"]].round(2)
 
-    gaps = df.drop(columns="leads").isna().sum()
+    gaps = df.isna().sum()
     if gaps.any():
         print("FOUT: lege waarden buiten leads:\n", gaps[gaps > 0])
         return 1
@@ -202,7 +210,7 @@ def main() -> int:
     year_media = df[channels].groupby(df.index.year).sum()
     rows = []
     groups = {
-        "Google Ads (Search + YouTube)": ["search_generiek", "search_merk", "youtube"],
+        "Google Ads (Search + YouTube)": ["google_search", "youtube"],
         "Meta (Facebook/Instagram)": ["meta"],
         "AutoScout24 + Marktplaats": ["occasionplatforms"],
         "DV360 / Display": ["display"],

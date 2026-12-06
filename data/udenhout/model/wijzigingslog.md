@@ -17,5 +17,5 @@ Gemaakt door `scripts/prepare_udenhout.py` uit `data/udenhout/raw/`. Resultaat: 
 - Overig: voorraad_occasions leeg in 4 weken -> lineair tussen buurweken.
 - Overig: showroom_actie als aan/uit (1 in 16 weken); labels genegeerd.
 - Overig: website_bezoeken weggelaten (mediator).
-- Leads: week 2025-06-02 heeft nan leads (exportfout) -> ontbrekend (leeg).
+- Leads: week 2025-06-02 ontbreekt in de CRM-export (exportfout). Gevuld met het gemiddelde van de buurweken (1324 en 1185 -> 1254) plus indicator ontbrekende_leadweek = 1; die indicator vangt het verschil op, zodat deze week de schattingen per kanaal niet beinvloedt.
 - Aansluiting: totaal dataset vs. facturen 2023-2025: -0.00% (grootste afwijking per post/jaar: 7.56%). Resterende verschillen komen door weken die over een jaargrens lopen.
