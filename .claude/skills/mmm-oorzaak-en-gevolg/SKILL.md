@@ -1,26 +1,25 @@
 ---
 name: mmm-oorzaak-en-gevolg
 description: |
-  Causal identification for MMM — what to control for, what never to control for, and why. Use when deciding which variables to include, when a channel's estimate looks structurally wrong, when handling mediators (search volume, site visits, brand metrics), colliders, funnel effects or reverse causality, when building a DAG for pymc-marketing's dag/treatment_nodes/outcome_node, or when explaining why an MMM coefficient is not automatically a causal effect.
+  Oorzakelijke identificatie voor een MMM: waarvoor je corrigeert, waarvoor je nooit corrigeert, en waarom. Gebruik bij de keuze welke variabelen erin moeten, als de schatting van een kanaal in de opbouw fout lijkt, bij mediators (zoekvolume, sitebezoek, merkcijfers), colliders, funneleffecten of omgekeerde oorzaak, bij het bouwen van een DAG voor dag/treatment_nodes/outcome_node in pymc-marketing, of bij uitleggen waarom een MMM-coëfficiënt niet vanzelf een oorzakelijk effect is.
 ---
 
-# Causal Design for MMM
+# Oorzakelijk ontwerp voor een MMM
 
-An MMM is a regression that everyone treats as a causal claim. That is only legitimate
-if the model is specified so the coefficient *is* the causal effect. Fit quality has no
-bearing on this: a model with R² 0.95 and the wrong control set gives a confidently wrong
-answer, and nothing in the diagnostics will flag it.
+Een MMM is een regressie die iedereen als oorzakelijke bewering behandelt. Dat mag alleen als het model
+zo is opgezet dat de coëfficiënt het oorzakelijke effect *is*. De kwaliteit van de fit zegt daar niets
+over: een model met R² 0,95 en de verkeerde set controls geeft een zeker maar fout antwoord, en niets
+in de diagnose waarschuwt ervoor.
 
-The question a good MMM answers is a counterfactual: *if we had spent differently, what
-would have happened?* Getting a regression to answer that requires deciding, in advance,
-what to adjust for — and adjusting for the wrong thing does more damage than adjusting
-for nothing.
+De vraag die een goed MMM beantwoordt, is tegenfeitelijk: *als we anders hadden uitgegeven, wat was er
+dan gebeurd?* Een regressie die vraag laten beantwoorden vraagt dat je vooraf beslist waarvoor je
+corrigeert, en corrigeren voor het verkeerde richt meer schade aan dan nergens voor corrigeren.
 
 ---
 
-## 1. The four variable types
+## 1. De vier soorten variabelen
 
-Draw the arrows before you write the model.
+Teken de pijlen voordat je het model schrijft.
 
 ```
 CONFOUNDER            MEDIATOR                 COLLIDER              INSTRUMENT
@@ -29,50 +28,48 @@ CONFOUNDER            MEDIATOR                 COLLIDER              INSTRUMENT
  X   Y
 ```
 
-| Type | Definition | Action | Consequence of getting it wrong |
+| Soort | Definitie | Actie | Gevolg als je het fout doet |
 |---|---|---|---|
-| **Confounder** | Causes both spend and the target | **Control for it** | Omitted → the confounder's effect is credited to media |
-| **Mediator** | Caused by spend, causes the target | **Do NOT control** (unless you want only the direct effect) | Controlled → media's effect through it disappears |
-| **Collider** | Caused by both spend and the target | **NEVER control** | Controlled → creates a spurious association out of nothing |
-| **Instrument** | Moves spend but affects the target only through spend | Use for identification | Rare in MMM; an experiment is the usable case |
+| **Confounder** | Veroorzaakt zowel de spend als de target | **Corrigeer ervoor** | Weggelaten → het effect van de confounder gaat naar media |
+| **Mediator** | Wordt door spend veroorzaakt en veroorzaakt de target | **NIET corrigeren** (tenzij je alleen het directe effect wilt) | Gecorrigeerd → het effect van media dat erdoorheen loopt, verdwijnt |
+| **Collider** | Wordt door spend en door de target veroorzaakt | **NOOIT corrigeren** | Gecorrigeerd → maakt uit het niets een schijnverband |
+| **Instrument** | Beweegt de spend, maar raakt de target alleen via de spend | Gebruik het om het effect aan te wijzen | Zeldzaam in een MMM; een experiment is het bruikbare geval |
 
-The asymmetry matters: an omitted confounder biases the estimate, but a controlled
-mediator *deletes* the effect you are trying to measure. The second mistake is more
-common and less visible.
+Het verschil telt: een weggelaten confounder vertekent de schatting, maar een gecorrigeerde mediator
+*wist* het effect dat je probeert te meten. De tweede fout komt vaker voor en valt minder op.
 
 ---
 
-## 2. Confounders: the ones that actually bite
+## 2. Confounders: welke echt pijn doen
 
-A confounder must move both spend and the target. In MMM that is a short, predictable
-list.
+Een confounder moet zowel spend als target bewegen. In een MMM is dat een korte, voorspelbare lijst.
 
-| Confounder | Why it moves spend | Why it moves the target |
+| Confounder | Waarom hij spend beweegt | Waarom hij de target beweegt |
 |---|---|---|
-| **Seasonality** | Budgets are flighted into peak season | Demand is seasonal |
-| **Price / promotion** | Media supports promotions | Price moves sales directly |
-| **Distribution** | Launch media accompanies expansion | More availability, more sales |
-| **Trend / brand equity** | Budgets grow with the business | The business is growing |
-| **Competitor activity** | Budgets respond to competitors | Competitors take share |
-| **Macro conditions** | Budgets are cut in downturns | Demand falls in downturns |
-| **Stock availability** | Media is pulled when out of stock | Cannot sell what you do not have |
+| **Seizoen** | Budgetten worden in het hoogseizoen ingezet | De vraag is seizoensgebonden |
+| **Prijs / actie** | Media ondersteunen acties | Prijs beweegt de verkoop direct |
+| **Distributie** | Lanceringsmedia gaan mee met uitbreiding | Meer beschikbaarheid, meer verkoop |
+| **Trend / merkkracht** | Budgetten groeien mee met het bedrijf | Het bedrijf groeit |
+| **Concurrentie** | Budgetten reageren op concurrenten | Concurrenten pakken marktaandeel |
+| **Economie** | Budgetten worden gekort in slechte tijden | De vraag daalt in slechte tijden |
+| **Voorraad** | Media worden stilgezet bij uitverkocht | Je kunt niet verkopen wat je niet hebt |
 
-**Expectation-driven budgeting is the deepest problem.** Planners spend more when they
-expect demand. That makes *expected demand* a confounder — and it is unobserved. Proxies
-help (last year's sales in the same week, category volume, a demand index) but never fully
-resolve it. This is the structural reason MMM needs experiments: an experiment creates
-spend variation that expectation did not cause.
+**Budgetteren op verwachting is het diepste probleem.** Planners geven meer uit als ze meer vraag
+verwachten. Dat maakt *verwachte vraag* een confounder, en die wordt niet waargenomen. Benaderingen
+helpen (verkoop in dezelfde week vorig jaar, categorievolume, een vraagindex) maar lossen het nooit
+helemaal op. Dit is de reden in de opbouw waarom een MMM experimenten nodig heeft: een experiment
+maakt variatie in spend die niet door verwachting is veroorzaakt.
 
-**Never proxy expected demand with anything derived from the current target.** Lagged
-sales, year-on-year sales, or a "baseline forecast" built from the target will explain the
-target beautifully and leave media with nothing. A near-perfect MMM is almost always
-leaking the target into the right-hand side.
+**Benader verwachte vraag nooit met iets dat uit de huidige target is afgeleid.** Verkoop van vorige
+week, verkoop van vorig jaar of een "baselineprognose" gebouwd uit de target verklaren de target
+prachtig en laten media niets over. Een bijna perfect MMM lekt bijna altijd de target naar de
+verklarende kant.
 
 ---
 
-## 3. Mediators: the mistake that deletes your effect
+## 3. Mediators: de fout die je effect wist
 
-A mediator sits on the causal path from media to the target.
+Een mediator ligt op de oorzakelijke weg van media naar de target.
 
 ```
 TV -> brand awareness -> brand search -> conversions
@@ -80,87 +77,88 @@ Meta -> site visits -> conversions
 Radio -> store footfall -> sales
 ```
 
-Control for brand search in a conversion model and TV's effect *through* brand search
-vanishes. You are left with TV's direct effect only, which for an upper-funnel channel is
-close to zero. The model then reports, with high confidence, that TV does nothing.
+Corrigeer in een conversiemodel voor brand search, en het effect van TV *via* brand search verdwijnt.
+Je houdt alleen het directe effect van TV over, en dat is voor een kanaal hoog in de funnel bijna nul.
+Het model meldt dan met grote zekerheid dat TV niets doet.
 
-**How to tell a mediator from a confounder:** ask which came first, and what causes what.
-Search volume rises *after* the TV flight → mediator. Interest rates move independently of
-your media plan → confounder. If marketing can move it, it is not a confounder.
+**Hoe je een mediator van een confounder onderscheidt:** vraag wat eerst kwam en wat wat veroorzaakt.
+Zoekvolume stijgt *na* de TV-flight → mediator. De rente beweegt los van je mediaplan → confounder.
+Kan marketing het bewegen, dan is het geen confounder.
 
-**Common variables that are mediators, not controls:**
-website sessions, app installs, brand search volume, brand awareness / consideration
-scores, email list size, social followers, store footfall, quote starts, leads.
+**Veel voorkomende variabelen die mediators zijn, geen controls:**
+websitebezoeken, app-installaties, zoekvolume op de merknaam, scores voor naamsbekendheid of
+overweging, omvang van de e-maillijst, volgers op social, bezoekers in de winkel, gestarte offertes,
+leads.
 
-Putting any of these on the right-hand side of a sales model is the fastest way to make an
-MMM say marketing does not work.
+Een van deze aan de verklarende kant van een verkoopmodel zetten is de snelste manier om een MMM te
+laten zeggen dat marketing niet werkt.
 
-**What to do instead:**
+**Wat je in plaats daarvan doet:**
 
-1. **Leave it out.** The channel's coefficient then captures its total effect, direct and
-   indirect. This is usually what you want.
-2. **Model the funnel explicitly.** Fit media → mediator, then mediator + media →
-   conversions. Total effect = direct + (effect on mediator × mediator's effect on the
-   target). pymc-marketing 1.x supports funnel-aware structures for exactly this.
-3. **Control deliberately, and say so.** Sometimes the direct effect is the question — for
-   example, isolating what brand search adds *beyond* the demand upstream media created.
-   That is a legitimate analysis as long as the report says the number is a direct effect.
+1. **Laat het weg.** De coëfficiënt van het kanaal vangt dan het totale effect, direct en indirect. Dit
+   is meestal wat je wilt.
+2. **Modelleer de funnel expliciet.** Fit media → mediator, daarna mediator + media → conversies.
+   Totaal effect = direct + (effect op de mediator × effect van de mediator op de target).
+   pymc-marketing 1.x ondersteunt hiervoor opbouwen die met de funnel rekening houden.
+3. **Corrigeer bewust, en zeg het.** Soms is het directe effect de vraag, bijvoorbeeld wat brand
+   search toevoegt *bovenop* de vraag die media hogerop maakten. Dat is een geldige analyse, zolang het
+   rapport zegt dat het getal een direct effect is.
 
-**Circularity.** Never put SEM spend in a model whose target is search volume: search
-volume drives SEM impressions, not the reverse. The multi-model funnel design (sales
-model, search-volume model, SEM-clicks model) exists to keep each stage's inputs upstream
-of its output.
-
----
-
-## 4. Colliders: adjusting for one manufactures a correlation
-
-A collider is caused by both the treatment and the outcome. Conditioning on it induces a
-dependence between two things that were independent.
-
-Concrete MMM cases:
-
-* **Conditioning on converters.** Analysing only weeks with high conversions, or only
-  users who converted, conditions on the outcome. Any channel that also causes conversions
-  now looks correlated with everything else that does.
-* **Filtering to "campaigns that ran".** If a campaign runs when both budget is available
-  *and* the outlook is good, the "ran" flag is a collider.
-* **Platform-attributed conversions as a control.** These are caused by both the media and
-  the conversion. Adjusting for them is conditioning on a collider *and* on a mediator at
-  once.
-* **Any post-treatment filter.** Excluding stockout weeks, excluding "anomalous" weeks,
-  excluding low-spend weeks — each conditions on something downstream of both.
-
-The tell is that a collider is measured *after* the treatment. If a variable could not
-have existed before the spend decision, be suspicious.
+**Kringredeneringen.** Zet nooit SEM-spend in een model waarvan de target zoekvolume is: zoekvolume
+drijft SEM-impressies, niet andersom. De opzet met meerdere modellen in de funnel (verkoopmodel,
+zoekvolumemodel, SEM-klikmodel) bestaat om de invoer van elke stap stroomopwaarts van de uitvoer te
+houden.
 
 ---
 
-## 5. Reverse causality
+## 4. Colliders: corrigeren maakt een verband dat er niet is
 
-Spend responds to sales as often as sales respond to spend:
+Een collider wordt veroorzaakt door zowel de behandeling als de uitkomst. Erop voorwaarden scheppen
+maakt een afhankelijkheid tussen twee dingen die onafhankelijk waren.
 
-* Budgets are set as a percentage of revenue.
-* Performance channels bid to a target ROAS, so spend rises when conversion rates rise.
-* Media is cut when a product goes out of stock.
-* Budgets are pulled forward when a quarter is going badly.
+Concrete gevallen in een MMM:
 
-Symptoms: a channel with a negative fitted effect; a channel whose correlation with the
-target is strongest at *negative* lag (spend follows sales); implausibly high estimates
-for automated-bidding channels.
+* **Alleen naar converteerders kijken.** Alleen weken met veel conversies analyseren, of alleen
+  gebruikers die converteerden, zet een voorwaarde op de uitkomst. Elk kanaal dat ook conversies
+  veroorzaakt, lijkt nu samen te hangen met alles wat dat ook doet.
+* **Filteren op "campagnes die liepen".** Loopt een campagne als er budget is *en* de vooruitzichten
+  goed zijn, dan is de vlag "liep" een collider.
+* **Door het platform toegeschreven conversies als control.** Die worden door de media én door de
+  conversie veroorzaakt. Ervoor corrigeren is tegelijk een voorwaarde op een collider *en* op een
+  mediator.
+* **Elk filter na de behandeling.** Weken met uitverkocht uitsluiten, "afwijkende" weken uitsluiten,
+  weken met weinig spend uitsluiten: elk zet een voorwaarde op iets dat stroomafwaarts van beide ligt.
 
-Treatments: control for whatever drives the feedback (revenue targets, stock, conversion
-rate — carefully, since some of these are mediators); model at a granularity coarser than
-the feedback loop (monthly budget-setting is not visible in monthly data); or run an
-experiment, which severs the loop by construction.
+Het kenmerk: een collider wordt *na* de behandeling gemeten. Kon een variabele niet bestaan vóór de
+beslissing over de spend, wees dan achterdochtig.
 
 ---
 
-## 6. Writing the DAG down
+## 5. Omgekeerde oorzaak
 
-The discipline is worth more than the diagram. Writing arrows forces you to state what
-you believe causes what, and disagreements surface before the model is fitted rather than
-during the readout.
+Spend reageert net zo vaak op verkoop als verkoop op spend:
+
+* Budgetten worden vastgesteld als percentage van de omzet.
+* Performancekanalen bieden op een doel-ROAS, dus de spend stijgt als de conversieratio stijgt.
+* Media worden gestopt als een product uitverkocht raakt.
+* Budgetten worden naar voren gehaald als een kwartaal slecht loopt.
+
+Symptomen: een kanaal met een negatief gefit effect; een kanaal waarvan de correlatie met de target
+het sterkst is bij een *negatieve* vertraging (spend volgt verkoop); onaannemelijk hoge schattingen voor
+kanalen met automatisch bieden.
+
+Behandeling: corrigeer voor wat de terugkoppeling drijft (omzetdoelen, voorraad, conversieratio;
+voorzichtig, want sommige zijn mediators); modelleer op een detailniveau dat grover is dan de
+terugkoppeling (budgetten per maand vaststellen is in maanddata niet te zien); of draai een
+experiment, dat de kringloop per definitie doorbreekt.
+
+---
+
+## 6. De DAG opschrijven
+
+De discipline is meer waard dan het plaatje. Pijlen opschrijven dwingt je te zeggen wat volgens jou wat
+veroorzaakt, en meningsverschillen komen boven voordat het model wordt gefit in plaats van tijdens de
+presentatie.
 
 ```python
 dag = """
@@ -180,74 +178,78 @@ mmm = MMM(
 )
 ```
 
-pymc-marketing uses the DAG to identify a valid adjustment set (needs the `dag` extra:
-`dowhy`, `networkx`, `pygraphviz`). `pymc_marketing.mmm.causal` also provides
-`BuildModelFromDAG`, `CausalGraphModel`, and `TBFPC` — a Bayes-factor causal-discovery
-routine oriented on a target variable. Treat discovery output as a hypothesis to argue
-about with the marketing team, never as a specification to adopt.
+pymc-marketing gebruikt de DAG om een geldige set correcties te vinden (vereist de extra `dag`:
+`dowhy`, `networkx`, `pygraphviz`). `pymc_marketing.mmm.causal` biedt ook `BuildModelFromDAG`,
+`CausalGraphModel` en `TBFPC`: een routine voor oorzakelijke ontdekking met Bayes-factoren, gericht op
+een targetvariabele. Behandel wat die vindt als hypothese om met het marketingteam over te
+discussiëren, nooit als opzet om over te nemen.
 
-**A minimal DAG protocol for an intake workshop:**
+**Een minimale werkwijze voor een DAG in een intake-workshop:**
 
-1. List every variable, including unmeasured ones (write "expected demand" even though
-   you cannot observe it).
-2. Ask, for each pair: could A cause B? Could B cause A? Could something cause both?
-3. Mark which arrows the marketing team disagrees about — those are the assumptions the
-   report must disclose.
-4. Read off the adjustment set. Anything downstream of a treatment is not in it.
-
----
-
-## 7. From coefficient to causal claim
-
-A media coefficient is a causal effect only if all of these hold:
-
-- [ ] Every confounder is measured and in the model (price, distribution, seasonality, competition, macro).
-- [ ] No mediator is controlled for (no site visits, brand search, or awareness on the right-hand side).
-- [ ] No collider is conditioned on, and no post-treatment filtering was applied.
-- [ ] Spend variation is not purely demand-driven (there is flighting, geo variation, or an experiment).
-- [ ] The channel is identified — spend actually varies, and is not collinear with another channel.
-- [ ] The functional form can express the true response (carryover long enough, saturation shape plausible).
-- [ ] The estimate is consistent with, or calibrated to, an experiment.
-
-Every unchecked box is a caveat that belongs in the report. Two or three unchecked and the
-right output is a range with a recommendation to test, not a point estimate with a
-recommended budget.
+1. Noem elke variabele, ook de niet gemeten (schrijf "verwachte vraag" op, ook al kun je die niet
+   waarnemen).
+2. Vraag voor elk paar: kan A B veroorzaken? Kan B A veroorzaken? Kan iets beide veroorzaken?
+3. Markeer over welke pijlen het marketingteam het oneens is: dat zijn de aannames die het rapport moet
+   noemen.
+4. Lees de set correcties af. Alles stroomafwaarts van een behandeling hoort er niet in.
 
 ---
 
-## 8. Diagnosing a structurally wrong result
+## 7. Van coëfficiënt naar oorzakelijke bewering
 
-| Symptom | Causal cause | Fix |
+Een mediacoëfficiënt is alleen een oorzakelijk effect als dit allemaal klopt:
+
+- [ ] Elke confounder is gemeten en zit in het model (prijs, distributie, seizoen, concurrentie,
+      economie).
+- [ ] Er wordt voor geen enkele mediator gecorrigeerd (geen sitebezoeken, brand search of
+      naamsbekendheid aan de verklarende kant).
+- [ ] Er is geen voorwaarde op een collider gezet, en er is niet gefilterd na de behandeling.
+- [ ] De variatie in spend komt niet alleen door de vraag (er is flighting, verschil tussen regio's,
+      of een experiment).
+- [ ] Het kanaal is aan te wijzen: de spend varieert echt, en valt niet samen met een ander kanaal.
+- [ ] De vorm van het model kan de echte respons uitdrukken (carryover lang genoeg, vorm van de
+      saturation aannemelijk).
+- [ ] De schatting klopt met een experiment, of is ermee gekalibreerd.
+
+Elk niet aangevinkt vakje is een voorbehoud dat in het rapport hoort. Twee of drie niet aangevinkt, en
+de juiste uitvoer is een bandbreedte met een advies om te testen, geen puntschatting met een
+geadviseerd budget.
+
+---
+
+## 8. Een uitkomst onderzoeken die in de opbouw fout is
+
+| Symptoom | Oorzakelijke oorzaak | Oplossing |
 |---|---|---|
-| Brand search has the highest ROAS | Mediator effect: it harvests demand upstream media created | Model the funnel, or control for demand, or run a brand-search holdout |
-| TV shows no effect | Its mediator (brand search, site visits) is in the model as a control | Remove the mediator, or compute the total effect through it |
-| A channel is negative | Reverse causality, or spend dated by invoice rather than delivery | Check the data dating first; then look for the feedback loop |
-| Media explains >60% of sales | Missing confounder — usually price or distribution | Add the driver |
-| Every channel looks great | Seasonality or trend is uncontrolled and everything correlates with it | Check the baseline share and the seasonal term |
-| Retargeting beats prospecting | Selection on people already likely to convert | Holdout test; expect the model to be wrong here |
-| Results swing between refreshes | The model is not identified; small data changes move a knife-edge split | Group collinear channels, tighten priors, calibrate |
+| Brand search heeft de hoogste ROAS | Mediatoreffect: het oogst vraag die media hogerop maakten | Modelleer de funnel, corrigeer voor de vraag, of draai een brand-search-holdout |
+| TV laat geen effect zien | De mediator ervan (brand search, sitebezoek) zit als control in het model | Haal de mediator weg, of bereken het totale effect erdoorheen |
+| Een kanaal is negatief | Omgekeerde oorzaak, of spend gedateerd op factuur in plaats van levering | Controleer eerst de datering van de data; zoek daarna de terugkoppeling |
+| Media verklaren >60% van de verkoop | Ontbrekende confounder, meestal prijs of distributie | Voeg de factor toe |
+| Elk kanaal ziet er geweldig uit | Seizoen of trend zonder control, en alles hangt ermee samen | Controleer het aandeel van de baseline en de seizoensterm |
+| Retargeting verslaat prospecting | Selectie op mensen die toch al zouden converteren | Holdout-test; verwacht dat het model het hier mis heeft |
+| Uitkomsten schommelen tussen verversingen | Het model kan het antwoord niet aanwijzen; kleine wijzigingen verschuiven een verdeling op het scherpst van de snede | Voeg samenhangende kanalen samen, scherp priors aan, kalibreer |
 
 ---
 
-## 9. What the frameworks give you
+## 9. Wat de frameworks je geven
 
 | | pymc-marketing | Meridian | Robyn |
 |---|---|---|---|
-| DAG-based adjustment | `dag`, `treatment_nodes`, `outcome_node` (dowhy) | no | no |
-| Causal discovery | `causal.TBFPC` | no | no |
-| Funnel / mediation | funnel-aware structures | no built-in | no |
-| Separate non-media treatments | via `control_columns` + role discipline | `non_media_treatments` slot | `context_vars` + `context_signs` |
-| Experiment as likelihood | `add_lift_test_measurements` | ROI priors (`roi_calibration_period`) | `calibration_input` (third objective) |
-| Sign constraints | prior support | prior type | `paid_media_signs`, `context_signs` |
+| Correctie op basis van een DAG | `dag`, `treatment_nodes`, `outcome_node` (dowhy) | nee | nee |
+| Oorzakelijke ontdekking | `causal.TBFPC` | nee | nee |
+| Funnel / mediatie | opbouwen die met de funnel rekening houden | niet ingebouwd | nee |
+| Aparte niet-media-behandelingen | via `control_columns` + strikte rolindeling | plek `non_media_treatments` | `context_vars` + `context_signs` |
+| Experiment als likelihood | `add_lift_test_measurements` | ROI-priors (`roi_calibration_period`) | `calibration_input` (derde doel) |
+| Tekenvoorwaarden | bereik van de prior | soort prior | `paid_media_signs`, `context_signs` |
 
-None of them checks your causal assumptions. They give you the vocabulary to state them;
-stating them correctly is your job.
+Geen van hen controleert je oorzakelijke aannames. Ze geven je de woorden om ze uit te drukken; ze goed
+uitdrukken is jouw werk.
 
 ---
 
-## Related skills
+## Verwante skills
 
-`mmm-kanaaltypen` for which variables are mediators by nature;
-`mmm-basislijn-en-trend` for confounders that live in the baseline;
-`mmm-testen-en-kalibreren` for resolving what observation cannot;
-`mmm-validatie` for refutation tests that probe these assumptions.
+`mmm-kanaaltypen` voor welke variabelen van nature mediators zijn;
+`mmm-basislijn-en-trend` voor confounders die in de baseline zitten;
+`mmm-testen-en-kalibreren` om op te lossen wat waarneming niet kan;
+`mmm-validatie` voor weerleggingstests die deze aannames onderzoeken.

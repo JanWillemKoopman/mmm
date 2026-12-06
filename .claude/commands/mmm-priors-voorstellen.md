@@ -1,20 +1,20 @@
 ---
-description: Generate Bayesian prior parameter recommendations for all channels in your MMM. Produces model_config.json and a prior audit report.
+description: Maak voorstellen voor de Bayesiaanse priors van alle kanalen in je MMM. Levert model_config.json en een auditrapport van de priors.
 ---
 
-# MMM Prior Recommendations
+# MMM-priors voorstellen
 
-Generate channel-specific Bayesian prior parameters using the prior recommendation engine.
+Maak per kanaal voorstellen voor de Bayesiaanse priors met de prior-engine.
 
-## Steps
+## Stappen
 
-1. Check `./mmm-workspace/spec.yaml` exists. If not: "Run `/mmm-intakegesprek` first."
+1. Controleer of `./mmm-workspace/spec.yaml` bestaat. Zo niet: "Draai eerst `/mmm-intakegesprek`."
 
-2. Run the prior engine:
+2. Draai de prior-engine:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
-   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
+   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'PYEOF'
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
@@ -31,22 +31,26 @@ Generate channel-specific Bayesian prior parameters using the prior recommendati
            print(f"  {w}")
    print("Report: ./mmm-workspace/priors/prior_audit_report.md")
    print("Model config: ./mmm-workspace/priors/model_config.json")
-   EOF
+   PYEOF
    ```
 
-3. Display the prior audit report: `cat ./mmm-workspace/priors/prior_audit_report.md`
+3. Laat het auditrapport van de priors zien: `cat ./mmm-workspace/priors/prior_audit_report.md`
 
-4. Review each channel's priors with the user:
-   - Explain the rationale for each channel type classification
-   - Highlight any sparse channels with widened priors
-   - Walk through the adstock recommendation
-   - Confirm the prior predictive check guidance
+4. Loop de priors per kanaal door met de gebruiker:
+   - Leg uit waarom elk kanaal in zijn soort is ingedeeld
+   - Wijs op kanalen met weinig data die bredere priors hebben gekregen
+   - Loop het advies voor de adstock door
+   - Bevestig wat de prior predictive check moet laten zien
 
-5. Ask: "Do any channel type classifications look wrong? For example, if `spend_fb` was classified as 'social' but you want it treated as 'meta', we can update the channel_type in spec.yaml."
+5. Vraag: "Klopt de indeling van een kanaal ergens niet? Is `spend_fb` bijvoorbeeld als
+   'social' ingedeeld terwijl je het als 'meta' wilt behandelen, dan passen we channel_type aan
+   in spec.yaml."
 
-6. If corrections needed, help the user update `spec.yaml` channels[] and re-run.
+6. Zijn er correcties nodig, help de gebruiker dan `spec.yaml` channels[] aan te passen en draai
+   opnieuw.
 
-7. After confirmation:
-   > Priors saved to `./mmm-workspace/priors/model_config.json`
+7. Na bevestiging:
+   > De priors staan in `./mmm-workspace/priors/model_config.json`
    >
-   > **Next step**: Run `/mmm-model-bouwen` to construct the model, then `/mmm-model-doorrekenen` to run the prior predictive check and fit.
+   > **Volgende stap**: draai `/mmm-model-bouwen` om het model op te bouwen, en daarna
+   > `/mmm-model-doorrekenen` voor de prior predictive check en de fit.

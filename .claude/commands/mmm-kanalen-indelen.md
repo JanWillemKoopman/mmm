@@ -1,21 +1,21 @@
 ---
-description: Map raw campaign names to modelling channels with auditable rules, report coverage and conflicts, and pivot a long export to one column per channel.
+description: Deel ruwe campagnenamen in bij modelkanalen met regels die na te gaan zijn, meld de dekking en de conflicten, en zet een lange export om naar één kolom per kanaal.
 ---
 
-# MMM Map Channels
+# MMM: kanalen indelen
 
-Campaign names are the naming convention of whoever bought the media. The model needs a
-handful of channels. This mapping is where a surprising share of MMM error lives, because
-it is usually done once by hand and never checked again.
+Campagnenamen volgen de naamgeving van wie de media inkocht. Het model heeft een handvol kanalen
+nodig. In deze indeling zit een verrassend groot deel van de fouten in een MMM, omdat ze meestal
+één keer met de hand wordt gedaan en daarna nooit meer wordt gecontroleerd.
 
-**Unmapped spend above 1% is an error, not a rounding difference.**
+**Niet-ingedeelde spend boven 1% is een fout, geen afrondingsverschil.**
 
-## Steps
+## Stappen
 
-1. Establish the file, the campaign-name column and the spend column. `/mmm-data-verkennen`
-   output names them if it has been run.
+1. Stel het bestand, de kolom met campagnenamen en de kolom met spend vast. De uitvoer van
+   `/mmm-data-verkennen` noemt ze, als dat is gedraaid.
 
-2. Propose rules and report coverage:
+2. Stel regels voor en meld de dekking:
 
    ```bash
    PLUGIN_ROOT="$(git rev-parse --show-toplevel)"
@@ -52,24 +52,25 @@ it is usually done once by hand and never checked again.
    PY
    ```
 
-3. Show the user the proposed rules and the resulting channels. **The suggested rules are a
-   draft to argue with, not an answer.**
+3. Laat de gebruiker de voorgestelde regels en de kanalen die eruit komen zien. **De voorgestelde
+   regels zijn een concept om over te praten, geen antwoord.**
 
-4. Work the unmapped list **in spend order**, not alphabetically. For each, ask which
-   channel it belongs to, then add a rule.
+4. Werk de lijst met niet-ingedeelde namen af **op volgorde van spend**, niet op alfabet. Vraag
+   bij elke naam bij welk kanaal hij hoort, en voeg dan een regel toe.
 
-5. Check the conflicts. Where two rules claim a name, priority decided it — confirm the
-   resolution is the one the user wants rather than an accident of ordering.
+5. Controleer de conflicten. Waar twee regels dezelfde naam claimen, besliste de prioriteit:
+   bevestig dat de uitkomst is wat de gebruiker wil, en geen toeval van de volgorde.
 
-6. Confirm the splits that must survive:
-   * **Brand vs generic search** — collapsed together, the number describes neither.
-   * **Prospecting vs retargeting** — retargeting's ROAS is the most commonly overstated
-     number in a media plan.
-   * **PMax** stays its own channel unless a breakdown exists; say that its coefficient
-     mixes search, shopping, display and video.
-   * **Email and other organic** — carryover but no ROAS, because there is no media cost.
+6. Bevestig de splitsingen die moeten blijven bestaan:
+   * **Brand tegenover generic search**: samengevoegd beschrijft het getal geen van beide.
+   * **Prospecting tegenover retargeting**: de ROAS van retargeting is het vaakst overschatte
+     getal in een mediaplan.
+   * **PMax** blijft een eigen kanaal, tenzij er een uitsplitsing is; zeg dat de coëfficiënt
+     search, shopping, display en video door elkaar haalt.
+   * **E-mail en andere organische kanalen**: wel carryover, maar geen ROAS, omdat er geen
+     mediakosten zijn.
 
-7. Once coverage passes, pivot the long export to modelling shape:
+7. Is de dekking in orde, zet de lange export dan om naar de vorm voor het model:
 
    ```python
    from mmm_ai.taxonomy import apply_rules, pivot_to_channels
@@ -80,8 +81,8 @@ it is usually done once by hand and never checked again.
    wide.to_csv("mmm-workspace/prepared/media_wide.csv", index=False)
    ```
 
-   Use `sum` for spend and impressions, `mean` for rates and prices. Summing a price across
-   campaigns produces a number with no meaning.
+   Gebruik `sum` voor spend en impressies, `mean` voor verhoudingen en prijzen. Een prijs optellen
+   over campagnes levert een getal zonder betekenis.
 
-8. Save the final rules to `mmm-workspace/discovery/taxonomy_rules.json` so the next refresh
-   starts from them rather than from scratch.
+8. Bewaar de definitieve regels in `mmm-workspace/discovery/taxonomy_rules.json`, zodat de
+   volgende verversing daarmee begint en niet vanaf nul.

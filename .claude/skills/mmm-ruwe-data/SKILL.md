@@ -1,42 +1,42 @@
 ---
 name: mmm-ruwe-data
 description: |
-  Making sense of raw, messy, unstructured marketing data before it becomes a modelling dataset. Use when handed a folder of exports, a shared drive, or files nobody can fully explain — platform exports at different grains, finance workbooks, CRM extracts, hand-maintained promo calendars. Covers profiling unknown files, inferring date formats and grain, classifying columns, mapping campaign names to channels, reconciling against finance, and the question bank that has to be answered before any of it can be trusted.
+  Wijs worden uit ruwe, rommelige, ongestructureerde marketingdata voordat het een modeldataset wordt. Gebruik als je een map met exports krijgt, een gedeelde schijf, of bestanden die niemand helemaal kan uitleggen: exports van platforms op verschillende detailniveaus, werkmappen van finance, CRM-extracten, met de hand bijgehouden actiekalenders. Behandelt het doorlichten van onbekende bestanden, het afleiden van datumformaten en detailniveau, het indelen van kolommen, het koppelen van campagnenamen aan kanalen, het afstemmen met finance, en de vragenlijst die beantwoord moet zijn voordat iets ervan te vertrouwen is.
 ---
 
-# Understanding Unstructured Marketing Data
+# Ongestructureerde marketingdata begrijpen
 
-Real MMM projects do not begin with a tidy CSV. They begin with a folder containing a Meta
-export, three Google Ads reports at different grains, a GA4 extract, a finance workbook
-with merged header cells, a promo calendar somebody maintained by hand, and two files
-nobody can explain.
+Echte MMM-projecten beginnen niet met een nette CSV. Ze beginnen met een map met een export van Meta,
+drie rapporten uit Google Ads op verschillende detailniveaus, een extract uit GA4, een werkmap van
+finance met samengevoegde kopcellen, een actiekalender die iemand met de hand bijhield, en twee
+bestanden die niemand kan uitleggen.
 
-The temptation is to start joining. Resist it. **The most valuable output of this stage is
-a list of questions**, and the second most valuable is a written record of what each file
-actually is. Joins made before those exist are joins that get silently redone three weeks
-later, after a model has been built on them.
+De verleiding is om te beginnen met koppelen. Weersta die. **De waardevolste uitvoer van deze stap is
+een lijst met vragen**, en de op een na waardevolste is een geschreven verslag van wat elk bestand
+eigenlijk is. Koppelingen die worden gemaakt voordat die er zijn, worden drie weken later stilletjes
+opnieuw gedaan, nadat er al een model op is gebouwd.
 
 ---
 
-## 1. The governing principle
+## 1. Het leidende principe
 
-**Every transformation is a claim about what happened.**
+**Elke bewerking is een bewering over wat er gebeurde.**
 
-| Transformation | Claim |
+| Bewerking | Bewering |
 |---|---|
-| `fillna(0)` | No activity occurred in that period |
-| `fillna(method="ffill")` | The last known state persisted |
-| `mean()` on aggregation | The variable is a rate |
-| `sum()` on aggregation | The variable is a quantity |
-| dropping a row | That period never happened |
-| coercing text to numeric | Anything unparseable was zero |
+| `fillna(0)` | In die periode was er geen activiteit |
+| `fillna(method="ffill")` | De laatst bekende toestand bleef zo |
+| `mean()` bij samenvoegen | De variabele is een verhouding |
+| `sum()` bij samenvoegen | De variabele is een hoeveelheid |
+| een rij weglaten | Die periode is nooit gebeurd |
+| tekst omzetten naar getallen | Alles wat niet te lezen was, was nul |
 
-None of these is wrong. All of them are wrong *sometimes*, and which one applies is a fact
-about the business, not about the data. That is why this stage is mostly conversation.
+Geen van deze is fout. Allemaal zijn ze *soms* fout, en welke geldt is een feit over het bedrijf, niet
+over de data. Daarom is deze stap vooral een gesprek.
 
 ---
 
-## 2. Profile before you plan
+## 2. Eerst doorlichten, dan plannen
 
 ```python
 from mmm_ai.discovery import discover, render_discovery_report
@@ -45,107 +45,108 @@ report = discover("data/raw")        # read-only: reads everything, changes noth
 print(render_discovery_report(report))
 ```
 
-For each file this establishes:
+Per bestand stelt dit vast:
 
-* **The date column and the single format it parses under.** Applying one format to the
-  whole column matters more than it sounds: parsing element by element turns `05/06/2022`
-  into May 6th and `19/06/2022` into June 19th *in the same column*, scrambling the
-  calendar with no error and no warning. Where every day-of-month is 12 or less, the order
-  genuinely cannot be recovered from the file and becomes a question.
-* **The grain** — daily, weekly, monthly — from the modal gap between distinct dates, with
-  a consistency score. A low score means missing periods.
-* **The shape** — one row per period (wide), one row per campaign per day (long), or an
-  undated lookup table. This decides whether the file needs aggregating and pivoting before
-  it can join.
-* **A semantic role per column**, with a confidence and a reason. Anything below 50%
-  confidence becomes a question rather than an assumption.
-* **Currency, duplicates, constants, negatives, and text-that-is-really-numbers.**
+* **De datumkolom en het ene formaat waarin hij te lezen is.** Eén formaat op de hele kolom
+  toepassen is belangrijker dan het klinkt: element voor element lezen maakt van `05/06/2022` 6 mei en
+  van `19/06/2022` 19 juni *in dezelfde kolom*, en husselt zo de kalender door elkaar zonder fout of
+  waarschuwing. Is elke dag van de maand 12 of lager, dan is de volgorde echt niet uit het bestand af
+  te leiden en wordt het een vraag.
+* **Het detailniveau** (dag, week, maand), uit de meest voorkomende afstand tussen datums, met een
+  score voor consistentie. Een lage score betekent ontbrekende periodes.
+* **De vorm**: één rij per periode (breed), één rij per campagne per dag (lang), of een tabel zonder
+  datums om iets op te zoeken. Dat bepaalt of het bestand moet worden samengevoegd en gedraaid voordat
+  het te koppelen is.
+* **Een betekenisrol per kolom**, met een zekerheid en een reden. Alles onder 50% zekerheid wordt een
+  vraag in plaats van een aanname.
+* **Valuta, dubbele rijen, constanten, negatieve waarden, en tekst die eigenlijk getallen zijn.**
 
-Across files it establishes the modelling grain, the window where sources overlap, and the
-join candidates with their overlap counts.
-
----
-
-## 3. What the profiler catches that people miss
-
-**Money stored as text.** `"£1,234.50"` and `"(2,000)"` are extremely common in finance
-exports. A careless `to_numeric(errors="coerce")` turns them into zeros, which the model
-reads as "the channel was dark" rather than "we failed to parse this".
-
-**Ratios that look like money.** CPC, CPM, CPA, ROAS, CTR. A ratio cannot carry adstock or
-saturation and must never be a channel input. If the ratio is all you have, ask for the
-numerator and denominator separately.
-
-**The coarsest source dragging down the grain.** One monthly TV plan among weekly sources
-does not make this a monthly model — it makes the TV file a problem to solve. Splitting a
-monthly total evenly across weeks invents variation the model will read as real; modelling
-everything monthly throws away three quarters of the observations. Ask for a broadcast
-calendar, a spot log, or flight dates.
-
-**Overlap, not coverage.** A media file covering three years joined to a sales file
-covering eight months is an eight-month model. People are consistently surprised by this at
-the wrong moment.
-
-**Geo naming that does not match.** `GB-LON` in one file and `London` in another needs a
-crosswalk. A join across mismatched keys drops rows quietly and biases whatever survives.
+Over de bestanden heen stelt het vast: het detailniveau voor het model, het venster waarin de bronnen
+overlappen, en de kandidaten om te koppelen met hun aantal overlappende rijen.
 
 ---
 
-## 4. The question bank
+## 3. Wat de doorlichting vangt en mensen missen
 
-These have to be answered by a human. They are not inferable, and guessing at any of them
-produces a model that is wrong in a way no diagnostic catches.
+**Geld als tekst.** `"£1,234.50"` en `"(2,000)"` komen heel vaak voor in exports van finance. Een
+slordige `to_numeric(errors="coerce")` maakt er nullen van, die het model leest als "het kanaal stond
+uit" in plaats van "we konden dit niet lezen".
 
-### Blocking — nothing proceeds without these
+**Verhoudingen die op geld lijken.** CPC, CPM, CPA, ROAS, CTR. Een verhouding kan geen adstock of
+saturation dragen en mag nooit invoer voor een kanaal zijn. Is de verhouding alles wat je hebt, vraag
+dan de teller en de noemer apart op.
 
-1. **What decision will this inform, by when, and what would change if the answer came
-   back differently?** This sets the required precision, the channel granularity, and
-   whether an MMM is even the right instrument.
-2. **Which column is the target, and is it gross or net** of returns, tax and discounts?
-   Modelling gross revenue and reporting net ROAS overstates every channel by the return
-   rate.
-3. **Which of these are paid media, which are organic, and which are business levers**
-   (price, promotion, distribution, launches)? Roles decide structure, and an organic
-   channel given a ROAS is a category error no diagnostic catches.
-4. **Has any channel ever been tested?** Even informally. Even with a disappointing result.
-   One usable measurement anchors the whole decomposition.
-5. **For long-format files: which column identifies the channel, and which rows must be
-   excluded?** Test campaigns, internal traffic, cancelled orders, employee purchases.
-6. **What do duplicate rows mean** — genuine repeats to sum, restatements where the latest
-   wins, or an export defect?
+**De grofste bron trekt het detailniveau omlaag.** Eén maandelijks TV-plan tussen wekelijkse bronnen
+maakt dit geen maandmodel, het maakt het TV-bestand een probleem om op te lossen. Een maandtotaal
+gelijk over de weken verdelen verzint variatie die het model voor echt aanziet; alles per maand
+modelleren gooit driekwart van de waarnemingen weg. Vraag om een zendschema, een spotlog of
+flightdatums.
 
-### Structural
+**Overlap, niet dekking.** Een mediabestand over drie jaar gekoppeld aan een verkoopbestand over acht
+maanden is een model van acht maanden. Mensen worden hier steeds op het verkeerde moment door
+verrast.
 
-7. **Does the date mark delivery, or booking, or billing?** Adstock is a claim about when
-   an impression landed. Billing dates can sit weeks from delivery.
-8. **Which day does the week start on, in each file?** A Monday-start media week against a
-   Sunday-start sales week shifts spend one day and shows up as a spurious lag.
-9. **For each channel: is it always on, and has spend varied materially?** A channel that
-   never varies cannot be measured observationally, whatever the model reports.
-10. **Where spend and exposure both exist, which should drive the transformation?** For
-    auction channels bought on efficiency, exposure is the better input and spend stays for
-    ROAS.
-11. **What is this column?** For anything unclassified or weakly classified. An
-    unexplained column is either a missing control or a leak, and you cannot tell which.
-
-### Confounders and history
-
-12. **Does price move over the window, and do we have it?** If price moves and is not
-    controlled, media takes credit for promotions. This is the most common source of
-    inflated ROAS in retail and CPG.
-13. **Is there a distribution, store-count or availability measure?** Growth from opening
-    stores looks exactly like growth from advertising.
-14. **What happened in this window that is not in the data?** A rebrand, a site migration,
-    a tracking change, a stockout, a competitor entering, a pandemic. Structural breaks
-    explain more variance than most channels and will otherwise be absorbed into whichever
-    channel happened to move at the time.
-15. **Are there multiple currencies, and at what rate should they convert, as of when?**
-    Converting at today's rate rewrites history; converting at the transaction rate mixes
-    FX movement into media response.
+**Regionamen die niet overeenkomen.** `GB-LON` in het ene bestand en `London` in het andere heeft een
+vertaaltabel nodig. Een koppeling over niet-overeenkomende sleutels laat stilletjes rijen vallen en
+vertekent wat overblijft.
 
 ---
 
-## 5. Campaign names to channels
+## 4. De vragenlijst
+
+Deze moet een mens beantwoorden. Ze zijn niet af te leiden, en gokken naar welke dan ook levert een
+model op dat fout is op een manier die geen diagnose vangt.
+
+### Blokkerend: zonder deze gaat niets verder
+
+1. **Welke beslissing gaat dit ondersteunen, wanneer, en wat zou er veranderen als het antwoord anders
+   uitviel?** Dit bepaalt de benodigde precisie, het detailniveau van de kanalen, en of een MMM
+   überhaupt het juiste instrument is.
+2. **Welke kolom is de target, en is die bruto of netto** van retouren, btw en kortingen? Bruto omzet
+   modelleren en netto ROAS melden overschat elk kanaal met het retourpercentage.
+3. **Welke hiervan zijn betaalde media, welke organisch, en welke zakelijke knoppen** (prijs, actie,
+   distributie, lanceringen)? Rollen bepalen de opbouw, en een organisch kanaal met een ROAS is een
+   categoriefout die geen diagnose vangt.
+4. **Is er ooit een kanaal getest?** Ook informeel. Ook met een tegenvallende uitkomst. Eén bruikbare
+   meting verankert de hele decompositie.
+5. **Bij lange bestanden: welke kolom geeft het kanaal aan, en welke rijen moeten eruit?**
+   Testcampagnes, intern verkeer, geannuleerde orders, aankopen door medewerkers.
+6. **Wat betekenen dubbele rijen**: echte herhalingen om op te tellen, aanpassingen waarbij de
+   nieuwste wint, of een fout in de export?
+
+### Opbouw
+
+7. **Geeft de datum de levering aan, de boeking of de facturatie?** Adstock is een bewering over
+   wanneer een impressie landde. Factuurdatums kunnen weken van de levering af liggen.
+8. **Op welke dag begint de week, per bestand?** Een mediaweek die op maandag begint naast een
+   verkoopweek die op zondag begint, verschuift de spend een dag en ziet eruit als een schijnbare
+   vertraging.
+9. **Per kanaal: staat het altijd aan, en is de spend wezenlijk gevarieerd?** Een kanaal dat nooit
+   varieert, is uit waarnemingen niet te meten, wat het model ook meldt.
+10. **Als zowel spend als blootstelling bestaan, welke moet de transformatie sturen?** Bij
+    veilingkanalen die op efficiëntie worden ingekocht, is blootstelling de betere invoer en blijft
+    spend voor de ROAS.
+11. **Wat is deze kolom?** Voor alles wat niet of zwak is ingedeeld. Een onverklaarde kolom is een
+    ontbrekende control of een lek, en je kunt niet zien welke.
+
+### Confounders en historie
+
+12. **Beweegt de prijs in het venster, en hebben we die?** Beweegt de prijs zonder control, dan
+    krijgen media de eer van acties. Dit is de meest voorkomende bron van een opgeblazen ROAS in retail
+    en FMCG.
+13. **Is er een maat voor distributie, aantal winkels of beschikbaarheid?** Groei door winkels te
+    openen ziet er precies zo uit als groei door reclame.
+14. **Wat gebeurde er in dit venster dat niet in de data staat?** Een rebranding, een
+    sitemigratie, een wijziging in tracking, een voorraadtekort, een nieuwe concurrent, een pandemie.
+    Structurele breuken verklaren meer variatie dan de meeste kanalen en worden anders opgeslokt door
+    het kanaal dat toevallig op dat moment bewoog.
+15. **Zijn er meerdere valuta's, en tegen welke koers moeten ze worden omgerekend, per wanneer?**
+    Tegen de koers van vandaag omrekenen herschrijft de geschiedenis; tegen de transactiekoers
+    omrekenen mengt koersbewegingen in de mediarespons.
+
+---
+
+## 5. Campagnenamen naar kanalen
 
 ```python
 from mmm_ai.taxonomy import suggest_rules, build_taxonomy, render_taxonomy_report
@@ -154,30 +155,29 @@ rules  = suggest_rules(df["campaign_name"].unique())   # a draft to argue with
 result = build_taxonomy(df, name_column="campaign_name", spend_column="spend", rules=rules)
 ```
 
-This mapping is where a surprising share of MMM error lives, because it is done once, by
-hand, in a spreadsheet nobody keeps, and never checked again.
+In deze koppeling zit een verrassend groot deel van de fouten in een MMM, omdat hij één keer met de
+hand wordt gemaakt, in een spreadsheet die niemand bewaart, en nooit meer wordt gecontroleerd.
 
-**Unmapped spend above 1% is an error, not a rounding difference.** Every unmapped
-currency unit is media the model cannot see but whose effect is still in the target, so it
-lands in the baseline or in whichever channel correlates with it. Work the unmapped list in
-spend order, not alphabetically.
+**Niet-gekoppelde spend boven 1% is een fout, geen afrondingsverschil.** Elke niet-gekoppelde euro is
+media die het model niet ziet maar waarvan het effect wel in de target zit, dus het belandt in de
+baseline of bij het kanaal dat ermee samenhangt. Werk de lijst met niet-gekoppelde namen af op
+volgorde van spend, niet alfabetisch.
 
-**Splits that must survive the mapping:**
+**Splitsingen die de koppeling moeten overleven:**
 
-* **Brand vs generic search.** Brand search is usually the least incremental line in the
-  plan and generic is usually among the most. Collapsed together they produce a number that
-  describes neither.
-* **Prospecting vs retargeting.** Retargeting reaches people who already intended to buy;
-  its measured ROAS is the most commonly overstated number in any media plan.
-* **PMax stays its own channel** with the caveat that its coefficient mixes search,
-  shopping, display and video inventory, unless a breakdown is available.
+* **Brand of generieke search.** Brand search levert meestal het minst extra op van het hele plan,
+  generiek meestal juist veel. Samengevoegd geven ze een getal dat geen van beide beschrijft.
+* **Prospecting of retargeting.** Retargeting bereikt mensen die al van plan waren te kopen; de
+  gemeten ROAS ervan is het vaakst overschatte getal in elk mediaplan.
+* **PMax blijft een eigen kanaal**, met het voorbehoud dat de coëfficiënt ruimte in search, shopping,
+  display en video mengt, tenzij er een uitsplitsing is.
 
-**Check the conflicts.** Where two rules claim the same name, priority decided it, and
-priority is a number someone should have chosen deliberately rather than inherited.
+**Controleer de conflicten.** Waar twee regels dezelfde naam claimen, besliste de prioriteit, en
+prioriteit is een getal dat iemand bewust had moeten kiezen in plaats van overnemen.
 
 ---
 
-## 6. Reconcile against finance
+## 6. Afstemmen met finance
 
 ```python
 from mmm_ai.reconciliation import reconcile_spend, render_reconciliation_report
@@ -185,47 +185,48 @@ from mmm_ai.reconciliation import reconcile_spend, render_reconciliation_report
 rec = reconcile_spend(modelled_df, finance_df, finance_spend_column="media_cost")
 ```
 
-Platform exports and the general ledger always disagree. The **shape** of the disagreement
-is the diagnosis:
+Exports van platforms en het grootboek zijn het altijd oneens. De **vorm** van het verschil is de
+diagnose:
 
-| Pattern | Usual cause | What to do |
+| Patroon | Gebruikelijke oorzaak | Wat te doen |
 |---|---|---|
-| `constant_shortfall` | Agency fees, ad serving, VAT in the ledger but not the export | Decide gross or net deliberately, and use the same basis in the reported ROAS |
-| `constant_excess` | Double counting, or a currency/tax basis difference | Find the campaigns counted twice |
-| `drifting` | A channel added mid-window and never mapped, or a renamed campaign dropping out | Find the period the drift starts, look at what launched |
-| `timing_shift` | Platform reports delivery, ledger reports invoice | Reconcile on delivery date — this one corrupts carryover directly |
-| `isolated_spikes` | Rebates, credits, make-goods, restatements | Identify each; do not smooth them away |
-| `unstructured` | The two sources are not measuring the same thing | Re-check the join keys before anything else |
+| `constant_shortfall` | Bureaukosten, adserving, btw in het grootboek maar niet in de export | Kies bewust bruto of netto, en gebruik dezelfde basis in de gemelde ROAS |
+| `constant_excess` | Dubbel geteld, of een verschil in valuta- of btw-basis | Zoek de campagnes die dubbel zijn geteld |
+| `drifting` | Een kanaal halverwege toegevoegd en nooit gekoppeld, of een hernoemde campagne die wegvalt | Zoek de periode waarin het verloop begint, en kijk wat er toen startte |
+| `timing_shift` | Het platform meldt levering, het grootboek facturatie | Stem af op leverdatum: deze bederft de carryover direct |
+| `isolated_spikes` | Kortingen, creditnota's, compensaties, correcties | Verklaar elk ervan; strijk ze niet glad |
+| `unstructured` | De twee bronnen meten niet hetzelfde | Controleer eerst de koppelsleutels opnieuw |
 
-A model whose media numbers finance does not recognise will not survive its first review
-with the CFO, and it should not: if the model cannot account for the money, its ROAS is
-measuring something other than the money.
+Een model waarvan finance de mediagetallen niet herkent, overleeft zijn eerste bespreking met de CFO
+niet, en dat hoort ook zo: kan het model het geld niet verantwoorden, dan meet zijn ROAS iets anders
+dan het geld.
 
-**Get sign-off before the model is built, not when the results are presented.**
-
----
-
-## 7. Order of work
-
-1. **Profile everything.** Change nothing.
-2. **Report the blocking questions.** Stop. This is a conversation, not a step.
-3. **Map the taxonomy** once the roles and exclusions are agreed.
-4. **Reconcile against finance** and get the numbers signed off.
-5. **Join**, on an agreed grain and an agreed window, with a crosswalk for any key that
-   needed one.
-6. **Prepare** — dense calendar, one explicit imputation rule per column, shown before it
-   is applied.
-7. **Audit** the joined dataset.
-8. **Write down every claim** the pipeline makes, so it can be defended and re-run.
-
-Steps 1-4 are usually most of the elapsed time on an MMM project. That is not a sign the
-project is going badly.
+**Laat het goedkeuren voordat het model wordt gebouwd, niet als de uitkomsten worden gepresenteerd.**
 
 ---
 
-## Related skills
+## 7. Volgorde van het werk
 
-`mmm-dataset-bouwen` for joins, currency, calendars and imputation mechanics.
-`mmm-datakwaliteit` for reading the audit and judging readiness.
-`mmm-kanaaltypen` for deciding what a column *is*.
-`mmm-intakevragen` for the full project spec conversation.
+1. **Licht alles door.** Verander niets.
+2. **Meld de blokkerende vragen.** Stop. Dit is een gesprek, geen stap.
+3. **Koppel de campagnes aan kanalen** zodra de rollen en uitsluitingen zijn afgesproken.
+4. **Stem af met finance** en laat de getallen goedkeuren.
+5. **Koppel de bestanden**, op een afgesproken detailniveau en een afgesproken venster, met een
+   vertaaltabel voor elke sleutel die er een nodig had.
+6. **Bereid voor**: een volledige kalender, één expliciete invulregel per kolom, getoond voordat hij
+   wordt toegepast.
+7. **Audit** de gekoppelde dataset.
+8. **Schrijf elke bewering op** die de pijplijn doet, zodat hij te verdedigen en opnieuw te draaien
+   is.
+
+Stap 1–4 kosten bij een MMM-project meestal het grootste deel van de doorlooptijd. Dat is geen teken
+dat het project slecht loopt.
+
+---
+
+## Verwante skills
+
+`mmm-dataset-bouwen` voor koppelen, valuta, kalenders en de techniek van invullen.
+`mmm-datakwaliteit` voor het lezen van de audit en het beoordelen of de data klaar is.
+`mmm-kanaaltypen` om te bepalen wat een kolom *is*.
+`mmm-intakevragen` voor het volledige gesprek over de projectspec.

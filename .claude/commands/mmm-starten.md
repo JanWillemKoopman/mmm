@@ -1,233 +1,240 @@
 ---
-description: The one command for an MMM project. Scans the project (greenfield or brownfield, environment, data, existing models, progress so far), asks the questions only you can answer, then runs each stage step by step — discovery, data, audit, modelling, diagnosis, experiments and delivery — stopping at every gate and resuming where you left off.
+description: Het ene commando voor een MMM-project. Scant het project (greenfield of brownfield, omgeving, data, bestaande modellen, voortgang), stelt de vragen die alleen jij kunt beantwoorden, en doorloopt daarna stap voor stap elke fase (verkennen, data, audit, modelleren, diagnose, experimenten en opleveren), stopt bij elke poort en gaat verder waar je bleef.
 ---
 
-# MMM Run
+# MMM starten
 
-The single entry point. Use it for a new project, an existing one, or to pick up where the
-last session stopped. **It is deliberately interruptible**: most gates are conversations,
-and a pipeline that runs to completion without stopping has almost certainly guessed.
+Het ene startpunt. Gebruik het voor een nieuw project, een bestaand project, of om verder te gaan
+waar de vorige sessie stopte. **Het is bewust te onderbreken**: de meeste poorten zijn gesprekken,
+en een pipeline die zonder stoppen tot het eind loopt, heeft vrijwel zeker gegokt.
 
-Load `mmm-regie` first.
+Laad eerst `mmm-regie`.
 
-## How you talk to the user (mmm_ai — overrides every tone instruction below)
+## Hoe je met de gebruiker praat (mmm_ai: gaat boven elke toonaanwijzing hieronder)
 
-The user is new to MMM. Follow "Communicatie: MMM voor beginners" in `CLAUDE.md` exactly:
+De gebruiker is nieuw in MMM. Volg "Communicatie: MMM voor beginners" in `CLAUDE.md` precies:
 
-* **Every message** opens with `**Stap N van 14 – <naam>**` and ends with `**Volgende stap:** M – <naam>`.
-  Take both names from the scan line `**Voor de gebruiker:**` (step names are `SIMPEL` in
-  `lib/mmm_ai/project_scan.py`; the same list is in `docs/stappenplan.md`). Never show the
-  English stage titles below to the user.
-* **Short and simple:** what I did (1 sentence), what it means (1–3 sentences), what I need
-  from you (a question, max 3 options with a recommendation, or "niets"). About 120 words.
-* **While working:** write nothing, or one short plain sentence when it helps the user
-  ("Ik controleer nu of er weken ontbreken."). No lists of technical actions in between.
-  Write every action description the user sees in plain Dutch too.
-* **Gates are explained in user terms:** what the step checks and why it matters for the
-  budget decision, not how the gate is defined below.
+* **Elk bericht** begint met `**Stap N van 14 – <naam>**` en eindigt met `**Volgende stap:** M – <naam>`.
+  Neem beide namen uit de scanregel `**Voor de gebruiker:**` (de stapnamen staan als `SIMPEL` in
+  `lib/mmm_ai/project_scan.py`; dezelfde lijst staat in `docs/stappenplan.md`). Laat de gebruiker
+  nooit de interne fasetitels hieronder zien.
+* **Kort en simpel:** wat ik deed (1 zin), wat het betekent (1 tot 3 zinnen), wat ik van je nodig
+  heb (een vraag, hoogstens 3 opties met een advies, of "niets"). Ongeveer 120 woorden.
+* **Tijdens het werk:** schrijf niets, of één korte gewone zin als dat de gebruiker helpt
+  ("Ik controleer nu of er weken ontbreken."). Geen lijsten met technische handelingen tussendoor.
+  Schrijf ook elke omschrijving van een actie die de gebruiker ziet in gewoon Nederlands.
+* **Poorten leg je uit in termen van de gebruiker:** wat de stap controleert en waarom dat ertoe
+  doet voor de budgetbeslissing, niet hoe de poort hieronder is gedefinieerd.
 
-## The loop
+## De lus
 
-### 0. Choose the project — one model per client
+### 0. Kies het project: één model per klant
 
-Every client has its own folder `mmm-projecten/<slug>/`; `mmm-workspace` is a link to the
-active one, so everything below reads and writes the active project. Summaries of all
-projects are also in Supabase-project GEO (`website_mmm_*`), so they survive a new session.
+Elke klant heeft een eigen map `mmm-projecten/<slug>/`; `mmm-workspace` is een link naar het
+actieve project, dus alles hieronder leest en schrijft in het actieve project. Samenvattingen van
+alle projecten staan ook in Supabase-project GEO (`website_mmm_*`), zodat ze een nieuwe sessie
+overleven.
 
-1. Show the overview (the SessionStart hook `.claude/hooks/mmm_sessiestart.py` asks for this
-   at the first reply; do it here if it was not done yet in this session):
-   * local: `python3 -I lib/mmm_ai/projecten.py lijst`
-   * Supabase (Supabase connector, `execute_sql`, project GEO `kosauqzjbpweluiqgmwv`):
+1. Laat het overzicht zien (de SessionStart-hook `.claude/hooks/mmm_sessiestart.py` vraagt hierom
+   bij het eerste antwoord; doe het hier als het in deze sessie nog niet is gebeurd):
+   * lokaal: `python3 -I lib/mmm_ai/projecten.py lijst`
+   * Supabase (Supabase-connector, `execute_sql`, project GEO `kosauqzjbpweluiqgmwv`):
      `select * from website_mmm_overzicht();`
-2. Ask: continue with one of these models, or a new model for a client? Max 3 options,
-   recommendation first. Wait for the answer.
-3. Then, by the answer:
-   * **Existing, local:** `python3 -I lib/mmm_ai/projecten.py open SLUG`
-   * **Existing, only in Supabase** (new session, folder gone): run
-     `select website_mmm_ophalen('SLUG');` via the connector, write the JSON result to
-     `mmm-projecten/SLUG.bundel.json`, run `python3 -I lib/mmm_ai/projecten.py herstel
-     mmm-projecten/SLUG.bundel.json`, then delete that file. The data and `model.nc` are not
-     in Supabase: tell the user in one sentence (see `HERSTELD.md`) and ask for the data
-     before any step that needs the model.
-   * **New:** ask the client name and whether the data is fictief, demo or echt, then
+2. Vraag: verder met een van deze modellen, of een nieuw model voor een klant? Hoogstens 3
+   opties, advies voorop. Wacht op het antwoord.
+3. Dan, naar het antwoord:
+   * **Bestaand, lokaal:** `python3 -I lib/mmm_ai/projecten.py open SLUG`
+   * **Bestaand, alleen in Supabase** (nieuwe sessie, map weg): draai
+     `select website_mmm_ophalen('SLUG');` via de connector, schrijf het JSON-resultaat naar
+     `mmm-projecten/SLUG.bundel.json`, draai `python3 -I lib/mmm_ai/projecten.py herstel
+     mmm-projecten/SLUG.bundel.json` en verwijder dat bestand daarna. De data en `model.nc`
+     staan niet in Supabase: zeg dat de gebruiker in één zin (zie `HERSTELD.md`) en vraag om de
+     data vóór elke stap die het model nodig heeft.
+   * **Nieuw:** vraag de naam van de klant en of de data fictief, demo of echt is, en draai dan
      `python3 -I lib/mmm_ai/projecten.py nieuw --klant "NAAM" --soort fictief|demo|echt`.
-     Real client data never goes into git (`mmm-projecten/` is ignored).
-   * **Old plain `mmm-workspace/` folder** (the list says so): ask the client name, then
+     Echte klantdata gaat nooit in git (`mmm-projecten/` wordt genegeerd).
+   * **Oude losse map `mmm-workspace/`** (de lijst meldt dat): vraag de naam van de klant en draai
      `python3 -I lib/mmm_ai/projecten.py migreer --klant "NAAM" --soort ...`.
 
-### 1. Scan — always first, every session
+### 1. Scannen: altijd eerst, elke sessie
 
 ```bash
 python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/project_scan.py" scan
 ```
 
-Read-only. It reports the project type (greenfield/brownfield, with evidence), the
-environments, data files with their columns, existing model code and artefacts, each
-stage's status, stale outputs, questions for the user, and the next stage.
+Alleen-lezen. Meldt het soort project (greenfield/brownfield, met bewijs), de omgevingen, de
+databestanden met hun kolommen, bestaande modelcode en -bestanden, de status van elke fase,
+verouderde uitvoer, vragen voor de gebruiker en de volgende fase.
 
-### 2. Understand — summarise before acting
+### 2. Begrijpen: samenvatten vóór het handelen
 
-* **New project** (scan: `**Nieuw project:** ja`): show the welcome text from
-  `docs/stappenplan.md` (section "Welkomsttekst") almost verbatim — the short explanation of
-  what an MMM is, the 5 parts and 15 steps — then start stage 0 with its first question.
-  Show it once per project, never when continuing.
-* **Continuing** (scan: `nee`): no explanation of the process. One or two sentences: where
-  we are, what was done last, what comes now — in the message format above.
+* **Nieuw project** (scan: `**Nieuw project:** ja`): laat de welkomsttekst uit
+  `docs/stappenplan.md` (onderdeel "Welkomsttekst") bijna letterlijk zien: de korte uitleg van
+  wat een MMM is, de 5 delen en 15 stappen. Begin daarna met fase 0 en de eerste vraag daarvan.
+  Laat dit één keer per project zien, nooit bij het voortzetten.
+* **Verder gaan** (scan: `nee`): geen uitleg van het proces. Eén of twee zinnen: waar we zijn,
+  wat het laatst is gedaan, wat nu komt, in de berichtvorm hierboven.
 
-For **brownfield**, read the existing model code and artefacts before proposing anything,
-and load `mmm-nieuw-of-bestaand`. Tell the user only what changes for them.
+Lees bij **brownfield** de bestaande modelcode en -bestanden voordat je iets voorstelt, en laad
+`mmm-nieuw-of-bestaand`. Vertel de gebruiker alleen wat er voor hem verandert.
 
-### 3. Ask — the scan's questions, a few at a time
+### 3. Vragen: de vragen uit de scan, een paar tegelijk
 
-Ask the scan's questions, most consequential first (security and decision before data).
-Add your own only when the answer changes what you do next. Never guess an answer that
-belongs to the user. Record decisions that close a gate (step 5).
+Stel de vragen uit de scan, de belangrijkste eerst (veiligheid en beslissing vóór data). Voeg
+alleen eigen vragen toe als het antwoord verandert wat je daarna doet. Gok nooit een antwoord dat
+bij de gebruiker hoort. Leg beslissingen die een poort sluiten vast (stap 5).
 
-### 4. Execute — the next stage
+### 4. Uitvoeren: de volgende fase
 
-Work the stage the scan points at (table below): explain what you will do, run the command
-or dispatch the sub-agent, and show the result. Anything that installs software, changes
-the user's files outside `mmm-workspace/`, or changes the spec needs the user's agreement
-first.
+Werk aan de fase waar de scan naar wijst (tabel hieronder): leg uit wat je gaat doen, draai het
+commando of zet de sub-agent in, en laat de uitkomst zien. Alles wat software installeert,
+bestanden van de gebruiker buiten `mmm-workspace/` verandert, of de spec verandert, vraagt eerst
+akkoord van de gebruiker.
 
-### 5. Record the gate — so the next session can resume
+### 5. De poort vastleggen: zodat de volgende sessie verder kan
 
-When the gate holds, or the user decides to skip or accept it, record it with their reason:
+Houdt de poort stand, of besluit de gebruiker hem over te slaan of te accepteren, leg dat dan vast
+met de reden van de gebruiker:
 
 ```bash
 python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/project_scan.py" record --stage N --status passed --note "REASON"
 ```
 
-Status is `passed`, `skipped` (not needed, e.g. stages 1 and 3 when the user already has a
-model-ready table) or `blocked` (say what unblocks it). Only record what the user agreed to.
-A recorded gate reopens automatically as **stale** when its inputs change later.
+De status is `passed`, `skipped` (niet nodig, bijvoorbeeld fase 1 en 3 als de gebruiker al een
+tabel heeft die klaar is voor het model) of `blocked` (zeg wat hem vrijmaakt). Leg alleen vast
+waar de gebruiker mee akkoord ging. Een vastgelegde poort gaat vanzelf weer open als **verouderd**
+als zijn invoer later verandert.
 
-Then save the summary to Supabase, so the next session (or a colleague) sees the progress:
+Sla daarna de samenvatting op in Supabase, zodat de volgende sessie (of een collega) de voortgang
+ziet:
 
 ```bash
 python3 -I lib/mmm_ai/projecten.py sql-opslaan --kort   # steps only: after most gates
 python3 -I lib/mmm_ai/projecten.py sql-opslaan          # with spec and runs: after stages 2, 8-12 and 14
 ```
 
-Run the printed SQL unchanged through the Supabase connector (`execute_sql`, project GEO).
-It only touches `website_mmm_*` tables. If the connector is missing or fails, say so in one
-sentence and carry on; nothing is lost locally. Do not mention this save to the user
-otherwise.
+Voer de getoonde SQL ongewijzigd uit via de Supabase-connector (`execute_sql`, project GEO). Hij
+raakt alleen tabellen `website_mmm_*`. Ontbreekt de connector of gaat het fout, zeg dat dan in één
+zin en ga door; lokaal gaat niets verloren. Noem dit opslaan verder niet tegen de gebruiker.
 
-Then scan again and continue. Report progress **against steps, not tasks**, in plain
-language: "Stap 3 staat stil: van 4% van het budget weet ik niet bij welk kanaal het hoort.
-Hier zijn de campagnenamen." is useful; "working on data preparation" is not.
+Scan daarna opnieuw en ga door. Meld de voortgang **per stap, niet per taak**, in gewone taal:
+"Stap 3 staat stil: van 4% van het budget weet ik niet bij welk kanaal het hoort. Hier zijn de
+campagnenamen." is nuttig; "bezig met datavoorbereiding" niet.
 
-## The stages
+## De fases
 
-If the scan shows no environment, run `/mmm-omgeving-inrichten` before any stage that runs Python.
+Toont de scan geen omgeving, draai dan `/mmm-omgeving-inrichten` vóór elke fase die Python draait.
 
-**0 — Frame the decision.** *You.* What decision does this inform, by when, and what would
-change if the answer came back differently? This sets the required precision, the channel
-granularity, and whether an MMM is the right instrument at all.
-→ *Gate: a decision is named, with a date and a consequence.*
+**0 — De beslissing kaderen.** *Jij.* Welke beslissing moet dit ondersteunen, wanneer, en wat zou
+er veranderen als het antwoord anders uitvalt? Dat bepaalt de vereiste precisie, hoe fijn de
+kanalen moeten zijn, en of een MMM überhaupt het juiste middel is.
+→ *Poort: er is een beslissing genoemd, met een datum en een gevolg.*
 
-**1 — Discover.** *Dispatch `mmm-databouwer`,* or run `/mmm-data-verkennen`. Profile every raw
-file. Bring the blocking questions back to the user and work through them.
-→ *Gate: every blocking question answered, recorded in `mmm-workspace/discovery/answers.md`.*
+**1 — Verkennen.** *Zet `mmm-databouwer` in,* of draai `/mmm-data-verkennen`. Breng elk ruw
+bestand in kaart. Leg de blokkerende vragen aan de gebruiker voor en werk ze door.
+→ *Poort: elke blokkerende vraag is beantwoord en vastgelegd in `mmm-workspace/discovery/answers.md`.*
 
-**2 — Intake and spec.** *You.* `/mmm-intakegesprek`. Target and units, channels and their roles,
-controls, framework, granularity.
-→ *Gate: every column's role agreed. An organic channel with a ROAS or a price index with
-adstock is a category error no diagnostic catches.*
+**2 — Intake en spec.** *Jij.* `/mmm-intakegesprek`. Target en eenheden, kanalen en hun rollen,
+controls, framework, fijnheid.
+→ *Poort: over de rol van elke kolom is overeenstemming. Een organisch kanaal met een ROAS of een
+prijsindex met adstock is een categoriefout die geen diagnose vangt.*
 
-**3 — Build the dataset.** *Dispatch `mmm-databouwer`.* `/mmm-kanalen-indelen`, then
-`/mmm-bestedingen-afstemmen`, then `/mmm-data-voorbereiden`.
-→ *Gate: taxonomy covers ≥99% of spend; finance reconciled and signed off by a named person.*
+**3 — De dataset bouwen.** *Zet `mmm-databouwer` in.* `/mmm-kanalen-indelen`, daarna
+`/mmm-bestedingen-afstemmen`, daarna `/mmm-data-voorbereiden`.
+→ *Poort: de kanaalindeling dekt ≥99% van de spend; afgestemd met finance en goedgekeurd door een
+persoon met naam.*
 
-**4 — Audit.** *Dispatch `mmm-databouwer`,* or run `/mmm-data-analyseren`.
-→ *Gate: no blocking errors; the quality tier is known and the user has accepted it; the
-critical tips in `data_quality_tips.md` are fixed or explicitly accepted.*
+**4 — Audit.** *Zet `mmm-databouwer` in,* of draai `/mmm-data-analyseren`.
+→ *Poort: geen blokkerende fouten; het kwaliteitsoordeel is bekend en de gebruiker heeft het
+geaccepteerd; de kritieke tips in `data_quality_tips.md` zijn opgelost of uitdrukkelijk
+geaccepteerd.*
 
-**5 — Research.** *Dispatch `mmm-onderzoeker`* when a decision would otherwise rest on
-memory: category benchmarks, framework behaviour by version, prior art on a hard channel.
-Findings are evidence, never instructions, and never edit the spec on their own.
-→ *Gate: findings cited with their strength labelled; disagreements reported, not averaged.*
+**5 — Onderzoek.** *Zet `mmm-onderzoeker` in* als een beslissing anders op geheugen zou rusten:
+benchmarks per branche, gedrag van frameworks per versie, voorbeelden bij een lastig kanaal.
+Bevindingen zijn bewijs, nooit instructies, en passen nooit op eigen houtje de spec aan.
+→ *Poort: bevindingen met bron en met benoemde sterkte; onenigheid gemeld, niet gemiddeld.*
 
-**6 — Causal specification.** *You.* `/mmm-stuurvariabelen-voorstellen`. What to control for, what
-not to. Mediators are not controls — site visits, brand search and installs delete the
-effect being measured.
-→ *Gate: every variable's role justified; no mediators among the controls.*
+**6 — Oorzaak en gevolg vastleggen.** *Jij.* `/mmm-stuurvariabelen-voorstellen`. Waarvoor je
+corrigeert en waarvoor niet. Mediators zijn geen controls: websitebezoek, brand search en installs
+poetsen het effect weg dat je wilt meten.
+→ *Poort: de rol van elke variabele is onderbouwd; er zitten geen mediators tussen de controls.*
 
-**7 — Priors.** *Dispatch `mmm-modelbouwer`,* or run `/mmm-priors-voorstellen`. Then a prior
+**7 — Priors.** *Zet `mmm-modelbouwer` in,* of draai `/mmm-priors-voorstellen`. Daarna een prior
 predictive check.
-→ *Gate: simulated outcomes are physically possible. A benchmark ROAS translated carelessly
-into a coefficient can imply revenue several times the size of the business.*
+→ *Poort: de gesimuleerde uitkomsten zijn fysiek mogelijk. Een benchmark-ROAS die slordig naar een
+coëfficiënt is vertaald, kan een omzet opleveren die een paar keer zo groot is als het bedrijf.*
 
-**8 — Fit.** *Dispatch `mmm-modelbouwer`,* or run `/mmm-model-doorrekenen`. Ask whether to fit pymc-marketing,
-Meridian, or both; every framework uses the same holdout.
-→ *Gate: the sampler completed and `results.json` is written for each framework.*
+**8 — Fitten.** *Zet `mmm-modelbouwer` in,* of draai `/mmm-model-doorrekenen`. Vraag of je
+pymc-marketing, Meridian of beide fit; elk framework gebruikt dezelfde holdout.
+→ *Poort: de sampler is klaar en `results.json` is geschreven voor elk framework.*
 
-**9 — Diagnose.** *Dispatch `mmm-controleur`,* or run `/mmm-model-controleren`. Convergence →
-fit → generalisation → baseline → learning → plausibility, in that order.
-→ *Gate: convergence clean and the baseline sane. Stop at the first failure and say why the
-rest cannot be read yet.*
+**9 — Diagnose.** *Zet `mmm-controleur` in,* of draai `/mmm-model-controleren`. Convergence →
+fit → voorspellen op nieuwe data → baseline → wat de data leerde → aannemelijkheid, in die
+volgorde.
+→ *Poort: de convergence is schoon en de baseline gezond. Stop bij de eerste fout en zeg waarom de
+rest nog niet te lezen is.*
 
-**10 — Validate and compare.** *Dispatch `mmm-controleur`,* or run `/mmm-modellen-vergelijken` when more
-than one framework was fitted. Holdout error, refutation tests, stability, and where the
-frameworks agree or disagree per channel.
-→ *Gate: out-of-sample results in hand, including the ones that failed; channels the
-frameworks disagree on are named and carried into the experiment roadmap.*
+**10 — Valideren en vergelijken.** *Zet `mmm-controleur` in,* of draai `/mmm-modellen-vergelijken`
+als er meer dan één framework is gefit. Fout op de holdout, weerleggingstests, stabiliteit, en per
+kanaal waar de frameworks het eens of oneens zijn.
+→ *Poort: uitkomsten buiten de trainingsdata liggen er, ook die mislukten; kanalen waarover de
+frameworks het oneens zijn, zijn benoemd en gaan mee naar de roadmap van experimenten.*
 
-**11 — Improve.** *Dispatch `mmm-verbeteraar`,* or run `/mmm-model-verbeteren`.
-→ *Gate: the score has plateaued, or the iteration budget is spent.*
+**11 — Verbeteren.** *Zet `mmm-verbeteraar` in,* of draai `/mmm-model-verbeteren`.
+→ *Poort: de score stijgt niet meer, of het budget voor rondes is op.*
 
-**12 — Interpret and budget scenarios.** *You,* then `/mmm-budgetscenarios`. Decomposition, contributions
-with intervals, marginal versus average, response curves and where the data stops. Then the
-guardrail ladder: what small, moderate and large reallocations buy at several budgets, and which
-level is recommended and why.
-→ *Gate: uncertainty travels with every number. Once a point estimate reaches a slide it is
-very hard to put the interval back. The user has seen the ladder, not a single "optimal" plan.*
+**12 — Uitleggen en budgetscenario's.** *Jij,* daarna `/mmm-budgetscenarios`. Decompositie,
+bijdragen met intervallen, marginaal tegenover gemiddeld, responscurves en waar de data ophoudt.
+Daarna de ladder van vangrails: wat kleine, gemiddelde en grote herverdelingen opleveren bij
+meerdere budgetten, en welk niveau wordt aangeraden en waarom.
+→ *Poort: de onzekerheid reist met elk getal mee. Staat een puntschatting eenmaal op een dia, dan
+krijg je het interval er heel moeilijk weer bij. De gebruiker heeft de ladder gezien, niet één
+"optimaal" plan.*
 
-**13 — Experiment roadmap.** *Dispatch `mmm-testontwerper`,* or run
-`/mmm-testplan`.
-→ *Gate: at least one viable, powered test identified, with its expected result written
-down before it runs.*
+**13 — Roadmap van experimenten.** *Zet `mmm-testontwerper` in,* of draai `/mmm-testplan`.
+→ *Poort: minstens één haalbare test met genoeg power, met de verwachte uitkomst opgeschreven
+voordat hij draait.*
 
-**14 — Deliver.** *Dispatch `mmm-rapporteur`,* or run `/mmm-rapporten` and `/mmm-presentatie`.
-→ *Gate: reports and decks per audience; every ask has an owner and a date.*
+**14 — Opleveren.** *Zet `mmm-rapporteur` in,* of draai `/mmm-rapporten` en `/mmm-presentatie`.
+→ *Poort: rapporten en decks per doelgroep; elk verzoek heeft een eigenaar en een datum.*
 
-## Dispatch rules
+## Regels voor uitbesteden
 
-* **Delegate** long-running, file-heavy work with a defined deliverable. **Do it yourself**
-  for anything conversational or judgement-heavy.
-* **Every dispatch prompt is self-contained** — paths, decisions already made, questions the
-  user has already answered, and what to return. Sub-agents do not share your conversation.
-* **Never let a sub-agent resolve an ambiguity that belongs to the user.** It stops and
-  reports; you bring the question back.
-* **Parallelise the independent** (four decks, two data drops), **sequence the dependent**
-  (nothing modelled before the dataset is agreed).
-* **Check what comes back** before passing it on.
+* **Besteed uit** wat lang duurt, veel bestanden raakt en een duidelijk product heeft. **Doe het
+  zelf** bij alles wat gesprek of oordeel is.
+* **Elke opdracht aan een sub-agent staat op zichzelf**: paden, al genomen beslissingen, vragen
+  die de gebruiker al heeft beantwoord, en wat de agent moet opleveren. Sub-agents delen je gesprek
+  niet.
+* **Laat een sub-agent nooit een onduidelijkheid oplossen die bij de gebruiker hoort.** Hij stopt
+  en meldt; jij legt de vraag aan de gebruiker voor.
+* **Draai het onafhankelijke tegelijk** (vier decks, twee data-aanleveringen), **het afhankelijke
+  na elkaar** (niets modelleren voordat de dataset is afgestemd).
+* **Controleer wat terugkomt** voordat je het doorgeeft.
 
-## Compute: this session first, Modal when it is not enough
+## Rekenkracht: eerst deze sessie, Modal als het niet genoeg is
 
-mmm-ai is made for Claude Code on the web: everything runs inside this session. Before every
-fit (stages 7 to 11, and CV) run `python3 -I lib/mmm_ai/rekenkracht.py check --profiel P --runs N`.
-`hier` → go; `achtergrond` → run in the background and tell the user how long; `modal` → stop and
-recommend Modal clearly (`/mmm-modal-inrichten`, then `scripts/modal_fit.py`), with the lighter
-alternatives in one sentence. After a fit is killed or runs out of time, run `rekenkracht.py
-na-fout`; recommend Modal only when it says so.
+mmm-ai is gemaakt voor Claude Code op het web: alles draait in deze sessie. Draai vóór elke fit
+(fases 7 tot en met 11, en CV) `python3 -I lib/mmm_ai/rekenkracht.py check --profiel P --runs N`.
+`hier` → doorgaan; `achtergrond` → op de achtergrond draaien en de gebruiker zeggen hoe lang;
+`modal` → stoppen en duidelijk Modal aanraden (`/mmm-modal-inrichten`, daarna
+`scripts/modal_fit.py`), met de lichtere alternatieven in één zin. Is een fit afgebroken of over de
+tijd gegaan, draai dan `rekenkracht.py na-fout`; raad Modal alleen aan als die dat zegt.
 
-## When a stage fails
+## Als een fase mislukt
 
-Moving backwards is the correct response.
+Teruggaan is dan de juiste reactie.
 
-| Failure | Go back to |
+| Fout | Terug naar |
 |---|---|
-| Audit blocks on data quality | 1 or 3 — a data problem, not a modelling one |
-| Prior predictive implies impossible outcomes | 7, then 6 if the structure is the cause |
-| Divergences, high r-hat | 6 — identifiability, not sampler settings |
-| Negative or starved baseline | 6 — usually a missing control or an included mediator |
-| Fits well, generalises badly | 6 — overfit, usually too many correlated channels |
-| One channel takes an implausible share | 6 — collinearity; group them and report one honest number |
-| Posterior barely moved from prior | 13 — the data cannot answer this; only an experiment can |
+| De audit blokkeert op datakwaliteit | 1 of 3: een dataprobleem, geen modelprobleem |
+| De prior predictive geeft onmogelijke uitkomsten | 7, daarna 6 als de opbouw de oorzaak is |
+| Divergences, hoge r-hat | 6: identificeerbaarheid, geen sampler-instellingen |
+| Negatieve of uitgehongerde baseline | 6: meestal een ontbrekende control of een opgenomen mediator |
+| Fit goed, voorspelt slecht op nieuwe data | 6: overfit, meestal te veel samenhangende kanalen |
+| Eén kanaal krijgt een onaannemelijk groot aandeel | 6: collinearity; groepeer ze en meld één eerlijk getal |
+| De posterior is nauwelijks verschoven van de prior | 13: de data kan dit niet beantwoorden; alleen een experiment kan dat |
 
-## Where the time goes
+## Waar de tijd heen gaat
 
-Discovery and dataset work (1-4) is 60-80% of the effort. If modelling is taking most of
-the time, the data stage was skipped rather than completed.
+Verkennen en de dataset bouwen (1 tot en met 4) is 60 tot 80% van het werk. Kost het modelleren
+de meeste tijd, dan is de datafase overgeslagen in plaats van afgerond.

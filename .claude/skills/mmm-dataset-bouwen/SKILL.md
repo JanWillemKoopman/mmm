@@ -1,119 +1,117 @@
 ---
 name: mmm-dataset-bouwen
 description: |
-  Building the MMM dataset: sourcing, joining, aggregating, handling missing data, currency and inflation, fiscal calendars, taxonomy mapping, outliers and reproducible pipelines. Use when assembling data from platform exports and finance systems, deciding how to fill gaps, choosing daily vs weekly, aligning spend to delivery dates, mapping campaign names to channels, or when the audit reports impossible costs, gaps, duplicates or a non-rectangular panel.
+  De MMM-dataset bouwen: data verzamelen, koppelen, samenvoegen, omgaan met ontbrekende data, valuta en inflatie, boekhoudkalenders, campagnes indelen bij kanalen, uitschieters en herhaalbare pijplijnen. Gebruik bij het samenstellen van data uit exports van platforms en financiële systemen, de keuze hoe je gaten vult, de keuze tussen dag en week, het afstemmen van spend op leverdatums, het koppelen van campagnenamen aan kanalen, of als de audit onmogelijke kosten, gaten, dubbele rijen of een niet-rechthoekig panel meldt.
 ---
 
-# Data Engineering for MMM
+# Data-engineering voor een MMM
 
-The dataset is the model's entire view of the world. Sixty to eighty percent of MMM
-project time goes here, and the failures are quiet: nothing errors, the model fits, and
-the answer is wrong in a way no diagnostic catches.
+De dataset is het hele wereldbeeld van het model. Zestig tot tachtig procent van de tijd in een
+MMM-project gaat hierheen, en de fouten zijn stil: niets geeft een foutmelding, het model fit, en het
+antwoord is fout op een manier die geen diagnose vangt.
 
-The governing principle: **every transformation is a claim about what happened.**
-`fillna(0)` claims no spend occurred. Averaging when aggregating claims a variable is a
-rate. Deleting an outlier claims it never happened. Make each claim explicitly, record it,
-and be able to defend it.
+Het leidende principe: **elke bewerking is een bewering over wat er gebeurde.** `fillna(0)` beweert
+dat er geen spend was. Middelen bij samenvoegen beweert dat een variabele een verhouding is. Een
+uitschieter verwijderen beweert dat die nooit gebeurde. Maak elke bewering expliciet, leg hem vast, en
+zorg dat je hem kunt verdedigen.
 
 ---
 
-## 1. Target shape
+## 1. De vorm van het doel
 
-One row per period, per panel unit:
+Eén rij per periode, per paneleenheid:
 
 | date | geo | target | ch1_spend | ch1_impressions | ... | price | distribution | population |
 |---|---|---|---|---|---|---|---|---|
 
-Requirements every framework shares:
+Eisen die elk framework deelt:
 
-* **Dense.** Every period present, no gaps. Adstock convolves over consecutive positions,
-  so a missing week silently shortens carryover for everything after it.
-* **Rectangular** (panel). Every (geo, period) cell exists. Meridian and pymc-marketing
-  panel models both require it and neither will impute for you.
-* **One row per key.** Duplicates double-count spend and target.
-* **Numeric.** Currency symbols, thousand separators and `"NULL"` strings turn columns
-  into objects, and a careless `to_numeric(errors="coerce")` turns them into zeros.
+* **Volledig.** Elke periode aanwezig, geen gaten. Adstock rekent over opeenvolgende posities, dus een
+  ontbrekende week maakt de carryover stilletjes korter voor alles erna.
+* **Rechthoekig** (panel). Elke cel (geo, periode) bestaat. De panelmodellen van Meridian en
+  pymc-marketing vereisen het allebei, en geen van beide vult voor je in.
+* **Eén rij per sleutel.** Dubbele rijen tellen spend en target dubbel.
+* **Numeriek.** Valutatekens, scheidingstekens voor duizendtallen en `"NULL"`-teksten maken van
+  kolommen objecten, en een slordige `to_numeric(errors="coerce")` maakt er nullen van.
 
 ---
 
-## 2. Granularity
+## 2. Detailniveau
 
-| | Daily | **Weekly** | Monthly |
+| | Dag | **Week** | Maand |
 |---|---|---|---|
-| Observations in 2y | 730 | 104 | 24 |
-| Day-of-week noise | dominates | averaged out | averaged out |
-| Carryover resolution | high | adequate | poor |
-| Matches media planning | rarely | usually | sometimes |
-| Data availability | patchy | good | good |
+| Waarnemingen in 2 jaar | 730 | 104 | 24 |
+| Ruis per weekdag | overheerst | uitgemiddeld | uitgemiddeld |
+| Resolutie van carryover | hoog | voldoende | slecht |
+| Past bij mediaplanning | zelden | meestal | soms |
+| Beschikbaarheid van data | wisselend | goed | goed |
 
-**Weekly is right for most MMM.** Daily data is dominated by day-of-week effects and by
-the fact that most media is bought and reported weekly; you pay for the extra rows in
-noise and in day-of-week parameters. Monthly gives 24 observations for a model with 30+
-parameters — it cannot identify carryover at all.
+**Week is voor de meeste MMM's goed.** Dagdata wordt overheerst door effecten per weekdag en door het
+feit dat de meeste media per week worden ingekocht en gemeld; de extra rijen betaal je in ruis en in
+parameters per weekdag. Maand geeft 24 waarnemingen voor een model met 30+ parameters: carryover is
+dan helemaal niet aan te wijzen.
 
-Use daily only when the response is genuinely fast (app installs, flash sales) *and* the
-data is genuinely daily at source. Aggregating monthly data to weekly by dividing by 4.3
-invents variation and is worse than modelling monthly.
+Gebruik dag alleen als de respons echt snel is (app-installaties, flitsacties) *en* de data bij de
+bron echt per dag is. Maanddata naar weken omzetten door te delen door 4,3 verzint variatie en is
+erger dan per maand modelleren.
 
-**Week definition must be consistent across every source.** A Monday-start week in the
-media export and a Sunday-start week in the sales extract shifts spend one day relative
-to sales, which shows up as a spurious lag.
+**De definitie van de week moet in elke bron gelijk zijn.** Een week die op maandag begint in de
+media-export en op zondag in het verkoopextract verschuift de spend een dag ten opzichte van de
+verkoop, en dat ziet eruit als een schijnbare vertraging.
 
 ---
 
-## 3. Aggregation semantics
+## 3. Regels voor samenvoegen
 
-When collapsing periods, the rule depends on what the variable *is*, not its dtype:
+Bij het samenvoegen van periodes hangt de regel af van wat de variabele *is*, niet van het datatype:
 
-| Kind | Rule | Examples |
+| Soort | Regel | Voorbeelden |
 |---|---|---|
-| **Flow** | sum | spend, impressions, clicks, sales, conversions |
-| **State** | mean or last | price, distribution, store count, ACV |
-| **Rate** | mean, ideally weighted | frequency, conversion rate, CPM |
-| **Population** | mean or last | geo population |
+| **Stroom** | optellen | spend, impressions, clicks, verkoop, conversies |
+| **Toestand** | gemiddelde of laatste | prijs, distributie, aantal winkels, ACV |
+| **Verhouding** | gemiddelde, liefst gewogen | frequentie, conversieratio, CPM |
+| **Bevolking** | gemiddelde of laatste | bevolking per geo |
 
-Summing a price index produces a number with no meaning, and nothing downstream will
-notice. `mmm_ai.data_prep.infer_aggregation()` derives the rule from the spec's
-declared roles, and `aggregate_to_period()` reports which columns it summed and which it
-averaged so you can check.
+Een prijsindex optellen geeft een getal zonder betekenis, en niets verderop merkt het.
+`mmm_ai.data_prep.infer_aggregation()` leidt de regel af uit de rollen in de spec, en
+`aggregate_to_period()` meldt welke kolommen het optelde en welke het middelde, zodat je kunt
+controleren.
 
-Weighted rates are worth the effort where they matter: average frequency across a period
-should be weighted by reach, not by period.
-
----
-
-## 4. Joining sources
-
-A typical build joins: platform exports (Meta, Google, TikTok, DSPs), agency plans (TV,
-OOH, radio, print), finance actuals, sales or CRM data, price and distribution feeds,
-weather, macro series, competitive tracking.
-
-**Spend should come from finance, not from platforms.** Platform-reported spend excludes
-agency fees, ad-serving and production, and is reported net of credits at inconsistent
-times. Finance is the number the business actually spent; use platforms for delivery
-metrics and finance for cost.
-
-**Align on delivery, not on invoicing.** The three dating problems, in order of frequency:
-
-* *Invoice date* — a TV invoice raised on the 30th for a campaign that ran across the
-  month puts a month of exposure into one week.
-* *Booking date* — OOH is contracted months ahead of exposure.
-* *Accrual* — sponsorship spread evenly across a contract year, unrelated to when anyone
-  saw anything.
-
-For anything accrued or contracted, model the *exposure* (broadcast dates, event dates,
-delivered impressions), not the money.
-
-**Timezones.** Platform data is often reported in the account's timezone, sales in the
-market's. At weekly granularity this rarely matters; at daily it shifts everything by a
-day.
+Gewogen verhoudingen zijn de moeite waard waar het telt: de gemiddelde frequentie over een periode
+hoort te worden gewogen naar reach, niet naar periode.
 
 ---
 
-## 5. Taxonomy mapping
+## 4. Bronnen koppelen
 
-Campaign names are the join key nobody designed. Map them deterministically and version
-the mapping:
+Een gebruikelijke opbouw koppelt: exports van platforms (Meta, Google, TikTok, DSP's), plannen van
+bureaus (TV, buitenreclame, radio, print), werkelijke cijfers van finance, verkoop- of CRM-data,
+feeds voor prijs en distributie, weer, macroreeksen, monitoring van concurrenten.
+
+**Spend hoort van finance te komen, niet van platforms.** De spend die platforms melden is zonder
+bureaukosten, adserving en productie, en wordt op wisselende momenten na aftrek van creditnota's
+gemeld. Finance is het bedrag dat het bedrijf echt uitgaf; gebruik platforms voor leveringsmaten en
+finance voor kosten.
+
+**Stem af op levering, niet op facturatie.** De drie dateringsproblemen, van vaak naar minder vaak:
+
+* *Factuurdatum*: een TV-factuur van de 30e voor een campagne die de hele maand liep, stopt een maand
+  blootstelling in één week.
+* *Boekingsdatum*: buitenreclame wordt maanden voor de blootstelling gecontracteerd.
+* *Toerekening*: sponsoring gelijk verdeeld over een contractjaar, los van wanneer iemand iets zag.
+
+Modelleer voor alles wat wordt toegerekend of gecontracteerd de *blootstelling* (uitzenddatums,
+datums van evenementen, geleverde impressies), niet het geld.
+
+**Tijdzones.** Platformdata wordt vaak gemeld in de tijdzone van het account, verkoop in die van de
+markt. Per week maakt dat zelden uit; per dag verschuift het alles een dag.
+
+---
+
+## 5. Campagnes indelen bij kanalen
+
+Campagnenamen zijn de koppelsleutel die niemand heeft ontworpen. Deel ze vast in volgens regels, en
+houd versies bij van de indeling:
 
 ```
 campaign_name -> platform -> channel -> funnel_stage -> role
@@ -121,34 +119,34 @@ campaign_name -> platform -> channel -> funnel_stage -> role
 "UK_PERF_GAds_Brand_Exact"         -> Google  -> sem_brand -> lower -> paid_media
 ```
 
-Rules that save rework:
+Regels die herwerk besparen:
 
-* Keep the mapping in a versioned file, not in a notebook. Every refresh must be able to
-  reproduce last quarter's split.
-* Map to `role` (paid / organic / non-media treatment) at the same time as channel — the
-  role decides whether a ROAS is even defined.
-* Send unmapped spend to an explicit `other` channel rather than dropping it. Dropped
-  spend becomes unexplained target variation attributed to whatever remains.
-* Reconcile totals against finance every refresh. A 3% gap is a mapping change nobody
-  told you about.
+* Houd de indeling in een bestand met versies, niet in een notebook. Elke verversing moet de
+  verdeling van vorig kwartaal kunnen herhalen.
+* Deel tegelijk met het kanaal ook de `role` in (paid / organisch / niet-media-behandeling): de rol
+  bepaalt of een ROAS überhaupt bestaat.
+* Stuur spend die niet is ingedeeld naar een expliciet kanaal `other` in plaats van die weg te laten.
+  Weggelaten spend wordt onverklaarde variatie in de target die naar het overgebleven toe gaat.
+* Stem de totalen bij elke verversing af met finance. Een verschil van 3% is een wijziging in de
+  indeling waar niemand je over vertelde.
 
 ---
 
-## 6. Missing data
+## 6. Ontbrekende data
 
-**Diagnose before filling.** Why the value is missing determines what to do:
+**Stel de oorzaak vast voordat je invult.** Waarom de waarde ontbreekt, bepaalt wat je doet:
 
-| Situation | What it means | Fill |
+| Situatie | Wat het betekent | Invullen |
 |---|---|---|
-| No spend that period | Genuinely zero | `0` |
-| Feed not received | Value exists, we lack it | Backfill from source; otherwise `interpolate` or leave NaN |
-| Channel started mid-series | Did not exist | `0` before launch; consider starting the series later |
-| Channel wound down | Stopped | `0` after; check for a structural break |
-| Price/distribution not reported | State persisted | `ffill` |
-| Target missing | Period unusable | `drop` — never fill a target |
+| Geen spend in die periode | Echt nul | `0` |
+| Feed niet ontvangen | De waarde bestaat, wij hebben hem niet | Bijvullen uit de bron; anders `interpolate` of NaN laten |
+| Kanaal halverwege gestart | Bestond nog niet | `0` vóór de start; overweeg de reeks later te laten beginnen |
+| Kanaal afgebouwd | Gestopt | `0` daarna; kijk of er een structurele breuk is |
+| Prijs/distributie niet gemeld | De toestand bleef zo | `ffill` |
+| Target ontbreekt | Periode onbruikbaar | `drop`: vul een target nooit in |
 
-Never blanket-`fillna(0)`. Zeroing a missing target invents a period of no sales; zeroing
-a missing price invents a giveaway.
+Nooit zomaar alles `fillna(0)`. Een ontbrekende target op nul zetten verzint een periode zonder
+verkoop; een ontbrekende prijs op nul zetten verzint een weggeefactie.
 
 ```python
 from mmm_ai.data_prep import suggest_imputation, impute, prepare_dataset
@@ -159,30 +157,30 @@ df, report = prepare_dataset(spec, df=df, impute_strategies=strategies)
 print(report.to_markdown())                  # every change, and every judgement call
 ```
 
-**Median imputation is a last resort.** It shrinks the variance the model needs and
-biases that variable's coefficient towards zero. If a channel needs median imputation for
-20% of its history, it is not ready to be modelled.
+**Invullen met de mediaan is een laatste redmiddel.** Het krimpt de variatie die het model nodig heeft
+en trekt de coëfficiënt van die variabele naar nul. Heeft een kanaal voor 20% van zijn historie
+invulling met de mediaan nodig, dan is het niet klaar om te modelleren.
 
-**A channel with a short history** (launched 6 months into a 2-year window) has only
-those months of information. Zero-filling the rest is correct but does not create
-information — expect a wide posterior and say so.
+**Een kanaal met een korte historie** (gestart na 6 maanden in een venster van 2 jaar) heeft alleen
+die maanden aan informatie. De rest met nullen vullen is juist, maar maakt geen informatie: verwacht
+een brede posterior en zeg dat.
 
 ---
 
-## 7. Money: currency and inflation
+## 7. Geld: valuta en inflatie
 
-**Currency.** Convert with the rate in force when the money was spent, not today's. A
-constant retrospective rate removes real variation in local purchasing power; a
-per-period rate applied to a target measured in a different currency introduces variation
-no channel caused. Convert both spend and a monetary target, or neither.
+**Valuta.** Reken om tegen de koers die gold toen het geld werd uitgegeven, niet tegen die van vandaag.
+Een vaste koers achteraf haalt echte variatie in lokale koopkracht weg; een koers per periode op een
+target die in een andere valuta is gemeten, voegt variatie toe die geen kanaal veroorzaakte. Reken
+zowel spend als een target in geld om, of geen van beide.
 
-**Inflation.** Over three years, inflation alone can make late spend look 15% larger at
-identical delivery. The model reads that as more media. Deflate spend and a monetary
-target with the same index, to the same base — deflating one side manufactures a trend.
+**Inflatie.** Over drie jaar kan inflatie alleen al late spend 15% groter laten lijken bij dezelfde
+levering. Het model leest dat als meer media. Corrigeer spend en een target in geld met dezelfde
+index, naar dezelfde basis: één kant corrigeren maakt een trend.
 
-Media cost inflation is not general inflation. CPMs in a competitive category can rise
-much faster than CPI, which is the strongest argument for modelling on impressions rather
-than spend where you can.
+Inflatie van mediakosten is geen algemene inflatie. CPM's in een categorie met veel concurrentie
+kunnen veel sneller stijgen dan de CPI, en dat is het sterkste argument om waar het kan op impressions
+te modelleren in plaats van op spend.
 
 ```python
 from mmm_ai.data_prep import deflate, convert_currency
@@ -191,18 +189,18 @@ df = deflate(df, ["tv_spend", "revenue"], cpi_series, base_period=df.index[-1])
 
 ---
 
-## 8. Calendars
+## 8. Kalenders
 
-**Fiscal vs calendar.** If the business reports on a 4-4-5 fiscal calendar, the target may
-be aggregated to fiscal weeks while media reports on ISO weeks. Pick one and convert
-everything to it.
+**Boekhoudkundig of kalender.** Rapporteert het bedrijf volgens een 4-4-5-boekhoudkalender, dan kan de
+target per boekhoudweek zijn samengevoegd terwijl media per ISO-week rapporteren. Kies er één en zet
+alles daarnaar om.
 
-**ISO weeks** have a 53-week year roughly every 5–6 years. A yearly Fourier term assumes
-52; the extra week creates a small phase drift that accumulates over a long series.
+**ISO-weken** hebben ongeveer elke 5–6 jaar een jaar met 53 weken. Een jaarlijkse Fourier-term gaat uit
+van 52; de extra week geeft een kleine faseverschuiving die over een lange reeks optelt.
 
-**Holidays move.** Easter shifts by up to five weeks; Ramadan moves ~11 days a year;
-Chinese New Year moves within Jan–Feb. Year-on-year comparison at fixed week numbers is
-wrong for all three. Use explicit event flags anchored to the actual date.
+**Feestdagen verschuiven.** Pasen verschuift tot vijf weken; de ramadan schuift ~11 dagen per jaar;
+Chinees Nieuwjaar beweegt binnen januari–februari. Jaar op jaar vergelijken op vaste weeknummers is
+voor alle drie fout. Gebruik expliciete vlaggen voor gebeurtenissen op de echte datum.
 
 ```python
 from mmm_ai.data_prep import add_calendar_features, add_event_flags
@@ -215,64 +213,63 @@ df = add_event_flags(df, "date", {
 
 ---
 
-## 9. Outliers and structural breaks
+## 9. Uitschieters en structurele breuken
 
-**Flag, do not delete.** A spike is a data point with an explanation attached; deleting it
-throws away both the observation and the explanation. Deleting outliers also biases the
-model towards the ordinary, which is exactly the regime a budget optimiser will push away
-from.
+**Markeer, verwijder niet.** Een piek is een datapunt met een verklaring erbij; verwijderen gooit de
+waarneming en de verklaring allebei weg. Uitschieters verwijderen trekt het model ook naar het gewone,
+precies de situatie waar een budgetoptimizer van weg zal duwen.
 
-| Cause | Treatment |
+| Oorzaak | Behandeling |
 |---|---|
-| Data error (duplicate load, wrong units) | Fix at source |
-| One-off event (competitor exit, viral moment) | Event flag |
-| Promotion | Price/promo variable |
-| Stockout | Availability control |
-| Genuine heavy tail | StudentT likelihood, `nu` ≈ 3–5 |
+| Datafout (dubbel geladen, verkeerde eenheden) | Oplossen bij de bron |
+| Eenmalige gebeurtenis (concurrent weg, viraal moment) | Vlag voor de gebeurtenis |
+| Actie | Variabele voor prijs/actie |
+| Uitverkocht | Control voor beschikbaarheid |
+| Echt zware staart | StudentT-likelihood, `nu` ≈ 3–5 |
 
-**Structural breaks** — a relaunch, a pricing overhaul, a pandemic, a measurement change
-(consent-mode rollout, iOS 14, a tracking migration). Options: an indicator for the
-regime, splitting the series, or a time-varying intercept. An unmodelled break is
-attributed to whatever moved at the same time.
+**Structurele breuken**: een herlancering, een prijsherziening, een pandemie, een wijziging in de
+meting (invoering van consent mode, iOS 14, een migratie van tracking). Opties: een indicator voor de
+periode, de reeks splitsen, of een intercept die in de tijd varieert. Een breuk die niet is
+gemodelleerd, wordt toegeschreven aan wat tegelijk bewoog.
 
-Measurement changes are the sneaky ones: a change in how conversions are counted looks
-exactly like a change in how well marketing works.
-
----
-
-## 10. Geo panels
-
-The strongest argument for a geo panel is arithmetic: 50 geos × 104 weeks is 5,200
-observations against 104 national ones, and cross-sectional variation in media weight is
-information that national aggregation destroys.
-
-Requirements: a rectangular grid; a population column (Meridian requires it, and it
-enables per-capita scaling); geos small enough to differ in media weight but large enough
-for a stable target; a documented view on spillover between adjacent geos.
-
-Watch for: national buys that cannot be geo-allocated (allocate by population and mark
-the assumption); geos whose target is mostly zeros; and one dominant geo that carries the
-whole estimate.
+Wijzigingen in de meting zijn de stiekeme: een wijziging in hoe conversies worden geteld, ziet er
+precies zo uit als een wijziging in hoe goed marketing werkt.
 
 ---
 
-## 11. Reproducibility
+## 10. Geo-panels
 
-Anyone should be able to rebuild the exact dataset a model was fitted to.
+Het sterkste argument voor een geo-panel is rekenkunde: 50 geo's × 104 weken is 5.200 waarnemingen
+tegenover 104 landelijke, en verschillen in mediadruk tussen regio's zijn informatie die landelijk
+optellen vernietigt.
 
-* **Versioned raw extracts.** Keep them; platforms restate history.
-* **Deterministic pipeline.** Same inputs, same output, every time. No manual steps.
-* **Fingerprint the modelling frame.** `mmm_ai.fit_runner.data_fingerprint()` hashes it
-  and stores the hash in `metrics.json`, so a run can always be tied to its input.
-* **Record library versions.** `environment_metadata()` captures pymc-marketing, PyMC,
-  ArviZ, NumPy, pandas — enough to explain why a rerun differs.
-* **Version the taxonomy mapping** alongside the code.
-* **Refresh cadence**: re-run the audit every refresh, not just the first time. New data
-  brings new gaps, new campaigns and new mapping misses.
+Eisen: een rechthoekig raster; een bevolkingskolom (Meridian vereist die, en hij maakt schalen per
+inwoner mogelijk); geo's klein genoeg om in mediadruk te verschillen maar groot genoeg voor een
+stabiele target; een vastgelegde kijk op overloop tussen aangrenzende geo's.
+
+Let op: landelijke inkoop die niet per geo is te verdelen (verdeel naar bevolking en markeer de
+aanname); geo's waarvan de target vooral uit nullen bestaat; en één overheersende geo die de hele
+schatting draagt.
 
 ---
 
-## 12. Pre-flight checklist
+## 11. Herhaalbaarheid
+
+Iedereen moet de exacte dataset waarop een model is gefit opnieuw kunnen bouwen.
+
+* **Ruwe extracten met versies.** Bewaar ze; platforms passen de historie aan.
+* **Een vaste pijplijn.** Dezelfde invoer, dezelfde uitvoer, elke keer. Geen handwerk.
+* **Een vingerafdruk van de modeldata.** `mmm_ai.fit_runner.data_fingerprint()` maakt er een hash van
+  en bewaart die in `metrics.json`, zodat een run altijd aan zijn invoer te koppelen is.
+* **Leg de versies van libraries vast.** `environment_metadata()` legt pymc-marketing, PyMC, ArviZ,
+  NumPy en pandas vast: genoeg om te verklaren waarom een herhaling afwijkt.
+* **Houd versies bij van de kanaalindeling**, naast de code.
+* **Ververstempo**: draai de audit bij elke verversing, niet alleen de eerste keer. Nieuwe data brengt
+  nieuwe gaten, nieuwe campagnes en nieuwe gemiste indelingen.
+
+---
+
+## 12. Checklist vooraf
 
 ```
 Shape
@@ -313,14 +310,16 @@ Reproducibility
   [ ] Taxonomy mapping versioned
 ```
 
-`mmm_ai.data_audit.run_audit(spec)` mechanises most of this and writes
-`mmm-workspace/audit/audit_report.md`. Run it before every fit, and again at every
-refresh.
+(Vorm, integriteit, betekenis, dekking, onderscheidbaarheid en herhaalbaarheid: elk vakje moet
+kloppen voordat je fit.)
+
+`mmm_ai.data_audit.run_audit(spec)` doet het meeste hiervan automatisch en schrijft
+`mmm-workspace/audit/audit_report.md`. Draai het vóór elke fit, en opnieuw bij elke verversing.
 
 ---
 
-## Related skills
+## Verwante skills
 
-`mmm-datakwaliteit` for interpreting audit findings; `mmm-kanaaltypen` for what each
-column should be; `mmm-oorzaak-en-gevolg` for which variables belong at all;
-`mmm-basislijn-en-trend` for controls and events.
+`mmm-datakwaliteit` voor het lezen van de bevindingen uit de audit; `mmm-kanaaltypen` voor wat elke
+kolom zou moeten zijn; `mmm-oorzaak-en-gevolg` voor welke variabelen er überhaupt in horen;
+`mmm-basislijn-en-trend` voor controls en gebeurtenissen.

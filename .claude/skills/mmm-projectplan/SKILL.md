@@ -1,87 +1,86 @@
 ---
 name: mmm-projectplan
 description: |
-  Planning and running an MMM engagement end to end — scoping, stakeholder alignment, phase-by-phase workflow, timelines, gates, deliverables, refresh cadence and common failure modes. Use when starting a new MMM project, writing a project plan or proposal, deciding what to do next, estimating effort, defining what "done" means for a phase, or setting up a recurring measurement practice.
+  Een MMM-traject van begin tot eind plannen en uitvoeren: afbakening, afstemming met stakeholders, werkwijze per fase, doorlooptijden, poorten, op te leveren stukken, ververstempo en veelvoorkomende valkuilen. Gebruik bij de start van een nieuw MMM-project, het schrijven van een projectplan of voorstel, de vraag wat er nu moet gebeuren, het inschatten van de inspanning, het vastleggen wanneer een fase "klaar" is, of het opzetten van een vaste meetpraktijk.
 ---
 
-# Planning an MMM Engagement
+# Een MMM-traject plannen
 
-An MMM project fails for organisational reasons far more often than statistical ones: the
-wrong question, data that arrives in week six, a stakeholder who was never going to accept
-the answer, or a model delivered without anyone deciding what it would be used for.
+Een MMM-project mislukt veel vaker om organisatorische dan om statistische redenen: de verkeerde
+vraag, data die in week zes binnenkomt, een stakeholder die het antwoord toch nooit zou accepteren, of
+een model dat wordt opgeleverd zonder dat iemand heeft besloten waarvoor het zou worden gebruikt.
 
-This is the workflow, the gates, and what to say when a phase is not ready to close.
+Dit is de werkwijze, de poorten, en wat je zegt als een fase nog niet kan worden afgesloten.
 
 ---
 
-## 0. Before anything: is an MMM the right instrument?
+## 0. Eerst: is een MMM het juiste instrument?
 
-| Question | Right instrument |
+| Vraag | Juiste instrument |
 |---|---|
-| How should we split next year's budget across channels? | **MMM** |
-| Did this specific campaign work? | Experiment / lift test |
-| Which creative performs better? | A/B test |
-| Which users should we target? | Attribution / uplift modelling |
-| What will sales be next quarter? | Forecasting model |
-| Is this channel incremental at all? | **Experiment**, then MMM to generalise |
+| Hoe verdelen we het budget van volgend jaar over de kanalen? | **MMM** |
+| Werkte deze ene campagne? | Experiment / lift test |
+| Welke creatie werkt beter? | A/B-test |
+| Op welke gebruikers moeten we richten? | Attributie / uplift-modellen |
+| Wat wordt de verkoop volgend kwartaal? | Prognosemodel |
+| Levert dit kanaal überhaupt iets extra op? | **Experiment**, daarna een MMM om het breder te trekken |
 
-MMM answers *allocation across channels over time*. It is bad at within-channel tactics,
-bad at short horizons, and bad at anything requiring user-level resolution.
+Een MMM beantwoordt *de verdeling over kanalen in de tijd*. Het is slecht in tactiek binnen een
+kanaal, slecht in korte termijnen, en slecht in alles wat op het niveau van gebruikers moet.
 
-**Minimum viability:** ≥ 2 years of history (or a geo panel that substitutes for it);
-genuine variation in spend; the target and spend measured consistently throughout; and at
-least one stakeholder who will act on the result.
+**Minimale haalbaarheid:** ≥ 2 jaar historie (of een geo-panel dat dat vervangt); echte variatie in
+spend; target en spend door de hele periode op dezelfde manier gemeten; en minstens één stakeholder
+die op de uitkomst gaat handelen.
 
-If someone needs an answer in three weeks and the data does not exist, say so in week one.
+Heeft iemand over drie weken een antwoord nodig en bestaat de data niet, zeg dat dan in week één.
 
 ---
 
-## 1. Phases
+## 1. Fases
 
-### Phase 1 — Scope and align (week 1)
+### Fase 1: afbakenen en afstemmen (week 1)
 
-**Do:** agree the decision the model will inform; agree the target variable; list channels
-and their roles; identify who must believe the result; surface existing beliefs ("everyone
-knows TV works") because those are what the model will collide with.
+**Doe:** spreek af welke beslissing het model gaat ondersteunen; spreek de target af; maak een lijst
+van de kanalen en hun rol; bepaal wie de uitkomst moet geloven; haal bestaande overtuigingen boven
+("iedereen weet dat TV werkt"), want daar gaat het model tegenaan botsen.
 
-**Deliverable:** a one-page scope — decision, target, channels, geography, granularity,
-timeline, and what is explicitly out of scope.
+**Oplevering:** een afbakening van één pagina: beslissing, target, kanalen, gebied, detailniveau,
+planning, en wat uitdrukkelijk buiten de opdracht valt.
 
-**Gate:** a named decision-maker has agreed the target variable in writing. Changing the
-target later invalidates everything downstream, and it happens more often than it should.
+**Poort:** een benoemde beslisser heeft de target schriftelijk goedgekeurd. De target later
+veranderen maakt alles erna ongeldig, en dat gebeurt vaker dan zou moeten.
 
-**Warning sign:** nobody can say what they would do differently depending on the answer.
+**Waarschuwingsteken:** niemand kan zeggen wat hij anders zou doen afhankelijk van het antwoord.
 
-### Phase 2 — Data assembly (weeks 2–5; the long pole)
+### Fase 2: data verzamelen (week 2–5; het langste traject)
 
-**Do:** collect platform exports, finance actuals, sales, price, distribution, competitive
-and macro data; build the taxonomy mapping; align dates to *delivery*; reconcile spend
-against finance.
+**Doe:** verzamel exports van platforms, werkelijke cijfers van finance, verkoop, prijs, distributie,
+concurrentie- en macrodata; bouw de indeling van campagnes naar kanalen; zet datums op *levering*;
+stem spend af met finance.
 
-**Deliverable:** a modelling dataset plus a data audit report.
+**Oplevering:** een modeldataset plus een auditrapport van de data.
 
-**Gate:** the audit has no blocking errors, and every warning has a decision recorded
-against it.
+**Poort:** de audit heeft geen blokkerende fouten, en bij elke waarschuwing is een besluit
+vastgelegd.
 
 ```bash
 /mmm-intakegesprek            # capture the spec
 /mmm-data-analyseren      # run the audit
 ```
 
-**Reality check:** this phase always takes longer than planned. Start data requests in
-week 1, in parallel with scoping. The commonest week-6 surprise is that TV spend is only
-available monthly.
+**Realiteit:** deze fase duurt altijd langer dan gepland. Vraag de data in week 1 aan, tegelijk met
+het afbakenen. De meest voorkomende verrassing in week 6 is dat TV-spend alleen per maand bestaat.
 
-### Phase 3 — Specification (week 5–6)
+### Fase 3: de opzet (week 5–6)
 
-**Do:** draw the DAG; assign each column a role (paid / RF / organic / non-media
-treatment / control); choose granularity and geography; set priors from the channel
-taxonomy and any existing experiments; decide the baseline specification deliberately.
+**Doe:** teken de DAG (het oorzakenschema); geef elke kolom een rol (paid / RF / organisch /
+niet-media-behandeling / control); kies detailniveau en gebied; zet priors vanuit de kanaalindeling en
+bestaande experimenten; kies de opzet van de baseline bewust.
 
-**Deliverable:** a completed spec plus a prior audit report that explains every prior.
+**Oplevering:** een volledige spec plus een auditrapport van de priors dat elke prior uitlegt.
 
-**Gate:** the prior predictive check passes — the implied media share is plausible and the
-band covers the observed range without being ten times too wide.
+**Poort:** de prior predictive check slaagt: het daaruit volgende media-aandeel is aannemelijk en de
+band dekt het waargenomen bereik zonder tien keer te breed te zijn.
 
 ```bash
 /mmm-stuurvariabelen-voorstellen
@@ -89,194 +88,195 @@ band covers the observed range without being ten times too wide.
 /mmm-model-bouwen
 ```
 
-**This is the phase people skip.** Specification is where causal validity is decided;
-everything after it is estimation.
+**Dit is de fase die mensen overslaan.** In de opzet wordt beslist of het oorzakelijk klopt; alles
+daarna is schatten.
 
-### Phase 4 — Fit and diagnose (week 6–7)
+### Fase 4: fitten en controleren (week 6–7)
 
-**Do:** fit; check convergence; check the baseline *before* looking at any ROAS; run
-cross-validation; run refutation tests.
+**Doe:** fit; controleer de convergence; controleer de baseline *voordat* je naar een ROAS kijkt; draai
+cross-validation; draai weerleggingstests.
 
-**Deliverable:** a fitted model plus a diagnostics report.
+**Oplevering:** een gefit model plus een diagnoserapport.
 
-**Gate:** r-hat ≤ 1.01, no divergences, baseline never negative, CV gap < 0.20, no channel
-taking an implausible share.
+**Poort:** r-hat ≤ 1,01, geen divergences, baseline nooit negatief, CV-gat < 0,20, geen kanaal met
+een onaannemelijk aandeel.
 
 ```bash
 /mmm-model-doorrekenen
 /mmm-model-controleren
 ```
 
-**Do not proceed to interpretation on a model that fails these.** A negative baseline or
-unconverged chains means there are no results to interpret.
+**Ga niet verder met interpreteren als een model hierop faalt.** Een negatieve baseline of chains die
+niet zijn geconvergeerd betekenen dat er geen uitkomsten zijn om te interpreteren.
 
-### Phase 5 — Iterate (week 7–9)
+### Fase 5: verbeteren (week 7–9)
 
-**Do:** run a tournament over structural variants; test sensitivity to the baseline
-specification; group channels the data cannot separate; calibrate to any experiments.
+**Doe:** draai een toernooi over varianten van de opbouw; test de gevoeligheid voor de opzet van de
+baseline; voeg kanalen samen die de data niet kan scheiden; kalibreer met eventuele experimenten.
 
-**Deliverable:** a leaderboard and a chosen model with the reasoning recorded.
+**Oplevering:** een leaderboard en een gekozen model met de redenering erbij.
 
-**Gate:** conclusions are stable across reasonable alternative specifications, or the
-instability is documented as a range.
+**Poort:** de conclusies blijven staan bij redelijke andere opzetten, of de instabiliteit is
+vastgelegd als bandbreedte.
 
 ```bash
 /mmm-model-verbeteren
 ```
 
-**Score on out-of-sample performance and stability, not fit.** A tournament scored on R²
-selects the model that memorises best.
+**Scoor op voorspellen buiten de trainingsdata en op stabiliteit, niet op fit.** Een toernooi dat op
+R² scoort, kiest het model dat het best uit het hoofd leert.
 
-### Phase 6 — Interpret and report (week 9–10)
+### Fase 6: interpreteren en rapporteren (week 9–10)
 
-**Do:** build the decomposition narrative; compute ROAS/CPA with intervals via counterfactual
-incrementality; run budget optimisation scenarios; write for each audience.
+**Doe:** bouw het verhaal van de decompositie; bereken ROAS/CPA met intervallen via tegenfeitelijke
+incrementaliteit; draai budgetscenario's; schrijf voor elke doelgroep.
 
-**Deliverable:** CMO, CFO, Marketing Ops and Data Science reports.
+**Oplevering:** rapporten voor CMO, CFO, Marketing Ops en Data Science.
 
-**Gate:** the recommendation is expressed as a range with a stated confidence, and the
-caveats are in the deck rather than in a footnote.
+**Poort:** het advies staat er als bandbreedte met een genoemde zekerheid, en de voorbehouden staan in
+het deck en niet in een voetnoot.
 
 ```bash
 /mmm-rapporten
 ```
 
-### Phase 7 — Activate and measure (ongoing)
+### Fase 7: in gebruik nemen en meten (doorlopend)
 
-**Do:** agree what actually changes; instrument the change so its effect is measurable;
-schedule the experiments that would most reduce uncertainty; set a refresh cadence.
+**Doe:** spreek af wat er echt verandert; richt de verandering zo in dat het effect meetbaar is; plan
+de experimenten die de onzekerheid het meest verkleinen; zet een ververstempo vast.
 
-**Deliverable:** an activation plan and a measurement roadmap.
+**Oplevering:** een plan voor ingebruikname en een roadmap voor metingen.
 
-**Gate:** at least one budget decision has been made and one experiment scheduled.
+**Poort:** minstens één budgetbeslissing is genomen en één experiment ingepland.
 
-**An MMM that changes nothing was an expensive way to confirm priors.**
+**Een MMM dat niets verandert, was een dure manier om priors te bevestigen.**
 
 ---
 
-## 2. Timeline
+## 2. Doorlooptijd
 
-| Situation | Realistic |
+| Situatie | Realistisch |
 |---|---|
-| Clean data already assembled, national | 3–4 weeks |
-| Typical first MMM, national | 8–12 weeks |
-| First MMM, geo panel, multi-market | 12–16 weeks |
-| Quarterly refresh of an existing model | 1–2 weeks |
+| Schone data al verzameld, landelijk | 3–4 weken |
+| Gebruikelijk eerste MMM, landelijk | 8–12 weken |
+| Eerste MMM, geo-panel, meerdere markten | 12–16 weken |
+| Kwartaalverversing van een bestaand model | 1–2 weken |
 
-Roughly 60% of the elapsed time is data. Any plan that allocates less is a plan to
-discover the data problems late.
+Ruwweg 60% van de doorlooptijd gaat naar data. Elk plan dat daar minder voor reserveert, is een plan
+om de dataproblemen laat te ontdekken.
 
 ---
 
-## 3. Effort allocation, and where it should go
+## 3. Verdeling van de inspanning, en waar die heen hoort
 
-| Activity | Typical | Better |
+| Activiteit | Gebruikelijk | Beter |
 |---|---|---|
-| Data assembly and cleaning | 50% | 45% |
-| Specification and causal design | 5% | **20%** |
-| Fitting and tuning | 25% | 10% |
-| Validation | 5% | **15%** |
-| Reporting and activation | 15% | 10% |
+| Data verzamelen en opschonen | 50% | 45% |
+| Opzet en oorzakelijk ontwerp | 5% | **20%** |
+| Fitten en afstellen | 25% | 10% |
+| Validatie | 5% | **15%** |
+| Rapporteren en in gebruik nemen | 15% | 10% |
 
-The commonest misallocation is hours spent on sampler tuning and model variants that would
-have been better spent on the control set. Convergence problems are usually specification
-problems wearing a different hat.
+De meest voorkomende misverdeling: uren in het afstellen van de sampler en modelvarianten die beter in
+de set controls hadden kunnen gaan. Problemen met convergence zijn meestal problemen met de opzet in
+een andere vermomming.
 
 ---
 
-## 4. Stakeholder management
+## 4. Omgaan met stakeholders
 
-| Stakeholder | Wants | Fears | Give them |
+| Stakeholder | Wil | Vreest | Geef hem |
 |---|---|---|---|
-| CMO | A defensible story | Being told brand does not work | Plain-language contribution, ranges, an explicit note on long-term effects |
-| CFO | Efficiency and accountability | Numbers they cannot audit | Spend vs return with intervals, method transparency, reconciliation to finance |
-| Channel leads | Their channel treated fairly | Being cut on a number they distrust | Per-channel saturation position, what would change the estimate |
-| Data science | A model that holds up | Being handed a black box | Full diagnostics, specification, code, and known limitations |
+| CMO | Een verdedigbaar verhaal | Horen dat merk niet werkt | Bijdrage in gewone taal, marges, een expliciete noot over effecten op lange termijn |
+| CFO | Efficiëntie en verantwoording | Getallen die hij niet kan controleren | Spend tegenover opbrengst met intervallen, open werkwijze, aansluiting op finance |
+| Kanaalverantwoordelijken | Een eerlijke behandeling van hun kanaal | Gekort worden op een getal dat ze wantrouwen | Positie op de saturation-curve per kanaal, en wat de schatting zou veranderen |
+| Data science | Een model dat overeind blijft | Een black box krijgen | Volledige diagnose, opzet, code en bekende beperkingen |
 
-**Manage the collision early.** If the model is likely to say brand search is
-over-credited, say so in week two and explain why, so the finding lands as expected rather
-than as an attack. The most common way a good MMM dies is that its first appearance is a
-surprise to the person whose budget it questions.
+**Vang de botsing vroeg op.** Zal het model waarschijnlijk zeggen dat brand search te veel eer krijgt,
+zeg dat dan in week twee en leg uit waarom, zodat de bevinding verwacht binnenkomt en niet als
+aanval. Een goed MMM sneuvelt het vaakst doordat het bij zijn eerste verschijning een verrassing is
+voor degene van wie het budget ter discussie staat.
 
-**Two things to promise and keep:** every number comes with a range, and every caveat is
-in the deck.
+**Twee dingen die je belooft en waarmaakt:** elk getal komt met een marge, en elk voorbehoud staat in
+het deck.
 
 ---
 
-## 5. Refresh cadence
+## 5. Ververstempo
 
-| Cadence | Suits | Watch for |
+| Tempo | Past bij | Let op |
 |---|---|---|
-| Quarterly | Most businesses | Instability across refreshes = an unidentified model |
-| Monthly | Fast-moving, high-spend | Over-reacting to noise; media plans do not turn that fast |
-| Annual | Stable, slow categories | Structural changes accumulating unnoticed |
+| Per kwartaal | De meeste bedrijven | Instabiliteit tussen verversingen = een model dat het antwoord niet kan aanwijzen |
+| Per maand | Snel bewegend, hoge spend | Overreageren op ruis; mediaplannen draaien niet zo snel |
+| Per jaar | Stabiele, trage categorieën | Structurele veranderingen die ongemerkt optellen |
 
-At each refresh: re-run the audit (new data brings new gaps and new campaigns); compare
-conclusions against the last run and explain any large move; fold in any new experiment;
-check whether the taxonomy still matches how media is bought.
+Bij elke verversing: draai de audit opnieuw (nieuwe data brengt nieuwe gaten en nieuwe campagnes);
+vergelijk de conclusies met de vorige run en verklaar elke grote verschuiving; neem nieuwe
+experimenten mee; controleer of de kanaalindeling nog past bij hoe media worden ingekocht.
 
-**Large swings on 13 weeks of new data mean the model is not identified**, not that the
-world changed. Investigate before publishing.
+**Grote schommelingen op 13 weken nieuwe data betekenen dat het model het antwoord niet kan
+aanwijzen**, niet dat de wereld veranderde. Zoek het uit voordat je publiceert.
 
 ---
 
-## 6. Failure modes
+## 6. Valkuilen
 
-| Failure | Prevention |
+| Valkuil | Voorkomen |
 |---|---|
-| Target changed mid-project | Sign it off in Phase 1 |
-| Data arrives in week 6 | Start requests in week 1; escalate on a schedule |
-| Model says a favoured channel is inefficient, and is rejected | Surface the possibility early; bring an experiment, not just a model |
-| Results swing between refreshes | Group collinear channels; tighten priors; calibrate |
-| Beautiful model, nothing changes | Agree the activation plan before the readout |
-| Media explains 90% of sales | Baseline is starved — missing price, distribution or trend |
-| Everyone argues about the method | Agree validation criteria in Phase 1, before anyone sees results |
-| Model becomes unmaintainable | Versioned pipeline, versioned taxonomy, fingerprinted runs |
+| Target halverwege veranderd | Laat hem in fase 1 goedkeuren |
+| Data komt in week 6 binnen | Vraag in week 1 aan; escaleer volgens planning |
+| Model zegt dat een favoriet kanaal inefficiënt is, en wordt afgewezen | Noem de mogelijkheid vroeg; kom met een experiment, niet alleen met een model |
+| Uitkomsten schommelen tussen verversingen | Voeg samenhangende kanalen samen; scherp priors aan; kalibreer |
+| Prachtig model, er verandert niets | Spreek het plan voor ingebruikname af vóór de presentatie |
+| Media verklaren 90% van de verkoop | De baseline is uitgehongerd: ontbrekende prijs, distributie of trend |
+| Iedereen discussieert over de methode | Spreek de validatiecriteria af in fase 1, voordat iemand uitkomsten ziet |
+| Model wordt onbeheersbaar | Pijplijn met versies, kanaalindeling met versies, runs met vingerafdruk |
 
 ---
 
-## 7. Scoping questions to ask on day one
+## 7. Vragen voor de eerste dag
 
-**Decision.** What will you do differently depending on the answer? Who signs it off?
-When is the budget set?
+**Beslissing.** Wat doe je anders afhankelijk van het antwoord? Wie keurt het goed? Wanneer wordt
+het budget vastgesteld?
 
-**Target.** Revenue, conversions, or something else? Which system is the source of truth?
-Has its definition changed in the modelling window?
+**Target.** Omzet, conversies, of iets anders? Welk systeem is de bron van waarheid? Is de definitie
+binnen de modelperiode veranderd?
 
-**Channels.** What is bought? Who buys it? Is spend available at the granularity and
-timing of delivery? Which channels are always-on?
+**Kanalen.** Wat wordt er ingekocht? Door wie? Is de spend beschikbaar op het detailniveau en de
+timing van de levering? Welke kanalen staan altijd aan?
 
-**Confounders.** Does price move? Distribution? Did anything structural change — a
-relaunch, a pandemic, a tracking migration, a competitor exiting?
+**Confounders.** Beweegt de prijs? De distributie? Is er iets structureels veranderd: een
+herlancering, een pandemie, een wissel van tracking, een concurrent die verdween?
 
-**Experiments.** Has anything ever been tested? Can we run a test during the project?
+**Experimenten.** Is er ooit iets getest? Kunnen we tijdens het project een test draaien?
 
-**Geography.** Is geo-level data available? Can media be geo-targeted?
+**Gebied.** Is er data per regio? Kunnen media per regio worden ingezet?
 
-**History.** How many periods? Any known breaks? Any prior MMM, and what did it say?
+**Historie.** Hoeveel periodes? Bekende breuken? Een eerder MMM, en wat zei dat?
 
-**Politics.** Who will disagree with the answer, and what would change their mind?
-
----
-
-## 8. Definition of done
-
-An MMM engagement is complete when:
-
-- [ ] The model converges and passes its diagnostics.
-- [ ] The baseline is plausible and never negative.
-- [ ] Conclusions survive reasonable alternative specifications, or the range is reported.
-- [ ] At least one channel is calibrated to an experiment, or the absence is stated as the top limitation.
-- [ ] Each stakeholder has a report at the right level of abstraction.
-- [ ] A budget decision has been made or explicitly deferred with a reason.
-- [ ] The next experiment is scheduled.
-- [ ] The pipeline is reproducible by someone else from the spec and the fingerprinted data.
+**Politiek.** Wie zal het oneens zijn met het antwoord, en wat zou hem van mening doen veranderen?
 
 ---
 
-## Related skills
+## 8. Wanneer is het klaar
 
-`mmm-intakevragen` for the spec; `mmm-dataset-bouwen` for Phase 2;
-`mmm-oorzaak-en-gevolg` and `mmm-kanaaltypen` for Phase 3; `mmm-modelcontrole` and
-`mmm-validatie` for Phases 4–5; `mmm-rapporteren` for Phase 6;
-`mmm-testen-en-kalibreren` for Phase 7.
+Een MMM-traject is af als:
+
+- [ ] Het model convergeert en door zijn diagnose komt.
+- [ ] De baseline aannemelijk is en nooit negatief.
+- [ ] De conclusies overeind blijven bij redelijke andere opzetten, of de bandbreedte wordt gemeld.
+- [ ] Minstens één kanaal met een experiment is gekalibreerd, of het ontbreken daarvan als
+      belangrijkste beperking wordt genoemd.
+- [ ] Elke stakeholder een rapport heeft op het juiste niveau.
+- [ ] Er een budgetbeslissing is genomen, of die met een reden uitdrukkelijk is uitgesteld.
+- [ ] Het volgende experiment is ingepland.
+- [ ] Iemand anders de pijplijn kan herhalen uit de spec en de data met vingerafdruk.
+
+---
+
+## Verwante skills
+
+`mmm-intakevragen` voor de spec; `mmm-dataset-bouwen` voor fase 2;
+`mmm-oorzaak-en-gevolg` en `mmm-kanaaltypen` voor fase 3; `mmm-modelcontrole` en
+`mmm-validatie` voor fase 4–5; `mmm-rapporteren` voor fase 6;
+`mmm-testen-en-kalibreren` voor fase 7.

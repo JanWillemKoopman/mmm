@@ -1,91 +1,87 @@
 ---
 name: mmm-regiomodel
 description: |
-  Hierarchical multi-geo panel MMM — when geo data helps, how pooling works, data requirements, and the pymc-marketing 1.x and Meridian implementations. Use when the dataset has DMAs, regions or countries, when deciding between a national and a panel model, when handling nationally-bought media in a geo model, or when diagnosing pooling, spillover or rectangularity problems.
+  Hiërarchisch MMM over meerdere regio's (geo-panel): wanneer regiodata helpt, hoe pooling werkt, eisen aan de data, en de uitvoering in pymc-marketing 1.x en Meridian. Gebruik bij een dataset met DMA's, regio's of landen, bij de keuze tussen een landelijk model en een panelmodel, bij landelijk ingekochte media in een regiomodel, of bij het onderzoeken van problemen met pooling, overloop (spillover) of een niet-rechthoekig panel.
 ---
 
-# Multi-Geo Panel MMM
+# MMM over meerdere regio's (geo-panel)
 
-A geo panel is the single cheapest way to buy statistical power in MMM. Fifty geos over
-104 weeks is 5,200 observations against 104 national ones — and, more importantly,
-cross-sectional variation in media weight is information that national aggregation
-destroys entirely.
-
----
-
-## 1. When a panel earns its complexity
-
-**Use one when:**
-* Media weight genuinely differs across geos (either by targeting, or by how national buys
-  land).
-* You want to run or have run geo experiments — the panel is the natural home for
-  calibrating them.
-* National spend is nearly flat but geo-level spend is not. This is common and is the
-  strongest argument: a channel that cannot be identified nationally often can be
-  identified across geos.
-* You need geo-level recommendations.
-
-**Stay national when:**
-* Media is bought nationally and lands uniformly. Allocating it to geos by population adds
-  no information and invents a variable.
-* Geo-level target data is noisy or partially imputed.
-* Fewer than about 5 geos — pooling needs enough units to estimate the between-geo
-  variance, and with a handful the model is barely different from a national one.
+Een geo-panel is de goedkoopste manier om statistische power te kopen in een MMM. Vijftig regio's
+over 104 weken zijn 5.200 waarnemingen tegenover 104 landelijke. En belangrijker: verschillen in
+mediadruk tussen regio's zijn informatie die landelijk optellen helemaal weggooit.
 
 ---
 
-## 2. What pooling actually does
+## 1. Wanneer een panel zijn complexiteit waard is
 
-Each geo gets its own parameters, drawn from a shared distribution:
+**Gebruik er een als:**
+* De mediadruk echt verschilt tussen regio's (door targeting, of door hoe landelijke inkoop landt).
+* Je geo-experimenten wilt draaien of hebt gedraaid: het panel is de logische plek om ze te
+  kalibreren.
+* De landelijke spend bijna vlak is, maar de spend per regio niet. Dat komt vaak voor en is het
+  sterkste argument: een kanaal dat landelijk niet te identificeren is, is dat over regio's vaak wel.
+* Je adviezen per regio nodig hebt.
+
+**Blijf landelijk als:**
+* Media landelijk wordt ingekocht en overal gelijk landt. Die naar regio's verdelen op bevolking
+  voegt geen informatie toe en verzint een variabele.
+* De targetdata per regio veel ruis heeft of deels is ingevuld.
+* Er minder dan ongeveer 5 regio's zijn: pooling heeft genoeg eenheden nodig om de variatie tussen
+  regio's te schatten, en met een handvol verschilt het model nauwelijks van een landelijk model.
+
+---
+
+## 2. Wat pooling eigenlijk doet
+
+Elke regio krijgt eigen parameters, getrokken uit een gedeelde verdeling:
 
 ```
 alpha_g ~ Normal(mu_alpha, sigma_alpha)     for each geo g
 ```
 
-`sigma_alpha` is estimated, which is the point: the data decides how much geos differ.
+`sigma_alpha` wordt geschat, en daar gaat het om: de data bepaalt hoeveel regio's verschillen.
 
-* Small `sigma_alpha` → geos are similar → heavy shrinkage towards the shared mean → a
-  small geo borrows strength from the rest.
-* Large `sigma_alpha` → geos genuinely differ → little shrinkage.
+* Kleine `sigma_alpha` → regio's lijken op elkaar → sterke krimp naar het gedeelde gemiddelde → een
+  kleine regio leent kracht van de rest.
+* Grote `sigma_alpha` → regio's verschillen echt → weinig krimp.
 
-This is strictly better than the two alternatives. Pooling everything (a national model)
-assumes geos are identical; fitting each geo separately assumes they share nothing and
-gives noisy estimates for small geos. The hierarchy interpolates, and lets the data choose
-where.
+Dat is altijd beter dan de twee alternatieven. Alles samenvoegen (een landelijk model) neemt aan dat
+regio's gelijk zijn; elke regio apart fitten neemt aan dat ze niets delen en geeft onrustige
+schattingen voor kleine regio's. De hiërarchie zit ertussenin en laat de data kiezen waar.
 
-**Population weighting.** Geo-level targets scale with population, which is a nuisance
-dimension, not a media effect. Meridian handles this natively and requires a population
-column. In pymc-marketing, model per-capita values or include population as a control.
+**Weging naar bevolking.** Targets per regio schalen met de bevolking, en dat is een storende
+dimensie, geen media-effect. Meridian regelt dit zelf en vraagt een bevolkingskolom. Modelleer in
+pymc-marketing waarden per inwoner, of neem de bevolking op als control.
 
 ---
 
-## 3. Data requirements
+## 3. Eisen aan de data
 
-* **Rectangular.** Every (geo, date) cell must exist. Neither framework will impute.
-* **Consistent target definition** across geos. A different sales system in one market is a
-  measurement difference the model will read as a media difference.
-* **Geo-level spend** for geo-targetable channels. For national buys, allocate by
-  population or by a delivery proxy — and record that it is an assumption. A
-  population-allocated national buy carries no cross-geo information, so it cannot help
-  identify that channel.
-* **Population** per geo.
-* **Enough geos**: 5 minimum, 20+ comfortable.
+* **Rechthoekig.** Elke cel (regio, datum) moet bestaan. Geen van beide frameworks vult zelf aan.
+* **Dezelfde definitie van de target** in alle regio's. Een ander verkoopsysteem in één markt is een
+  meetverschil dat het model leest als een mediaverschil.
+* **Spend per regio** voor kanalen die per regio in te kopen zijn. Verdeel landelijke inkoop op
+  bevolking of op een maat voor bereik, en leg vast dat het een aanname is. Een landelijke inkoop
+  verdeeld op bevolking draagt geen informatie tussen regio's, dus kan dat kanaal er niet mee worden
+  geïdentificeerd.
+* **Bevolking** per regio.
+* **Genoeg regio's**: minimaal 5, 20+ is ruim.
 
 ```python
 from mmm_ai.data_prep import reindex_complete
 df = reindex_complete(df, spec)     # inserts missing cells as NaN, then impute per role
 ```
 
-**Spillover.** Adjacent DMAs share media, commuters and delivery areas. A geo holdout in
-one DMA leaks into its neighbours, which attenuates the measured effect. Options: leave
-buffer geos out of both arms; use larger, less-connected units; or model spillover
-explicitly. At minimum, record the assumption.
+**Overloop (spillover).** Aangrenzende gebieden delen media, forensen en bezorggebieden. Een
+geo-holdout in één gebied lekt naar de buren, en dat verkleint het gemeten effect. Opties:
+bufferregio's buiten beide groepen laten; grotere, minder verbonden eenheden gebruiken; of de
+overloop uitdrukkelijk modelleren. Leg de aanname in elk geval vast.
 
 ---
 
 ## 4. pymc-marketing 1.x
 
-In 1.x the multidimensional MMM **is** the MMM — geo is a first-class dimension.
+In 1.x **is** het multidimensionale MMM het MMM: regio is een volwaardige dimensie.
 
 ```python
 from pymc_marketing.mmm import MMM, GeometricAdstock, LogisticSaturation
@@ -103,16 +99,16 @@ mmm = MMM(
 mmm.fit(X, y, draws=1000, tune=1500, chains=4)
 ```
 
-`X` must contain the geo column as a categorical. Every parameter — intercept, channel
-betas, adstock, saturation, sigma — becomes geo-indexed with hierarchical priors.
-`dims=("geo", "brand")` extends to any number of panel dimensions.
+`X` moet de regiokolom als categorie bevatten. Elke parameter (intercept, kanaal-beta's, adstock,
+saturation, sigma) krijgt een index per regio, met hiërarchische priors. `dims=("geo", "brand")`
+breidt uit naar elk aantal paneldimensies.
 
-Cost: parameters scale with geos, so sampling is slower and memory larger. Start with a
-subset of geos to validate the pipeline before the full run.
+Kosten: het aantal parameters groeit met het aantal regio's, dus samplen is trager en het geheugen
+groter. Begin met een deel van de regio's om de pipeline te controleren vóór de volledige run.
 
 ## Meridian
 
-Meridian is built for this case.
+Meridian is voor dit geval gebouwd.
 
 ```python
 coord_to_columns = load.CoordToColumns(
@@ -127,72 +123,72 @@ spec = model_spec.ModelSpec(
 )
 ```
 
-Three settings that matter:
+Drie instellingen die ertoe doen:
 
-* **`knots`.** `knots=None` on a geo model means **one knot per time period** — the most
-  flexible baseline available, able to absorb almost anything media might explain. Always
-  set it explicitly, or use `enable_aks=True`.
-* **`media_effects_dist`.** `"log_normal"` (default) keeps geo effects positive;
-  `"normal"` allows negative geo-level effects, which is rarely what you want for media.
-* **`baseline_geo`.** The reference for geo dummy encoding. The default (largest
-  population) is usually right; a small or atypical geo as reference makes the other
-  intercepts harder to interpret.
+* **`knots`.** `knots=None` in een regiomodel betekent **één knot per periode**: de meest flexibele
+  baseline die er is, die bijna alles kan opslokken wat media zou verklaren. Zet hem altijd
+  uitdrukkelijk, of gebruik `enable_aks=True`.
+* **`media_effects_dist`.** `"log_normal"` (standaard) houdt de regio-effecten positief;
+  `"normal"` laat negatieve effecten per regio toe, en dat wil je voor media zelden.
+* **`baseline_geo`.** De referentie voor de dummycodering van regio's. De standaard (grootste
+  bevolking) is meestal goed; een kleine of afwijkende regio als referentie maakt de andere
+  intercepts moeilijker te lezen.
 
 ## Robyn
 
-**No hierarchical geo model.** Either aggregate to national, or fit one model per geo and
-lose all pooling. If geo structure matters, Robyn is the wrong tool.
+**Geen hiërarchisch regiomodel.** Tel op naar landelijk, of fit één model per regio en verlies alle
+pooling. Doet de regiostructuur ertoe, dan is Robyn het verkeerde gereedschap.
 
 ---
 
-## 5. Geo experiments and panels together
+## 5. Geo-experimenten en panels samen
 
-This is where the panel pays for itself. A geo holdout produces exactly what a hierarchical
-model wants: a channel switched off in known geos over known dates, with comparable control
-geos in the same model.
+Hier verdient het panel zichzelf terug. Een geo-holdout levert precies wat een hiërarchisch model
+wil: een kanaal uitgezet in bekende regio's op bekende datums, met vergelijkbare controleregio's in
+hetzelfde model.
 
-* pymc-marketing: `add_lift_test_measurements` accepts one column per model dimension, so
-  the constraint applies to the geos that ran the test.
-* Meridian: `roi_calibration_period` scopes the ROI prior to the tested window.
+* pymc-marketing: `add_lift_test_measurements` neemt één kolom per modeldimensie, zodat de
+  constraint geldt voor de regio's die de test draaiden.
+* Meridian: `roi_calibration_period` beperkt de ROI-prior tot de geteste periode.
 
-Running geo tests without a panel model throws away most of their value — you measure one
-number and cannot generalise it across markets.
+Geotests draaien zonder panelmodel gooit het grootste deel van hun waarde weg: je meet één getal en
+kunt het niet doortrekken naar andere markten.
 
 ---
 
-## 6. Diagnostics specific to panels
+## 6. Diagnose die specifiek is voor panels
 
-| Check | Problem it catches |
+| Controle | Welk probleem het vangt |
 |---|---|
-| Rows per geo | Non-rectangular panel; a geo with partial history |
-| Target CV per geo | A geo with a near-constant or mostly-zero target contributing nothing |
-| Spend share per geo | One dominant geo carrying the whole estimate |
-| `sigma_alpha` posterior | Near zero means pooling collapsed to national — the panel added nothing |
-| Per-geo residuals | A geo the model systematically misses, usually a local factor |
-| Geo-level VIF | Collinearity that national aggregation was hiding |
+| Rijen per regio | Niet-rechthoekig panel; een regio met een deel van de geschiedenis |
+| CV van de target per regio | Een regio met een bijna constante of grotendeels nul-target die niets bijdraagt |
+| Aandeel spend per regio | Eén dominante regio die de hele schatting draagt |
+| Posterior van `sigma_alpha` | Bijna nul betekent dat pooling is ingestort tot landelijk: het panel voegde niets toe |
+| Residuen per regio | Een regio die het model stelselmatig mist, meestal door een lokale factor |
+| VIF per regio | Collinearity die het landelijk optellen verborg |
 
-If `sigma_alpha` is essentially zero for every channel, the geos are behaving identically
-and the panel is buying precision but not new structure. That is still worthwhile, but say
-so rather than claiming geo-level insight the model does not have.
+Is `sigma_alpha` voor elk kanaal vrijwel nul, dan gedragen de regio's zich gelijk en levert het
+panel wel precisie maar geen nieuwe structuur. Dat is nog steeds de moeite waard, maar zeg het, in
+plaats van inzicht per regio te claimen dat het model niet heeft.
 
 ---
 
-## 7. Common failures
+## 7. Veelvoorkomende fouten
 
-| Symptom | Cause |
+| Symptoom | Oorzaak |
 |---|---|
-| Constructor behaves oddly, coords look like single letters | `dims="geo"` instead of `dims=("geo",)` |
-| Fit fails on shape | Panel is not rectangular |
-| Baseline absorbs everything (Meridian) | `knots=None` on a geo model |
-| One geo dominates | No population weighting, or one very large market |
-| A nationally-bought channel is unidentified | Population-allocated spend carries no cross-geo variation |
-| Sampling is very slow | Parameters scale with geos; reduce geos or channels to validate first |
-| Geo effects are implausibly different | `media_effects_dist="normal"` allowing negatives, or too few periods per geo |
+| De constructor doet vreemd, coords lijken losse letters | `dims="geo"` in plaats van `dims=("geo",)` |
+| De fit mislukt op de vorm | Het panel is niet rechthoekig |
+| De baseline slokt alles op (Meridian) | `knots=None` in een regiomodel |
+| Eén regio domineert | Geen weging naar bevolking, of één heel grote markt |
+| Een landelijk ingekocht kanaal is niet geïdentificeerd | Spend verdeeld op bevolking heeft geen variatie tussen regio's |
+| Samplen is heel traag | Parameters groeien met regio's; eerst minder regio's of kanalen om te controleren |
+| Regio-effecten verschillen onaannemelijk veel | `media_effects_dist="normal"` laat negatieve toe, of te weinig periodes per regio |
 
 ---
 
-## Related skills
+## Verwante skills
 
-`mmm-softwarekeuze` for whether Meridian or pymc-marketing;
-`mmm-testen-en-kalibreren` for geo tests; `mmm-dataset-bouwen` for building a
-rectangular panel; `mmm-basislijn-en-trend` for the knots decision.
+`mmm-softwarekeuze` voor de keuze tussen Meridian en pymc-marketing;
+`mmm-testen-en-kalibreren` voor geotests; `mmm-dataset-bouwen` voor het bouwen van een rechthoekig
+panel; `mmm-basislijn-en-trend` voor de keuze van de knots.

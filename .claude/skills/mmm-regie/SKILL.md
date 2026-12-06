@@ -1,154 +1,151 @@
 ---
 name: mmm-regie
 description: |
-  Running a full MMM engagement end to end — the phases, the gates between them, which specialist sub-agent handles which stage, and what must be true before each stage begins. Use when running a complete project, when asked "what do we do next", when a stage has finished and the next one has to start, or when deciding whether to delegate work to a sub-agent or handle it directly.
+  Een volledig MMM-project van begin tot eind leiden: de fases, de poorten ertussen, welke specialist (sub-agent) welke fase doet, en wat waar moet zijn voordat een fase begint. Gebruik bij het draaien van een heel project, bij de vraag "wat doen we nu", als een fase klaar is en de volgende moet beginnen, of bij de keuze om werk aan een sub-agent te geven of zelf te doen.
 ---
 
-# Orchestrating an MMM Engagement
+# Regie over een MMM-project
 
-The pipeline runs discovery → intake → dataset → specification → research → model →
-diagnosis → validation → interpretation → experiments → delivery. Each stage has a **gate**:
-a condition that must hold before the next stage means anything.
+De pipeline loopt: verkennen → intake → dataset → specificatie → onderzoek → model → diagnose →
+validatie → uitleg → experimenten → opleveren. Elke fase heeft een **poort**: een voorwaarde die
+moet gelden voordat de volgende fase iets betekent.
 
-The gates are the point. A model fitted before the dataset was agreed produces a number
-somebody will act on, and the fact that the number is meaningless is invisible from the
-output.
+Daar draait het om. Een model dat is gefit voordat de dataset was afgestemd, levert een getal op
+waar iemand naar gaat handelen, en dat het getal niets betekent, zie je niet aan de uitvoer.
 
 ---
 
-## The pipeline
+## De pipeline
 
-| # | Stage | Owner | Gate before moving on |
+| # | Fase | Eigenaar | Poort vóór de volgende fase |
 |---|---|---|---|
-| 0 | Frame the decision | you | A decision is named, with a date and a consequence |
-| 1 | Discover the raw data | `mmm-databouwer` | Every blocking question answered by the user |
-| 2 | Intake and spec | you | Roles agreed per column; target and units agreed |
-| 3 | Build the dataset | `mmm-databouwer` | Taxonomy ≥99% of spend; finance reconciled and signed off |
-| 4 | Audit and improvement plan | `mmm-databouwer` | No blocking audit errors; tier known and accepted; critical tips fixed or accepted |
-| 5 | Research | `mmm-onderzoeker` | Findings cited, with strengths labelled |
-| 6 | Causal specification | you | Every variable's role justified; no mediators as controls |
-| 7 | Priors and prior predictive | `mmm-modelbouwer` | Simulated outcomes physically possible |
-| 8 | Fit (one or more frameworks) | `mmm-modelbouwer` | Sampler completed; `results.json` per framework |
-| 9 | Diagnose | `mmm-controleur` | Convergence clean; baseline sane |
-| 10 | Validate and compare | `mmm-controleur` | Out-of-sample results in hand; framework disagreements named |
-| 11 | Improve | `mmm-verbeteraar` | Score plateaued, or the budget for iteration is spent |
-| 12 | Interpret and budget scenarios | you | Contributions with intervals; guardrail ladder presented with a reasoned recommendation |
-| 13 | Experiment roadmap | `mmm-testontwerper` | At least one viable, powered test identified |
-| 14 | Deliver | `mmm-rapporteur` | Reports and decks per audience; asks have owners |
+| 0 | De beslissing kaderen | jij | Er is een beslissing genoemd, met een datum en een gevolg |
+| 1 | De ruwe data verkennen | `mmm-databouwer` | Elke blokkerende vraag is beantwoord door de gebruiker |
+| 2 | Intake en spec | jij | Rollen per kolom afgestemd; target en eenheden afgestemd |
+| 3 | De dataset bouwen | `mmm-databouwer` | Kanaalindeling ≥99% van de spend; afgestemd met finance en goedgekeurd |
+| 4 | Audit en verbeterplan | `mmm-databouwer` | Geen blokkerende fouten; oordeel bekend en geaccepteerd; kritieke tips opgelost of geaccepteerd |
+| 5 | Onderzoek | `mmm-onderzoeker` | Bevindingen met bron, met benoemde sterkte |
+| 6 | Oorzaak en gevolg vastleggen | jij | De rol van elke variabele onderbouwd; geen mediators als controls |
+| 7 | Priors en prior predictive | `mmm-modelbouwer` | Gesimuleerde uitkomsten zijn fysiek mogelijk |
+| 8 | Fitten (een of meer frameworks) | `mmm-modelbouwer` | Sampler klaar; `results.json` per framework |
+| 9 | Diagnose | `mmm-controleur` | Convergence schoon; baseline gezond |
+| 10 | Valideren en vergelijken | `mmm-controleur` | Uitkomsten buiten de trainingsdata liggen er; onenigheid tussen frameworks benoemd |
+| 11 | Verbeteren | `mmm-verbeteraar` | De score stijgt niet meer, of het budget voor rondes is op |
+| 12 | Uitleggen en budgetscenario's | jij | Bijdragen met intervallen; ladder van vangrails gepresenteerd met een onderbouwd advies |
+| 13 | Roadmap van experimenten | `mmm-testontwerper` | Minstens één haalbare test met genoeg power |
+| 14 | Opleveren | `mmm-rapporteur` | Rapporten en decks per doelgroep; verzoeken hebben een eigenaar |
 
 ---
 
-## The gates that matter most
+## De poorten die het meest tellen
 
-**Gate 1 → 2. Blocking discovery questions are answered.** There are usually ten to fifteen
-and they are not inferable: which column is the target and whether it is gross or net,
-which variables are media versus business levers, whether the date is delivery or billing,
-what the duplicate rows mean, whether any channel has ever been tested. Guessing at any of
-these produces a model that is wrong in a way no diagnostic catches.
+**Poort 1 → 2. De blokkerende vragen uit het verkennen zijn beantwoord.** Het zijn er meestal tien
+tot vijftien, en ze zijn niet af te leiden: welke kolom de target is en of die bruto of netto is,
+welke variabelen media zijn en welke bedrijfshefbomen, of de datum de uitzending of de factuur is,
+wat dubbele rijen betekenen, of een kanaal ooit is getest. Gokken op een van deze levert een model
+op dat fout is op een manier die geen diagnose opmerkt.
 
-**Gate 3 → 4. Spend reconciles to the ledger and someone has signed it off.** Before the
-model is built, not when the results are presented. A model whose media numbers finance
-does not recognise will not survive its first review, and it should not.
+**Poort 3 → 4. De spend sluit aan op het grootboek en iemand heeft het goedgekeurd.** Vóór het
+bouwen van het model, niet pas bij het presenteren van de uitkomsten. Een model met mediabedragen
+die finance niet herkent, overleeft de eerste review niet, en terecht.
 
-**Gate 6 → 7. Every variable's role is justified.** A price index modelled as media, an
-email programme with a ROAS, brand search credited with the demand TV created — these are
-category errors, and no diagnostic catches them. This gate is a conversation, not a check.
+**Poort 6 → 7. De rol van elke variabele is onderbouwd.** Een prijsindex gemodelleerd als media,
+een e-mailprogramma met een ROAS, brand search die de eer krijgt voor vraag die tv maakte: dat zijn
+categoriefouten, en geen diagnose vangt ze. Deze poort is een gesprek, geen controle.
 
-**Gate 9 → 10. Convergence is clean and the baseline is sane.** In that order. Divergences
-and high r-hat in an MMM are usually identifiability problems, not sampler settings, and
-a negative or starved baseline makes every channel number downstream wrong. Stop at the
-first failure and say why the rest cannot be read yet.
+**Poort 9 → 10. De convergence is schoon en de baseline gezond.** In die volgorde. Divergences en
+een hoge r-hat in een MMM zijn meestal identificatieproblemen, geen kwestie van sampler-instellingen,
+en een negatieve of uitgehongerde baseline maakt elk kanaalgetal daarna fout. Stop bij de eerste
+fout en zeg waarom de rest nog niet te lezen is.
 
-**Gate 12 → 14. Uncertainty travels with every number.** A contribution without an interval
-is not a finding, and once a point estimate reaches a slide it is very hard to put the
-interval back.
-
----
-
-## Dispatch: when to delegate and when not to
-
-**Delegate** long-running, file-heavy work with a well-defined deliverable: profiling a
-folder of exports, running a fit, scoring a tournament, producing four stakeholder decks.
-These fill a context window with intermediate output nobody needs to keep.
-
-**Handle yourself** anything conversational, judgement-heavy or short: interpreting a
-result, answering a question, reviewing a snippet, deciding a channel's role, choosing
-between two model structures. A sub-agent starts cold and would need the context you
-already hold.
-
-**Every dispatch prompt must be self-contained** — sub-agents do not share your
-conversation. Include the absolute paths to read and write, the decisions already made and
-by whom, the questions the user has already answered so it does not re-ask them, and what
-to return.
-
-**Never let a sub-agent resolve an ambiguity that belongs to the user.** Instruct it to
-stop and report the question. Bring the question back yourself. A guess that enters the
-pipeline through a delegated task is the hardest kind to find later.
-
-**Parallelise the independent, sequence the dependent.** Four stakeholder decks in one
-message; discovery across two data drops in one message. But nothing is modelled before the
-dataset is agreed, and nothing is reported before it is diagnosed.
-
-**Check what comes back.** Read the artefact, confirm it answers what you asked, and
-confirm the sub-agent did not quietly decide something it was told to escalate.
+**Poort 12 → 14. De onzekerheid reist met elk getal mee.** Een bijdrage zonder interval is geen
+bevinding, en staat een puntschatting eenmaal op een dia, dan krijg je het interval er heel moeilijk
+weer bij.
 
 ---
 
-## When a stage fails
+## Uitbesteden: wanneer wel en wanneer niet
 
-Failure is normal and moving backwards is the correct response. What is not acceptable is
-proceeding while recording the failure in a footnote.
+**Besteed uit** wat lang duurt, veel bestanden raakt en een duidelijk product heeft: een map exports
+in kaart brengen, een fit draaien, een toernooi scoren, vier decks maken. Dat vult een
+contextvenster met tussenuitvoer die niemand hoeft te bewaren.
 
-| Failure | Go back to |
+**Doe zelf** alles wat gesprek, oordeel of kort werk is: een uitkomst uitleggen, een vraag
+beantwoorden, een stukje code beoordelen, de rol van een kanaal bepalen, kiezen tussen twee
+modelopbouwen. Een sub-agent begint koud en zou de context nodig hebben die jij al hebt.
+
+**Elke opdracht aan een sub-agent moet op zichzelf staan**: sub-agents delen je gesprek niet. Geef
+de absolute paden om te lezen en te schrijven, de al genomen beslissingen en door wie, de vragen die
+de gebruiker al heeft beantwoord zodat de agent ze niet opnieuw stelt, en wat hij moet opleveren.
+
+**Laat een sub-agent nooit een onduidelijkheid oplossen die bij de gebruiker hoort.** Geef de
+opdracht te stoppen en de vraag te melden. Leg de vraag zelf aan de gebruiker voor. Een gok die via
+een uitbestede taak de pipeline in komt, is later het moeilijkst te vinden.
+
+**Het onafhankelijke tegelijk, het afhankelijke na elkaar.** Vier decks in één bericht; het
+verkennen van twee data-aanleveringen in één bericht. Maar niets wordt gemodelleerd voordat de
+dataset is afgestemd, en niets wordt gerapporteerd voordat de diagnose er is.
+
+**Controleer wat terugkomt.** Lees het bestand, kijk of het antwoord geeft op je vraag, en kijk of
+de sub-agent niet stil iets heeft beslist dat hij moest melden.
+
+---
+
+## Als een fase mislukt
+
+Mislukken is normaal, en teruggaan is de juiste reactie. Wat niet kan: doorgaan en de fout in een
+voetnoot zetten.
+
+| Fout | Terug naar |
 |---|---|
-| Audit blocks on data quality | Stage 1 or 3 — it is a data problem, not a modelling one |
-| Prior predictive implies impossible outcomes | Stage 7, then 6 if the structure is the cause |
-| Divergences, high r-hat | Stage 6 — identifiability, not sampler settings |
-| Negative or starved baseline | Stage 6 — usually a missing control or a mediator included |
-| Fits well, out-of-sample poor | Stage 6 — overfit, usually too many correlated channels |
-| A channel takes an implausible share | Stage 6 — collinearity; group the channels and report one honest number |
-| Posterior barely moved from prior | Stage 13 — the data cannot answer this; only an experiment can |
+| De audit blokkeert op datakwaliteit | Fase 1 of 3: het is een dataprobleem, geen modelprobleem |
+| De prior predictive geeft onmogelijke uitkomsten | Fase 7, daarna 6 als de opbouw de oorzaak is |
+| Divergences, hoge r-hat | Fase 6: identificeerbaarheid, geen sampler-instellingen |
+| Negatieve of uitgehongerde baseline | Fase 6: meestal een ontbrekende control of een opgenomen mediator |
+| Fit goed, voorspelt slecht op nieuwe data | Fase 6: overfit, meestal te veel samenhangende kanalen |
+| Een kanaal krijgt een onaannemelijk aandeel | Fase 6: collinearity; groepeer de kanalen en meld één eerlijk getal |
+| De posterior is nauwelijks verschoven van de prior | Fase 13: de data kan dit niet beantwoorden; alleen een experiment kan dat |
 
-That last row is the one that most often gets skipped. A prior-dominated parameter
-presented as a finding is a fabrication, however good the model is otherwise.
-
----
-
-## Running the whole thing
-
-`/mmm-starten` is the single entry point. Every session it **scans** the project
-(`project_scan.py scan`: greenfield or brownfield, environment, data, existing models, stage
-status, stale outputs), **summarises** what it found, **asks** the questions only the user
-can answer, **executes** the next stage, and **records** the gate decision in
-`mmm-workspace/progress.json` (`project_scan.py record`) so the next session resumes there.
-A recorded gate reopens as stale when its inputs change.
-
-It is deliberately interruptible: most gates are conversations, and a pipeline that runs to
-completion without stopping has almost certainly guessed at something.
-
-**Report progress against gates, not against tasks.** "Blocked at gate 3: 4% of spend is
-unmapped, here are the campaign names" is useful. "Working on data preparation" is not.
+Die laatste rij wordt het vaakst overgeslagen. Een parameter die door de prior wordt bepaald,
+gepresenteerd als bevinding, is verzonnen, hoe goed het model verder ook is.
 
 ---
 
-## Where the time actually goes
+## Het geheel draaien
 
-| Stage | Share of effort |
+`/mmm-starten` is het ene startpunt. Elke sessie **scant** het het project (`project_scan.py scan`:
+greenfield of brownfield, omgeving, data, bestaande modellen, status per fase, verouderde uitvoer),
+**vat samen** wat het vond, **vraagt** wat alleen de gebruiker kan beantwoorden, **voert** de
+volgende fase **uit**, en **legt** de beslissing bij de poort **vast** in
+`mmm-workspace/progress.json` (`project_scan.py record`), zodat de volgende sessie daar verder gaat.
+Een vastgelegde poort gaat weer open als verouderd als zijn invoer verandert.
+
+Het is bewust te onderbreken: de meeste poorten zijn gesprekken, en een pipeline die zonder stoppen
+tot het eind loopt, heeft vrijwel zeker ergens gegokt.
+
+**Meld de voortgang per poort, niet per taak.** "Geblokkeerd bij poort 3: 4% van de spend is niet
+ingedeeld, hier zijn de campagnenamen" is nuttig. "Bezig met datavoorbereiding" niet.
+
+---
+
+## Waar de tijd echt heen gaat
+
+| Fase | Deel van het werk |
 |---|---|
-| Discovery, dataset, audit (1-4) | 60-80% |
-| Specification and priors (6-7) | 10% |
-| Fitting (8) | 5% |
-| Diagnosis, validation, iteration (9-11) | 10% |
-| Interpretation and delivery (12-14) | 10% |
+| Verkennen, dataset, audit (1-4) | 60-80% |
+| Specificatie en priors (6-7) | 10% |
+| Fitten (8) | 5% |
+| Diagnose, validatie, verbeteren (9-11) | 10% |
+| Uitleggen en opleveren (12-14) | 10% |
 
-If modelling is taking most of the time, the data stage was skipped rather than completed,
-and the model is being tuned to compensate for a dataset nobody agreed on.
+Kost het modelleren de meeste tijd, dan is de datafase overgeslagen in plaats van afgerond, en wordt
+het model bijgesteld om te compenseren voor een dataset waarover niemand het eens werd.
 
 ---
 
-## Related skills
+## Verwante skills
 
-`mmm-projectplan` for timelines, stakeholder management and refresh cadence.
-`mmm-ruwe-data` for stages 1 and 3.
-`mmm-intakevragen` for stage 2.
-`mmm-nieuw-of-bestaand` for whether to build new or improve an existing model.
+`mmm-projectplan` voor planning, omgang met stakeholders en hoe vaak je ververst.
+`mmm-ruwe-data` voor fase 1 en 3.
+`mmm-intakevragen` voor fase 2.
+`mmm-nieuw-of-bestaand` voor de keuze tussen nieuw bouwen en een bestaand model verbeteren.

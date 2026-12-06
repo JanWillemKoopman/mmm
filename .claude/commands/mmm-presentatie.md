@@ -1,25 +1,25 @@
 ---
-description: Build stakeholder presentation decks from the model results — slide-by-slide narrative, chart specs, speaker notes and anticipated objections, for CMO, CFO, Marketing Ops and Data Science.
+description: "Bouw presentaties (decks) voor stakeholders vanuit de modeluitkomsten: verhaal per dia, grafiekspecificaties, sprekersnotities en te verwachten bezwaren, voor CMO, CFO, Marketing Ops en Data Science."
 ---
 
-# MMM Present
+# MMM presenteren
 
-Turns model results into an **argument** for a specific room: a claim, the evidence for it,
-the honest limits of that evidence, and the decision it supports.
+Maakt van de modeluitkomsten een **betoog** voor een bepaalde zaal: een bewering, het bewijs
+ervoor, de eerlijke grenzen van dat bewijs, en de beslissing die het ondersteunt.
 
-The output is a deck spec, not a rendered file. The substance is reviewable as text and can
-be argued with before anyone spends time on styling.
+De uitvoer is een deck-spec, geen opgemaakt bestand. De inhoud is als tekst te beoordelen en er
+kan over worden gediscussieerd voordat iemand tijd in de opmaak steekt.
 
-## Steps
+## Stappen
 
-1. Ask which audience, or build all four. They are genuinely different arguments from the
-   same model — do not write one deck and retitle it.
+1. Vraag voor welke doelgroep, of bouw ze alle vier. Het zijn echt verschillende betogen uit
+   hetzelfde model: schrijf niet één deck met vier titels.
 
-2. Gather what the decks need: the diagnostics tier, the baseline share, contributions with
-   intervals, the proposed reallocation, any experiments run, and the data caveats from
-   discovery and reconciliation.
+2. Verzamel wat de decks nodig hebben: het oordeel uit de diagnose, het aandeel van de baseline,
+   bijdragen met intervallen, de voorgestelde herverdeling, eventuele experimenten, en de
+   voorbehouden over de data uit het verkennen en afstemmen.
 
-3. Build:
+3. Bouw:
 
    ```bash
    PLUGIN_ROOT="$(git rev-parse --show-toplevel)"
@@ -55,24 +55,23 @@ be argued with before anyone spends time on styling.
    PY
    ```
 
-4. Read each deck back and check the argument holds:
-   * Read the **headlines alone, in order**. They should be the whole case. If they are
-     not, it is a collection of slides rather than an argument.
-   * Every headline asserts something. "Display returns less than it costs at current
-     spend", never "Channel Performance".
-   * Uncertainty is on the slide, not in an appendix.
-   * Every chart has a stated takeaway.
-   * The deck ends with an ask that has an owner and a date.
+4. Lees elk deck terug en controleer of het betoog staat:
+   * Lees **alleen de koppen, op volgorde**. Samen moeten ze het hele verhaal zijn. Zo niet, dan
+     is het een verzameling dia's en geen betoog.
+   * Elke kop beweert iets. "Display levert bij de huidige spend minder op dan het kost", nooit
+     "Prestaties per kanaal".
+   * Onzekerheid staat op de dia, niet in een bijlage.
+   * Elke grafiek heeft een uitgesproken boodschap.
+   * Het deck eindigt met een verzoek met een eigenaar en een datum.
 
-5. Rehearse the objections. Each slide carries the question it will draw and an answer.
-   The predictable ones: *why is the baseline so large*, *which number do I put in the
-   plan*, *we are contractually committed*, *why has this changed since last time*, *the
-   platform says 8x ROAS*.
+5. Oefen de bezwaren. Elke dia draagt de vraag die hij oproept, met een antwoord. De voorspelbare:
+   *waarom is de baseline zo groot*, *welk getal zet ik in het plan*, *we zitten vast aan
+   contracten*, *waarom is dit veranderd sinds de vorige keer*, *het platform zegt 8x ROAS*.
 
 **In deze repository (CLAUDE.md, regel 11):** het eindproduct is altijd een Claude-artifact (presentatie: artifacttype Slides; rapport: document- of dashboard-artifact), in ontwerpsysteem Meridian tenzij de gebruiker anders kiest. Geef de link in het antwoord.
 
-6. Render only once the argument is agreed. The deck spec is Markdown and converts cleanly
-   to HTML, PowerPoint or Slides; keep the spec as the source of truth so the next refresh
-   edits an argument rather than a slide file.
+6. Maak de opmaak pas als het betoog is afgestemd. De deck-spec is Markdown en is netjes om te
+   zetten naar HTML, PowerPoint of Slides; houd de spec als bron, zodat de volgende verversing
+   een betoog aanpast en geen dia-bestand.
 
-Load `mmm-presenteren` before writing or reviewing any of this.
+Laad `mmm-presenteren` voordat je hier iets van schrijft of beoordeelt.

@@ -1,65 +1,69 @@
 ---
-description: Set up or verify the Python environment for an MMM project (uv, pyenv or venv). Shows the exact install commands before running anything, freezes a lock file, and checks that client data is git-ignored.
+description: Richt de Python-omgeving voor een MMM-project in of controleer haar (uv, pyenv of venv). Laat de exacte installatiecommando's zien voordat er iets draait, legt een lock-bestand vast, en controleert of klantdata door git wordt genegeerd.
 ---
 
-# MMM Setup
+# MMM-omgeving inrichten
 
-Every other command runs in the project environment this creates. Run it first, in both
-greenfield projects (empty folder) and brownfield projects (existing repo or existing model).
+Alle andere commando's draaien in de projectomgeving die dit maakt. Draai het als eerste, zowel
+in greenfield-projecten (lege map) als in brownfield-projecten (bestaande repo of bestaand model).
 
-## Profiles
+## Profielen
 
-| Profile | venv | For |
+| Profiel | venv | Voor |
 |---|---|---|
-| `core` | `.venv-mmm` | Discovery, cleaning, audit, data-quality tips. Fast install. |
-| `pymc` | `.venv-mmm` | `core` plus pymc-marketing fitting. Default. |
-| `meridian` | `.venv-meridian` | Google Meridian (TensorFlow). Separate venv because its stack conflicts with PyMC. |
+| `core` | `.venv-mmm` | Verkennen, opschonen, audit, tips over datakwaliteit. Snel te installeren. |
+| `pymc` | `.venv-mmm` | `core` plus fitten met pymc-marketing. Standaard. |
+| `meridian` | `.venv-meridian` | Google Meridian (TensorFlow). Een aparte venv, omdat die software botst met PyMC. |
 
-Robyn is R-only. It is not installed; `/mmm-model-bouwen` generates Robyn code instead.
+Robyn draait alleen in R. Het wordt niet geïnstalleerd; `/mmm-model-bouwen` maakt in plaats
+daarvan Robyn-code.
 
-## Steps
+## Stappen
 
-1. **Check what exists.** Look for `.venv-mmm/`, `.venv-meridian/`, `mmm-workspace/`,
-   `pyproject.toml`, `requirements*.txt` and any existing model code. If the project
-   already has its own environment (brownfield), tell the user and ask whether to reuse it
-   (`MMM_PYTHON=/path/to/python` makes every command use it) or create a separate one. Do
-   not install into an environment you did not create.
+1. **Kijk wat er al is.** Zoek naar `.venv-mmm/`, `.venv-meridian/`, `mmm-workspace/`,
+   `pyproject.toml`, `requirements*.txt` en bestaande modelcode. Heeft het project al een eigen
+   omgeving (brownfield), meld dat dan en vraag of die hergebruikt moet worden
+   (`MMM_PYTHON=/pad/naar/python` laat elk commando die gebruiken) of dat er een aparte komt.
+   Installeer niet in een omgeving die je niet zelf hebt gemaakt.
 
-2. **Ask which profile** (default `pymc`) and which tool (default: `uv` if installed, else
-   `pyenv`, else system `venv`).
+2. **Vraag welk profiel** (standaard `pymc`) en welk hulpmiddel (standaard: `uv` als dat er is,
+   anders `pyenv`, anders de `venv` van het systeem).
 
-3. **Show the plan.** Nothing is installed by this step:
+3. **Laat het plan zien.** In deze stap wordt niets geïnstalleerd:
    ```bash
    python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/env_setup.py" plan --profile PROFILE --tool TOOL
    ```
-   Show the user the commands verbatim. If there are **blockers** (no uv, no matching Python
-   under pyenv), explain them and stop. Never install uv, pyenv or Python for the user with
-   a downloaded script — tell them the command and let them run it.
+   Laat de gebruiker de commando's letterlijk zien. Zijn er **blokkades** (geen uv, geen passende
+   Python onder pyenv), leg ze dan uit en stop. Installeer nooit uv, pyenv of Python voor de
+   gebruiker met een gedownload script: noem het commando en laat de gebruiker het draaien.
 
-4. **Apply only after the user confirms:**
+4. **Voer pas uit na bevestiging van de gebruiker:**
    ```bash
    python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/env_setup.py" apply --profile PROFILE --tool TOOL --yes
    ```
-   This installs, writes `mmm-workspace/env/PROFILE.lock.txt`, then runs the health check.
+   Dit installeert, schrijft `mmm-workspace/env/PROFILE.lock.txt` en draait daarna de
+   gezondheidscheck.
 
-5. **Read the health check.** It is also available alone:
+5. **Lees de gezondheidscheck.** Die kan ook los:
    ```bash
    python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/env_setup.py" check --profile PROFILE
    ```
-   - **Not git-ignored** → explain that `mmm-workspace/` will hold client spend and sales
-     data. Ask before changing their `.gitignore`; if they agree, re-run `check` with
-     `--fix-gitignore`.
-   - **Workspace files already tracked** → the data may already be in git history. Tell the
-     user plainly; untracking does not remove history.
-   - **Version warnings** → re-run `apply`.
+   - **Niet genegeerd door git** → leg uit dat `mmm-workspace/` spend- en verkoopdata van de
+     klant gaat bevatten. Vraag het voordat je hun `.gitignore` aanpast; gaan ze akkoord, draai
+     `check` dan opnieuw met `--fix-gitignore`.
+   - **Bestanden uit de workspace worden al door git gevolgd** → de data staat misschien al in de
+     git-geschiedenis. Zeg dat de gebruiker duidelijk; niet meer volgen haalt de geschiedenis niet
+     weg.
+   - **Waarschuwingen over versies** → draai `apply` opnieuw.
 
-6. **Finish** with what was installed, where the lock file is, and the next step:
-   `/mmm-data-verkennen` for a folder of raw exports, or `/mmm-intakegesprek` to write the spec.
+6. **Sluit af** met wat er is geïnstalleerd, waar het lock-bestand staat, en de volgende stap:
+   `/mmm-data-verkennen` voor een map met ruwe exports, of `/mmm-intakegesprek` om de spec te
+   schrijven.
 
-## Rules
+## Regels
 
-- Never put credentials in `.env` files inside the project, in the spec, or in command
-  arguments. Data-warehouse credentials belong in the user's own secret store or
-  environment variables.
-- Commit the lock file only if the user wants a reproducible environment in git; it
-  contains package names and versions, no data.
+- Zet nooit inloggegevens in `.env`-bestanden in het project, in de spec of in argumenten van
+  commando's. Inloggegevens voor een datawarehouse horen in de eigen kluis van de gebruiker of in
+  omgevingsvariabelen.
+- Commit het lock-bestand alleen als de gebruiker een herhaalbare omgeving in git wil; het bevat
+  namen en versies van pakketten, geen data.

@@ -1,22 +1,22 @@
 ---
 name: mmm-bijdrage-en-rendement
 description: |
-  Turning a fitted MMM into channel contributions, ROAS, CPA, marginal returns and response curves — correctly. Use when extracting contributions, computing return metrics with uncertainty, reading saturation curves, decomposing the target, comparing efficiency across channels, or diagnosing an implausible attribution result. Covers pymc-marketing 1.x counterfactual incrementality and the difference between average and marginal return.
+  Een gefit MMM goed omzetten naar bijdragen per kanaal, ROAS, CPA, marginaal rendement en responscurves. Gebruik bij het ophalen van bijdragen, het berekenen van rendementsmaten met hun onzekerheid, het lezen van saturation-curves, het opdelen (decompositie) van de target, het vergelijken van efficiëntie tussen kanalen, of het onderzoeken van een onaannemelijke toewijzing. Behandelt de tegenfeitelijke (counterfactual) incrementaliteit van pymc-marketing 1.x en het verschil tussen gemiddeld en marginaal rendement.
 ---
 
-# Attribution and Interpretation
+# Toewijzing en interpretatie
 
-Attribution is where a fitted model becomes a decision, and where most of the errors that
-reach a boardroom are introduced. Four of them account for nearly all the damage:
+Bij de toewijzing (attribution) wordt een gefit model een beslissing, en daar ontstaan de meeste
+fouten die in een directiekamer belanden. Vier ervan veroorzaken bijna alle schade:
 
-1. Dividing raw contributions by spend instead of computing a counterfactual.
-2. Forgetting that posterior contributions are normalised.
-3. Reporting average ROAS when the decision needs marginal ROAS.
-4. Reporting point estimates for quantities whose intervals span the decision.
+1. Ruwe bijdragen delen door spend in plaats van een tegenfeitelijke berekening te maken.
+2. Vergeten dat bijdragen in de posterior genormaliseerd zijn.
+3. Gemiddelde ROAS melden terwijl de beslissing marginale ROAS nodig heeft.
+4. Puntschattingen melden voor grootheden waarvan het interval de beslissing overspant.
 
 ---
 
-## 1. Counterfactual incrementality — the right way
+## 1. Tegenfeitelijke incrementaliteit: de goede manier
 
 ```python
 incr = mmm.incrementality
@@ -27,23 +27,23 @@ mroas = incr.marginal_contribution_over_spend(frequency="quarterly")
 inc   = incr.compute_incremental_contribution(frequency="monthly", include_carryover=True)
 ```
 
-Each returns an xarray object carrying the full posterior — dims `(chain, draw, date,
-channel)` — so you get intervals, not a point.
+Elk geeft een xarray-object met de volledige posterior, dims `(chain, draw, date, channel)`, dus je
+krijgt intervallen, geen punt.
 
-It works by re-running the model with spend perturbed and taking the difference. That
-matters for three reasons:
+Het werkt door het model opnieuw te draaien met aangepaste spend en het verschil te nemen. Dat telt om
+drie redenen:
 
-* **It respects the link function.** Under a log link, components combine
-  multiplicatively and `contribution / spend` is simply the wrong arithmetic.
-* **It counts carryover that lands outside the window.** A quarter's TV spend is still
-  working in the next quarter; `include_carryover=True` counts it.
-* **It answers the question actually asked** — "what would have happened without this
-  spend" — rather than "what number did the model assign to this term".
+* **Het houdt rekening met de link-functie.** Bij een log-link combineren onderdelen
+  vermenigvuldigend, en `contribution / spend` is dan gewoon de verkeerde rekensom.
+* **Het telt carryover mee die buiten het venster valt.** TV-spend van een kwartaal werkt het
+  volgende kwartaal nog door; `include_carryover=True` telt dat mee.
+* **Het beantwoordt de vraag die echt wordt gesteld**, "wat was er gebeurd zonder deze spend", in
+  plaats van "welk getal heeft het model aan deze term gegeven".
 
-Use `start_date` / `end_date` to scope a period, and `num_samples` to trade precision for
-speed.
+Gebruik `start_date` / `end_date` om een periode af te bakenen, en `num_samples` om precisie te ruilen
+voor snelheid.
 
-## 2. Direct contributions, when you need them
+## 2. Directe bijdragen, als je die nodig hebt
 
 ```python
 scale = float(mmm.get_scales_as_xarray()["target_scale"])
@@ -53,14 +53,14 @@ df  = mmm.compute_mean_contributions_over_time(central_tendency="median")
 ds  = mmm.compute_counterfactual_contributions_dataset()           # link-aware, any link
 ```
 
-**`channel_contribution` in the posterior is normalised.** Multiply by `target_scale`
-before comparing to anything real. A contribution of 0.13 is not 13% and not £0.13 — it is
-0.13 max-abs-scaled units.
+**`channel_contribution` in de posterior is genormaliseerd.** Vermenigvuldig met `target_scale`
+voordat je het met iets echts vergelijkt. Een bijdrage van 0,13 is geen 13% en geen € 0,13: het is
+0,13 in eenheden geschaald op het maximum.
 
-**`intercept_contribution` has no `date` dimension** when the intercept is constant. It
-applies in every period, so it must be broadcast across dates before summing. Forgetting
-that understates the baseline by a factor of *n periods* — which is exactly how a model
-ends up "showing" that media drives 90% of sales.
+**`intercept_contribution` heeft geen `date`-dimensie** als de intercept constant is. Hij geldt in
+elke periode, dus je moet hem over de datums uitspreiden voordat je optelt. Vergeet je dat, dan schat
+je de baseline een factor *aantal periodes* te laag, en precies zo "laat" een model zien dat media
+90% van de verkoop maken.
 
 ```python
 from mmm_ai.diagnostics import decompose
@@ -68,13 +68,13 @@ dec = decompose(mmm.idata)      # handles scaling and broadcasting
 print(dec["shares"])            # intercept / trend / seasonality / controls / media
 ```
 
-Under a **log link**, do not use `add_original_scale_contribution_variable` on a component:
-it gives `exp(component) * target_scale`, a multiplicative factor rather than an additive
-contribution. Use `compute_counterfactual_contributions_dataset()`.
+Gebruik bij een **log-link** geen `add_original_scale_contribution_variable` op een onderdeel: dat
+geeft `exp(component) * target_scale`, een vermenigvuldigingsfactor in plaats van een optelbare
+bijdrage. Gebruik `compute_counterfactual_contributions_dataset()`.
 
-## 3. Summary factory
+## 3. Samenvattingen
 
-`mmm.summary` is a ready `MMMSummaryFactory`:
+`mmm.summary` is een kant-en-klare `MMMSummaryFactory`:
 
 ```python
 mmm.summary.contributions()      mmm.summary.roas()
@@ -86,31 +86,32 @@ mmm.table()
 
 ---
 
-## 4. Average vs marginal return — not the same question
+## 4. Gemiddeld en marginaal rendement: niet dezelfde vraag
 
-| Metric | Question | Use for |
+| Maat | Vraag | Gebruik voor |
 |---|---|---|
-| **Average ROAS** | What did this channel return overall? | Reporting, historical accountability |
-| **Marginal ROAS** | What would the *next* pound return? | **Budget decisions** |
+| **Gemiddelde ROAS** | Wat heeft dit kanaal in totaal opgeleverd? | Rapporteren, verantwoording achteraf |
+| **Marginale ROAS** | Wat zou de *volgende* euro opleveren? | **Budgetbeslissingen** |
 
-On any concave saturation curve, marginal ROAS is below average ROAS, and the gap widens
-the more saturated the channel. A channel with average ROAS 4.0 and marginal ROAS 0.9 is a
-past success and a present mistake — more money into it destroys value.
+Op elke holle saturation-curve ligt de marginale ROAS onder de gemiddelde, en het verschil wordt
+groter naarmate het kanaal meer verzadigd is. Een kanaal met een gemiddelde ROAS van 4,0 en een
+marginale ROAS van 0,9 is een succes uit het verleden en een vergissing nu: meer geld erin vernietigt
+waarde.
 
-**Budget reallocation is a marginal question.** Optimal allocation equalises marginal
-return across channels, not average return. Ranking channels by average ROAS and shifting
-budget to the top of that list systematically over-funds saturated channels.
+**Budget herverdelen is een marginale vraag.** Een optimale verdeling maakt het marginale rendement
+gelijk over de kanalen, niet het gemiddelde. Kanalen rangschikken op gemiddelde ROAS en budget naar
+de top van die lijst schuiven, geeft verzadigde kanalen stelselmatig te veel.
 
 ```python
 mroas = mmm.incrementality.marginal_contribution_over_spend(frequency="quarterly")
 ```
 
-For non-monetary targets, the same distinction holds for CPA: average CPA vs the cost of
-the next acquisition.
+Voor targets die geen geld zijn, geldt hetzelfde onderscheid voor CPA: gemiddelde CPA tegenover de
+kosten van de volgende aanwinst.
 
 ---
 
-## 5. Uncertainty is the deliverable
+## 5. Onzekerheid is het eindproduct
 
 ```python
 import arviz as az
@@ -122,17 +123,16 @@ ci   = az.hdi(roas, hdi_prob=0.89)
 p_above_1 = float((roas > 1.0).mean())
 ```
 
-`P(ROAS > 1)` and `P(channel A's ROAS > channel B's)` are more useful than a point
-estimate, because they answer the decision directly. "TV's ROAS is 2.1" invites a
-challenge; "there is an 85% chance TV returns more than it costs, and a 60% chance it
-beats display" invites a decision.
+`P(ROAS > 1)` en `P(ROAS van kanaal A > die van kanaal B)` zijn nuttiger dan een puntschatting, omdat
+ze de beslissing direct beantwoorden. "De ROAS van TV is 2,1" lokt tegenspraak uit; "er is 85% kans
+dat TV meer oplevert dan het kost, en 60% kans dat het display verslaat" lokt een beslissing uit.
 
-A channel whose 89% interval spans 0.5 to 5.0 has not been measured. Say so, and propose
-the experiment that would narrow it, rather than quoting the midpoint.
+Een kanaal waarvan het 89%-interval van 0,5 tot 5,0 loopt, is niet gemeten. Zeg dat, en stel het
+experiment voor dat het smaller zou maken, in plaats van het middelpunt te noemen.
 
 ---
 
-## 6. Response curves
+## 6. Responscurves
 
 ```python
 curve = mmm.sample_saturation_curve(
@@ -144,22 +144,22 @@ mmm.plot.saturation_curves_scatter()   # with the observed spend points overlaid
 mmm.plot.marginal_curve()
 ```
 
-Read three things:
+Lees drie dingen:
 
-* **Where current spend sits.** On the steep part means headroom; on the flat part means
-  saturation.
-* **How wide the band is at that point.** A wide band at current spend means the curve is
-  not identified where it matters.
-* **Where the observed data stops.** Everything beyond the rightmost scatter point is
-  extrapolation from the prior's functional form, not evidence.
+* **Waar de huidige spend zit.** Op het steile deel betekent ruimte; op het vlakke deel betekent
+  verzadiging.
+* **Hoe breed de band op dat punt is.** Een brede band bij de huidige spend betekent dat de curve
+  niet bepaald is waar het ertoe doet.
+* **Waar de waargenomen data ophoudt.** Alles voorbij het meest rechtse punt is extrapolatie uit de
+  vorm van de prior, geen bewijs.
 
-The scatter overlay is the most useful of the three plots precisely because it shows the
-last point. A recommendation to double spend on a channel whose data stops at current
-levels is a recommendation about your prior.
+De grafiek met de punten erover is de nuttigste van de drie, juist omdat hij het laatste punt laat
+zien. Een advies om de spend te verdubbelen op een kanaal waarvan de data bij het huidige niveau
+ophoudt, is een advies over je prior.
 
 ---
 
-## 7. Decomposition
+## 7. Decompositie
 
 ```python
 mmm.plot.waterfall_components_decomposition()
@@ -167,100 +167,100 @@ mmm.plot.contributions_over_time()
 mmm.plot.channel_contribution_share_hdi()
 ```
 
-Under an identity link the components sum exactly to the fitted target. Under a log link
-they do not, for the reason in §2.
+Bij een identity-link tellen de onderdelen precies op tot de gefitte target. Bij een log-link niet,
+om de reden in §2.
 
-**Read the baseline before any channel number.** If it is negative, or below ~30%, or above
-~95% of the target, the channel numbers are downstream of a broken decomposition and none
-of them is usable. See `mmm-basislijn-en-trend`.
+**Lees de baseline vóór welk kanaalgetal dan ook.** Is die negatief, onder ~30% of boven ~95% van de
+target, dan komen de kanaalgetallen uit een kapotte decompositie en is geen ervan bruikbaar. Zie
+`mmm-basislijn-en-trend`.
 
 ---
 
-## 8. Efficiency framing
+## 8. Efficiëntie in beeld
 
-For each channel, four numbers together:
+Voor elk kanaal vier getallen samen:
 
-| Number | Meaning |
+| Getal | Betekenis |
 |---|---|
-| Contribution share | % of media effect |
-| Spend share | % of budget |
-| Efficiency ratio | contribution share ÷ spend share; > 1 is over-performing its budget |
-| Marginal ROAS | what the next pound returns |
+| Aandeel in de bijdrage | % van het media-effect |
+| Aandeel in de spend | % van het budget |
+| Efficiëntieverhouding | aandeel bijdrage ÷ aandeel spend; > 1 presteert beter dan zijn budget |
+| Marginale ROAS | wat de volgende euro oplevert |
 
-| Pattern | Read as | Action |
+| Patroon | Lees als | Actie |
 |---|---|---|
-| High mROAS, low spend share, steep curve | Under-invested | Increase, in steps you can measure |
-| Low mROAS, high spend share, flat curve | Saturated | Reduce and redeploy |
-| High average ROAS, low mROAS | Past success, present saturation | Hold; do not scale |
-| Wide interval, any mean | Not measured | Test before acting |
+| Hoge mROAS, laag spendaandeel, steile curve | Te weinig geïnvesteerd | Verhogen, in stappen die je kunt meten |
+| Lage mROAS, hoog spendaandeel, vlakke curve | Verzadigd | Verlagen en elders inzetten |
+| Hoge gemiddelde ROAS, lage mROAS | Succes uit het verleden, nu verzadigd | Vasthouden; niet opschalen |
+| Breed interval, welk gemiddelde ook | Niet gemeten | Eerst testen, dan handelen |
 
-The last row is the one most often ignored. A channel with a wide interval should trigger
-an experiment, not a budget move in either direction.
+De laatste rij wordt het vaakst genegeerd. Een kanaal met een breed interval hoort een experiment op
+te leveren, geen budgetverschuiving in welke richting dan ook.
 
 ---
 
-## 9. Target units
+## 9. Eenheden van de target
 
-For non-monetary targets, ROAS is undefined without a value per unit.
+Voor targets die geen geld zijn, bestaat ROAS niet zonder een waarde per eenheid.
 
-| Target | Primary metric | Secondary |
+| Target | Belangrijkste maat | Daarnaast |
 |---|---|---|
-| Revenue | ROAS | Incremental revenue |
-| Conversions / signups | **CPA** (cost per incremental acquisition) | ROAS if `value_per_unit` is known |
-| Volume | Cost per incremental unit | Same |
+| Omzet | ROAS | Extra omzet |
+| Conversies / aanmeldingen | **CPA** (kosten per extra aanwinst) | ROAS als `value_per_unit` bekend is |
+| Volume | Kosten per extra eenheid | Hetzelfde |
 
 ```python
 cpa = mmm.incrementality.spend_over_contribution(frequency="quarterly")
 ```
 
-If a value per unit exists, report both and state which one is the assumption. Meridian
-calls this CPIK (cost per incremental KPI). See `mmm-doeleenheden`.
+Is er een waarde per eenheid, meld dan beide en zeg welke de aanname is. Meridian noemt dit CPIK
+(cost per incremental KPI). Zie `mmm-doeleenheden`.
 
-**Organic and owned channels have no spend, so they have no ROAS.** Reporting "email ROAS
-= 40" is a division by a number that does not exist. Report incremental units per thousand
-sends.
+**Organische en eigen kanalen hebben geen spend, dus geen ROAS.** "E-mail-ROAS = 40" melden is delen
+door een getal dat niet bestaat. Meld extra eenheden per duizend verzonden mails.
 
 ---
 
-## 10. Diagnosing an implausible result
+## 10. Een onaannemelijke uitkomst onderzoeken
 
-| Result | Usual cause | Check |
+| Uitkomst | Gebruikelijke oorzaak | Controleer |
 |---|---|---|
-| Brand search has the highest ROAS | Harvesting demand upstream media created | Funnel structure; run a brand-search holdout |
-| A channel is negative | Spend dated by invoice not delivery, or collinearity | Date alignment first, then the correlation matrix |
-| One channel takes >70% (with ≥3 channels) | Collinearity | VIF, pairwise correlation |
-| Media explains >60% of the target | Starved baseline — usually missing price or distribution | `decompose()`, then the control set |
-| Contributions do not sum to the target | Normalised scale, un-broadcast intercept, or a log link | `decompose()` handles all three |
-| ROAS is orders of magnitude off | Contributions not rescaled by `target_scale` | Compare against total observed target |
-| Everything looks excellent | Uncontrolled seasonality or trend correlating with everything | Baseline share |
-| Retargeting beats prospecting | Selection, not effect | Holdout test |
+| Brand search heeft de hoogste ROAS | Oogst vraag die media hogerop maakten | Funnelstructuur; draai een brand-search-holdout |
+| Een kanaal is negatief | Spend gedateerd op factuur in plaats van levering, of collineariteit | Eerst de datums, dan de correlatiematrix |
+| Eén kanaal pakt >70% (bij ≥3 kanalen) | Collineariteit | VIF, onderlinge correlatie |
+| Media verklaren >60% van de target | Uitgehongerde baseline, meestal door ontbrekende prijs of distributie | `decompose()`, dan de set controls |
+| Bijdragen tellen niet op tot de target | Genormaliseerde schaal, niet uitgespreide intercept, of een log-link | `decompose()` regelt alle drie |
+| ROAS zit er ordes van grootte naast | Bijdragen niet teruggeschaald met `target_scale` | Vergelijk met de totale waargenomen target |
+| Alles ziet er uitstekend uit | Seizoen of trend zonder control die met alles samenhangt | Aandeel van de baseline |
+| Retargeting verslaat prospecting | Selectie, geen effect | Holdout-test |
 
 ---
 
-## 11. Communicating attribution
+## 11. De toewijzing uitleggen
 
-**Say what kind of number it is.** MMM ROAS is *incremental* — what would not have
-happened otherwise. It is not comparable to a platform's last-click ROAS, which counts
-conversions the platform can see and claims users it targeted. The two differ by a factor
-of several for lower-funnel channels, and presenting them side by side without that caveat
-starts an argument nobody wins.
+**Zeg wat voor getal het is.** De ROAS uit een MMM is *incrementeel*: wat anders niet was gebeurd. Hij
+is niet te vergelijken met de last-click-ROAS van een platform, die de conversies telt die het
+platform ziet en gebruikers claimt die het heeft getarget. Bij kanalen onderin de funnel verschillen
+die twee een paar keer, en ze zonder dat voorbehoud naast elkaar zetten begint een discussie die
+niemand wint.
 
-**Lead with the range.** "TV returns between £1.60 and £2.40 per pound, most likely £2.00"
-survives scrutiny. "TV ROAS is 2.0" invites someone to find a week where it was not.
+**Begin met de marge.** "TV levert tussen € 1,60 en € 2,40 per euro op, waarschijnlijk € 2,00"
+overleeft kritiek. "De ROAS van TV is 2,0" nodigt iemand uit een week te vinden waarin dat niet zo
+was.
 
-**Separate measured from inferred.** Channels calibrated to an experiment deserve more
-confidence in the deck than channels the model inferred from historical variation. Say
-which is which.
+**Scheid gemeten van afgeleid.** Kanalen die met een experiment zijn gekalibreerd, verdienen in het
+deck meer vertrouwen dan kanalen die het model uit historische variatie heeft afgeleid. Zeg welke
+welke is.
 
-**Do not compare across models.** ROAS from a revenue model and ROAS from a
-search-volume model measure different outcomes and are not on the same scale.
+**Vergelijk niet tussen modellen.** De ROAS uit een omzetmodel en de ROAS uit een model op
+zoekvolume meten verschillende uitkomsten en staan niet op dezelfde schaal.
 
 ---
 
-## Related skills
+## Verwante skills
 
-`mmm-basislijn-en-trend` — read the baseline first.
-`mmm-budgetverdeling` — turning marginal returns into an allocation.
-`mmm-oorzaak-en-gevolg` — why a coefficient may not be a causal effect.
-`mmm-rapporteren` — audience-specific framing.
-`mmm-pymc-marketing-naslag` §7 — exact signatures.
+`mmm-basislijn-en-trend`: lees eerst de baseline.
+`mmm-budgetverdeling`: marginale rendementen omzetten naar een verdeling.
+`mmm-oorzaak-en-gevolg`: waarom een coëfficiënt misschien geen oorzakelijk effect is.
+`mmm-rapporteren`: inkadering per doelgroep.
+`mmm-pymc-marketing-naslag` §7: exacte signaturen.

@@ -1,54 +1,56 @@
 ---
 name: mmm-intakevragen
 description: |
-  Intake for an MMM project — the questions that must be answered before any modelling, and the spec.yaml they produce. Use when starting a new MMM, resuming an incomplete intake, updating a spec, choosing a framework, declaring channel roles and experiments, or reviewing whether a project is properly scoped.
+  Intake voor een MMM-project: de vragen die beantwoord moeten zijn vóór er iets wordt gemodelleerd, en de spec.yaml die eruit komt. Gebruik bij het starten van een nieuw MMM, het hervatten van een onvolledige intake, het bijwerken van een spec, het kiezen van een framework, het vastleggen van kanaalrollen en experimenten, of het beoordelen of een project goed is afgebakend.
 ---
 
-# MMM Intake
+# MMM-intake
 
-Intake produces `./mmm-workspace/spec.yaml` — the framework-agnostic definition of the
-project. Everything downstream (audit, priors, model, reports) reads from it, and the same
-spec compiles to pymc-marketing, Meridian or Robyn.
+De intake levert `./mmm-workspace/spec.yaml`: de definitie van het project, los van het
+framework. Alles daarna (audit, priors, model, rapporten) leest eruit, en dezelfde spec is om te
+zetten naar pymc-marketing, Meridian of Robyn.
 
-Intake is not paperwork. Three of the questions below — the decision, the channel roles,
-and the confounders — determine whether the finished model is *right*. Everything else
-determines how precisely it is estimated.
+De intake is geen papierwerk. Drie van de vragen hieronder (de beslissing, de kanaalrollen en de
+confounders) bepalen of het uiteindelijke model *klopt*. Al het andere bepaalt hoe precies het
+wordt geschat.
 
 ```bash
 /mmm-intake-kort    # 6 questions, enough to run the audit
 /mmm-intakegesprek          # full intake
 ```
 
-Re-running `/mmm-intakegesprek` on an existing spec asks only about missing or stale fields.
+Draai je `/mmm-intakegesprek` opnieuw op een bestaande spec, dan vraagt het alleen naar
+ontbrekende of verouderde velden.
 
 ---
 
-## Section 1 — The decision
+## Onderdeel 1: De beslissing
 
-Ask first, because it changes the answers to everything else.
+Vraag dit eerst, omdat het de antwoorden op al het andere verandert.
 
-1. **What decision will this model inform?** ("How do we split next year's £12m?")
-2. **Who signs it off, and when is the budget set?**
-3. **What would you do differently depending on the answer?**
-4. **Who will disagree with the result, and what would change their mind?**
+1. **Welke beslissing moet dit model ondersteunen?** ("Hoe verdelen we volgend jaar € 12 mln?")
+2. **Wie tekent ervoor, en wanneer wordt het budget vastgesteld?**
+3. **Wat zou je anders doen, afhankelijk van het antwoord?**
+4. **Wie gaat het oneens zijn met de uitkomst, en wat zou die van mening doen veranderen?**
 
-If nobody can answer 3, the project is a reporting exercise. Say so now rather than in
-week ten. Question 4 is worth asking out loud: the most common way a good MMM dies is that
-its first appearance is a surprise to the person whose budget it questions.
+Kan niemand vraag 3 beantwoorden, dan is het project een rapportageoefening. Zeg dat nu, niet in
+week tien. Vraag 4 is de moeite waard om hardop te stellen: de meest voorkomende manier waarop een
+goed MMM sneuvelt, is dat de eerste presentatie een verrassing is voor de persoon wiens budget het
+ter discussie stelt.
 
-Also capture: company, industry, region, business model, prior MMM experience
-(greenfield vs brownfield — see that skill).
+Leg ook vast: bedrijf, branche, regio, verdienmodel, eerdere ervaring met MMM (greenfield of
+brownfield: zie die skill).
 
 ---
 
-## Section 2 — Target
+## Onderdeel 2: Target
 
-5. **What is being modelled?** Revenue, conversions, policies, signups, installs.
-6. **Which system is the source of truth,** and has its definition changed in the window?
-   A measurement change looks exactly like a change in how well marketing works.
-7. **Monetary, acquisition, or volume?** Determines ROAS vs CPA framing throughout.
-8. **Currency** (if monetary) or **value per unit** (if not, and known).
-9. **Is value per unit time-varying?** If so, name the column — Meridian uses it as
+5. **Wat wordt er gemodelleerd?** Omzet, conversies, polissen, aanmeldingen, installaties.
+6. **Welk systeem is de bron van waarheid,** en is de definitie in de periode veranderd? Een
+   verandering in het meten lijkt precies op een verandering in hoe goed marketing werkt.
+7. **Geld, aanwinsten of volume?** Bepaalt overal of je met ROAS of CPA werkt.
+8. **Valuta** (bij geld) of **waarde per eenheid** (zo niet, en als die bekend is).
+9. **Verandert de waarde per eenheid in de tijd?** Zo ja, noem de kolom: Meridian gebruikt die als
    `revenue_per_kpi`.
 
 ```yaml
@@ -61,16 +63,16 @@ target_unit:
 
 ---
 
-## Section 3 — Data
+## Onderdeel 3: Data
 
-10. **Path, format, date column, granularity.** Weekly unless the response is genuinely
-    fast and the data is genuinely daily at source.
-11. **Date range and number of periods.** Below 104, expect wide intervals; below 52, an
-    MMM is not appropriate without a geo panel.
-12. **Geo panel?** Column name, list of geos, and a population column (Meridian requires
-    it). A geo panel is the cheapest way to buy statistical power.
-13. **Known gaps, outliers, structural breaks.** Relaunches, pandemics, tracking
-    migrations, system changes.
+10. **Pad, formaat, datumkolom, fijnheid.** Per week, tenzij het effect echt snel is en de data bij
+    de bron echt per dag is.
+11. **Periode en aantal perioden.** Onder 104 kun je brede intervallen verwachten; onder 52 is een
+    MMM niet geschikt zonder geo-panel.
+12. **Geo-panel?** Kolomnaam, lijst met regio's, en een bevolkingskolom (Meridian vraagt die). Een
+    geo-panel is de goedkoopste manier om statistische power te kopen.
+13. **Bekende gaten, uitschieters, trendbreuken.** Herlanceringen, pandemieën, overstap van
+    tracking, systeemwijzigingen.
 
 ```yaml
 data_path: ./data/weekly.csv
@@ -84,30 +86,32 @@ geo:
 
 ---
 
-## Section 4 — Channels and roles
+## Onderdeel 4: Kanalen en rollen
 
-This is where most MMM errors are introduced, and it takes longer than people expect.
+Hier ontstaan de meeste fouten in een MMM, en het kost meer tijd dan mensen denken.
 
-**For each column, ask what it *is*:**
+**Vraag bij elke kolom wat hij *is*:**
 
-14. **Did we pay a media owner?** No → organic or non-media treatment.
-15. **Does it represent exposure to advertising?** No → non-media treatment or control.
-16. **Can we choose how much to buy next quarter?** No → control; keep it out of the
-    optimiser.
-17. **Is it caused by marketing?** (Site visits, brand search, installs, leads.) Yes → it
-    is a mediator, not a channel. See `mmm-oorzaak-en-gevolg`.
+14. **Hebben we een media-eigenaar betaald?** Nee → organisch, of een behandeling die geen media is.
+15. **Staat hij voor blootstelling aan reclame?** Nee → een behandeling die geen media is, of een
+    control.
+16. **Kunnen we kiezen hoeveel we er volgend kwartaal van kopen?** Nee → control; houd hem buiten de
+    optimizer.
+17. **Wordt hij veroorzaakt door marketing?** (Websitebezoek, brand search, installaties, leads.)
+    Ja → het is een mediator, geen kanaal. Zie `mmm-oorzaak-en-gevolg`.
 
-**Then, for each media channel:**
+**Daarna, per mediakanaal:**
 
-18. **Spend column, and exposure column if measured.** Prefer exposure as the model input
-    with spend alongside — spend alone confounds cost inflation with delivery.
-19. **Reach and frequency available?** If so, and video/CTV matters, Meridian is the only
-    framework that models it.
-20. **Always-on, or flighted?** Always-on channels cannot be identified from observational
-    data; flag them now so the report can say so.
-21. **Should any channels be split or combined?** Brand vs generic search is the
-    highest-value split. Channels that always move together must be combined — the model
-    cannot separate them.
+18. **Spendkolom, en een bereikkolom als die wordt gemeten.** Gebruik bij voorkeur het bereik als
+    invoer voor het model, met de spend ernaast: spend alleen haalt duurdere inkoop en meer bereik
+    door elkaar.
+19. **Zijn bereik en frequentie (reach and frequency) beschikbaar?** Zo ja, en doen video/CTV ertoe,
+    dan is Meridian het enige framework dat het modelleert.
+20. **Altijd aan, of in flights?** Altijd-aan-kanalen zijn niet te identificeren uit
+    waarnemingsdata; markeer ze nu, zodat het rapport dat kan zeggen.
+21. **Moeten kanalen worden gesplitst of samengevoegd?** Brand tegenover generic search is de
+    waardevolste splitsing. Kanalen die altijd samen bewegen, moeten worden samengevoegd: het model
+    kan ze niet scheiden.
 
 ```yaml
 channels:
@@ -129,26 +133,25 @@ channels:
     expected_sign: negative
 ```
 
-`classify_channel(column_name)` proposes a type from the name. Confirm every one — column
-names lie.
+`classify_channel(column_name)` stelt een soort voor op basis van de naam. Bevestig ze allemaal:
+kolomnamen liegen.
 
 ---
 
-## Section 5 — Confounders
+## Onderdeel 5: Confounders
 
-A confounder must move both spend and the target. Omitting one transfers its effect to
+Een confounder beweegt zowel de spend als de target. Laat je er een weg, dan gaat zijn effect naar
 media.
 
-22. **Does price or promotion move?** *If nothing else is captured, capture this.* It is
-    the single most common cause of overstated retail and CPG ROAS.
-23. **Does distribution change?** Store count, ACV, stock availability.
-24. **Competitor activity?** Spend, share of voice, promotions.
-25. **Macro or category conditions?** Consumer confidence, category volume, rates.
-26. **Operational events?** Outages, delivery problems, capacity limits.
-27. **Named calendar events?** Christmas, Black Friday, Ramadan, Golden Week,
-    back-to-school, tax deadlines. These are step changes and belong as flags, not as
-    Fourier order.
-28. **Seasonality shape and strength?** Which weeks peak, which dip.
+22. **Bewegen prijs of acties?** *Leg dit vast, ook als je verder niets vastlegt.* Het is de meest
+    voorkomende oorzaak van een te hoge ROAS in retail en FMCG.
+23. **Verandert de distributie?** Aantal winkels, ACV, voorraad.
+24. **Activiteit van concurrenten?** Spend, share of voice, acties.
+25. **Macro-economie of de categorie?** Consumentenvertrouwen, categorievolume, rente.
+26. **Operationele gebeurtenissen?** Storingen, bezorgproblemen, capaciteitsgrenzen.
+27. **Bekende kalendermomenten?** Kerst, Black Friday, Ramadan, Golden Week, terug naar school,
+    belastingdeadlines. Dat zijn sprongen en horen als vlag in het model, niet als Fourier-orde.
+28. **Vorm en sterkte van het seizoen?** Welke weken pieken, welke dalen.
 
 ```yaml
 controls:
@@ -164,16 +167,15 @@ seasonality:
 
 ---
 
-## Section 6 — Experiments
+## Onderdeel 6: Experimenten
 
-29. **Has any channel ever been tested?** Geo holdout, matched market, ghost ads,
-    conversion lift.
-30. **For each: dates, channel, incremental spend, measured lift, and its standard error.**
-31. **Can a test run during this project?**
+29. **Is er ooit een kanaal getest?** Geo-holdout, matched market, ghost ads, conversion lift.
+30. **Per test: datums, kanaal, extra spend, gemeten lift, en de standaardfout daarvan.**
+31. **Kan er tijdens dit project een test draaien?**
 
-An experiment with a lift value and a standard error becomes a likelihood constraint and
-does more for the model than any amount of tuning. One with only a point estimate can
-still inform a prior.
+Een experiment met een liftwaarde en een standaardfout wordt een likelihood-constraint en doet meer
+voor het model dan welke hoeveelheid bijstellen ook. Een experiment met alleen een puntschatting kan
+nog steeds een prior voeden.
 
 ```yaml
 experiments:
@@ -187,22 +189,21 @@ experiments:
     source: "20 DMAs, 10 treated"
 ```
 
-If the answer to 29 is "no", record that explicitly. It is the top limitation of the
-model, and it belongs in the report.
+Is het antwoord op 29 "nee", leg dat dan uitdrukkelijk vast. Het is de belangrijkste beperking van
+het model, en het hoort in het rapport.
 
 ---
 
-## Section 7 — Framework and architecture
+## Onderdeel 7: Framework en opbouw
 
-32. **Which framework?** See `mmm-softwarekeuze`. Defaults: Meridian for geo panels
-    with RF; pymc-marketing for custom structure or a log link; Robyn for national models
-    in R.
-33. **Additive or multiplicative?** Log link when media and price interact
-    multiplicatively (pymc-marketing only).
-34. **Baseline flexibility.** Fixed intercept, changepoints, or time-varying. This is the
-    largest single lever on the media share — decide it, do not default it.
-35. **Expected media contribution.** A rough prior belief (e.g. 20–30%) makes the intercept
-    prior meaningful instead of arbitrary.
+32. **Welk framework?** Zie `mmm-softwarekeuze`. Standaard: Meridian voor geo-panels met RF;
+    pymc-marketing voor een eigen opbouw of een log link; Robyn voor landelijke modellen in R.
+33. **Optellend of vermenigvuldigend?** Een log link als media en prijs elkaar vermenigvuldigend
+    beïnvloeden (alleen pymc-marketing).
+34. **Hoe flexibel de baseline is.** Vast intercept, changepoints of veranderlijk in de tijd. Dit is
+    de grootste hefboom op het aandeel van media: beslis het, neem niet zomaar de standaard.
+35. **Verwachte bijdrage van media.** Een ruwe verwachting vooraf (bijvoorbeeld 20–30%) maakt de
+    prior van het intercept zinvol in plaats van willekeurig.
 
 ```yaml
 framework: pymc-marketing
@@ -217,32 +218,32 @@ trend:
 
 ---
 
-## Section 8 — Validation and delivery
+## Onderdeel 8: Validatie en opleveren
 
-36. **Holdout period?** Which dates to reserve.
-37. **How much validation does this decision deserve?** See `mmm-validatie` §9.
-38. **Which stakeholder reports are needed?**
-39. **Refresh cadence?**
-
----
-
-## Quick intake
-
-`/mmm-intake-kort` asks six questions and produces a spec good enough to run the audit:
-
-1. Company and industry
-2. Data path
-3. Date and target columns
-4. Channel columns
-5. Target unit kind
-6. Greenfield or brownfield
-
-Everything else takes a default. Run the audit immediately — its findings usually generate
-the rest of the intake conversation for you.
+36. **Holdout-periode?** Welke datums je apart houdt.
+37. **Hoeveel validatie verdient deze beslissing?** Zie `mmm-validatie` §9.
+38. **Welke rapporten voor stakeholders zijn nodig?**
+39. **Hoe vaak verversen?**
 
 ---
 
-## Validating the spec
+## Korte intake
+
+`/mmm-intake-kort` stelt zes vragen en levert een spec die goed genoeg is om de audit te draaien:
+
+1. Bedrijf en branche
+2. Pad naar de data
+3. Datum- en targetkolom
+4. Kanaalkolommen
+5. Soort eenheid van de target
+6. Greenfield of brownfield
+
+Al het andere krijgt een standaardwaarde. Draai meteen de audit: de bevindingen leveren meestal de
+rest van het intakegesprek vanzelf op.
+
+---
+
+## De spec controleren
 
 ```python
 from mmm_ai.spec import load_spec
@@ -253,18 +254,17 @@ spec.spend_columns()          # only channels that have spend
 spec.required_columns()       # everything the data must contain
 ```
 
-The schema rejects: a monetary target without a currency; a panel without a geo column; an
-experiment referencing an unknown channel; an experiment with neither a lift nor an ROI.
+Het schema weigert: een target in geld zonder valuta; een panel zonder regiokolom; een experiment
+dat naar een onbekend kanaal verwijst; een experiment zonder lift en zonder ROI.
 
 ---
 
-## What good intake looks like
+## Hoe een goede intake eruitziet
 
-* Every column has a declared **role**, confirmed with the client rather than inferred.
-* Price and distribution are present, or their absence is a recorded decision.
-* Known experiments are in the spec with their standard errors.
-* The baseline specification is a choice, not a default.
-* The decision the model informs is written down, with a name against it.
+* Elke kolom heeft een vastgelegde **rol**, bevestigd met de klant in plaats van afgeleid.
+* Prijs en distributie zitten erin, of hun ontbreken is een vastgelegde beslissing.
+* Bekende experimenten staan in de spec met hun standaardfouten.
+* De specificatie van de baseline is een keuze, geen standaard.
+* De beslissing die het model ondersteunt, is opgeschreven, met een naam erbij.
 
-Intake that takes a morning and prevents a wrong model is the best-value time in the
-project.
+Een intake die een ochtend kost en een fout model voorkomt, is de best bestede tijd van het project.

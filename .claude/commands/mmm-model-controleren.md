@@ -1,20 +1,21 @@
 ---
-description: Run diagnostics on a completed MMM run — convergence, fit, generalisation, baseline health, prior-to-posterior learning, and attribution plausibility.
+description: "Draai de diagnose op een afgeronde MMM-run: convergence, fit, voorspellen op nieuwe data, gezondheid van de baseline, wat de data aan de priors veranderde, en of de toewijzing aan kanalen aannemelijk is."
 ---
 
-# MMM Diagnostics
+# MMM-model controleren
 
-Run the full diagnostic suite on a completed run.
+Draai de volledige diagnose op een afgeronde run.
 
-## Steps
+## Stappen
 
-1. List completed runs: `ls ./mmm-workspace/runs/ 2>/dev/null || echo "No runs found"`
+1. Maak een lijst van afgeronde runs: `ls ./mmm-workspace/runs/ 2>/dev/null || echo "No runs found"`
 
-2. If no runs: "Run `/mmm-model-doorrekenen` first."
+2. Geen runs: "Draai eerst `/mmm-model-doorrekenen`."
 
-3. If multiple runs, ask: "Which run to diagnose? (Enter run-id or press Enter for latest)"
+3. Meerdere runs: vraag "Welke run wil je laten controleren? (Geef de run-id, of Enter voor de
+   laatste)"
 
-4. Run diagnostics:
+4. Draai de diagnose:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
@@ -51,25 +52,26 @@ Run the full diagnostic suite on a completed run.
    EOF
    ```
 
-5. Display the report: `cat ./mmm-workspace/runs/<run-id>/diagnostics_report.md`
+5. Laat het rapport zien: `cat ./mmm-workspace/runs/<run-id>/diagnostics_report.md`
 
-6. Read the report in order and **stop at the first failure** — an answer at a later stage
-   is meaningless if an earlier one failed.
+6. Lees het rapport op volgorde en **stop bij de eerste fout**: een antwoord in een latere stap
+   betekent niets als een eerdere stap mislukte.
 
-   | Failure | What it means | What to do |
+   | Fout | Wat het betekent | Wat te doen |
    |---|---|---|
-   | Divergences | The sampler could not reach part of the posterior, so the samples are biased | `target_accept` to 0.95, then 0.99. If they persist, the geometry is the problem — usually a channel with almost no spend variation. Group collinear channels or drop constant ones |
-   | r-hat > 1.05 | Chains disagree about where the posterior is | More `tune` first; then check `az.plot_trace` on the named parameter for multimodality, which in MMM means two channels can swap roles |
-   | Low ESS | Intervals on that parameter are noisy | More draws; if only one parameter, check its prior scaling |
-   | **Negative baseline** | The model claims the business would sell less than nothing without marketing. **Every channel number is inflated** | Add the missing driver (price, distribution, trend). Do not proceed to attribution |
-   | Baseline < 30% | An omitted confounder is being credited to media | Usually price or distribution |
-   | Baseline > 95% | The trend or seasonality is eating media | Coarsen the lengthscale, cut Fourier modes |
-   | Overfit gap > 0.20 | The model memorised the history | Tighten priors, cut Fourier modes, merge collinear channels |
-   | Prior-dominated parameters | The data did not identify them | Not a bug — a reporting obligation. Say so, and propose an experiment |
-   | One channel > 70% (≥3 channels) | Collinearity | Check VIF and the spend correlation matrix |
-   | Media share > 60% | The baseline is starved | Check the control set before the channels |
+   | Divergences | De sampler kon een deel van de posterior niet bereiken, dus de samples zijn scheef | `target_accept` naar 0.95, dan 0.99. Blijven ze, dan is de geometrie het probleem: meestal een kanaal met bijna geen variatie in spend. Groepeer collineaire kanalen of laat constante weg |
+   | r-hat > 1.05 | De chains zijn het oneens over waar de posterior ligt | Eerst meer `tune`; kijk daarna met `az.plot_trace` naar de genoemde parameter of er meerdere pieken zijn, wat in een MMM betekent dat twee kanalen van rol kunnen wisselen |
+   | Lage ESS | Intervallen voor die parameter zijn onrustig | Meer draws; gaat het om één parameter, controleer dan de schaal van zijn prior |
+   | **Negatieve baseline** | Het model beweert dat het bedrijf zonder marketing minder dan niets zou verkopen. **Elk kanaalgetal is opgeblazen** | Voeg de ontbrekende drijver toe (prijs, distributie, trend). Ga niet door naar de toewijzing |
+   | Baseline < 30% | Een weggelaten confounder wordt aan media toegeschreven | Meestal prijs of distributie |
+   | Baseline > 95% | De trend of het seizoen eet de media op | Maak de lengthscale grover, minder Fourier-modes |
+   | Overfit gap > 0.20 | Het model heeft de geschiedenis uit zijn hoofd geleerd | Priors smaller, minder Fourier-modes, collineaire kanalen samenvoegen |
+   | Parameters bepaald door de prior | De data heeft ze niet geïdentificeerd | Geen bug, wel een meldplicht. Zeg het, en stel een experiment voor |
+   | Eén kanaal > 70% (≥3 kanalen) | Collinearity | Controleer de VIF en de correlatiematrix van de spend |
+   | Aandeel media > 60% | De baseline komt tekort | Controleer de controls vóór de kanalen |
 
-7. If PASS: "Model passes diagnostics. Run `/mmm-model-verbeteren` for the tournament, or `/mmm-rapporten` for stakeholder reports."
+7. Bij PASS: "Het model doorstaat de diagnose. Draai `/mmm-model-verbeteren` voor het toernooi,
+   of `/mmm-rapporten` voor de rapporten aan stakeholders."
 
-8. If no cross-validation has been run, say so: a model that has never been asked to predict
-   an unseen week has not been validated, whatever its in-sample fit.
+8. Is er geen cross-validation gedraaid, zeg dat dan: een model dat nooit een onbekende week heeft
+   hoeven voorspellen, is niet gevalideerd, hoe goed de fit op de trainingsdata ook is.

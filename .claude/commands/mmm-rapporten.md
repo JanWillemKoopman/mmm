@@ -1,20 +1,20 @@
 ---
-description: Generate stakeholder reports for the best MMM run (cmo, cfo, mops, ds, or all), plus the visual report — PNG charts, a self-contained interactive HTML report and a markdown summary, covering every framework fitted.
+description: "Maak rapporten voor stakeholders voor de beste MMM-run (cmo, cfo, mops, ds of alle), plus het visuele rapport: PNG-grafieken, een interactief HTML-rapport dat op zichzelf werkt en een samenvatting in markdown, over elk gefit framework."
 ---
 
-# MMM Stakeholder Report
+# MMM-rapporten voor stakeholders
 
-Generate reports for one or all stakeholder personas.
+Maak rapporten voor één of alle doelgroepen.
 
-## Usage
+## Gebruik
 
-`/mmm-rapporten [persona]` where persona is `cmo`, `cfo`, `mops`, `ds`, or `all` (default: all).
+`/mmm-rapporten [persona]`, waarbij persona `cmo`, `cfo`, `mops`, `ds` of `all` is (standaard: all).
 
-## Steps
+## Stappen
 
-1. Check `./mmm-workspace/spec.yaml` exists.
+1. Controleer of `./mmm-workspace/spec.yaml` bestaat.
 
-2. Find the best run from leaderboard or latest run:
+2. Zoek de beste run uit het leaderboard, of anders de laatste run:
    ```bash
    python3 -c "
    import json, pathlib, sys
@@ -28,9 +28,9 @@ Generate reports for one or all stakeholder personas.
    "
    ```
 
-3. Load metrics and diagnostics from the selected run.
+3. Laad de metrics en de diagnose van de gekozen run.
 
-4. Run the appropriate report generators:
+4. Draai de juiste rapportmakers:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
@@ -76,8 +76,8 @@ Generate reports for one or all stakeholder personas.
    EOF
    ```
 
-5. Build the visual report from every run with `results.json` (the latest per framework),
-   including the comparison when there are two or more:
+5. Bouw het visuele rapport uit elke run met `results.json` (de laatste per framework), met de
+   vergelijking erbij als er twee of meer zijn:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
@@ -105,11 +105,13 @@ Generate reports for one or all stakeholder personas.
        print(f"{group}: {len(paths)} charts")
    EOF
    ```
-   The HTML file is self-contained (no internet needed, nothing loaded from outside) and safe to
-   email. If matplotlib or plotly is missing, re-run `/mmm-omgeving-inrichten` (they are in the `report` extra).
+   Het HTML-bestand werkt op zichzelf (geen internet nodig, niets wordt van buiten geladen) en is
+   veilig om te mailen. Ontbreekt matplotlib of plotly, draai dan `/mmm-omgeving-inrichten`
+   opnieuw (ze zitten in de extra `report`).
 
-6. Display each generated report or offer to open them.
+6. Laat elk gemaakt rapport zien, of bied aan ze te openen.
 
 **In deze repository (CLAUDE.md, regel 11):** het eindproduct is altijd een Claude-artifact (presentatie: artifacttype Slides; rapport: document- of dashboard-artifact), in ontwerpsysteem Meridian tenzij de gebruiker anders kiest. Geef de link in het antwoord.
 
-7. Explain key findings to the user in plain language tailored to the requested persona.
+7. Leg de belangrijkste bevindingen in gewone taal uit aan de gebruiker, afgestemd op de gevraagde
+   doelgroep.

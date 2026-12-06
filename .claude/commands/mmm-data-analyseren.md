@@ -1,19 +1,19 @@
 ---
-description: Run the data quality audit on the dataset in spec.yaml, then turn it into a prioritised improvement plan (fix now + improve data collection going forward) and ideas for better use of the dataset. Writes to ./mmm-workspace/audit/.
+description: Draai de controle op datakwaliteit (audit) op de dataset uit spec.yaml en maak er een verbeterplan op volgorde van belang van (nu oplossen + de dataverzameling voortaan verbeteren), plus ideeën om de dataset beter te benutten. Schrijft naar ./mmm-workspace/audit/.
 ---
 
-# MMM Data Audit and Improvement Plan
+# MMM: data-audit en verbeterplan
 
-## Steps
+## Stappen
 
-1. Check that `./mmm-workspace/spec.yaml` exists. If not: "Run `/mmm-intakegesprek` first to create
-   the project spec."
+1. Controleer of `./mmm-workspace/spec.yaml` bestaat. Zo niet: "Draai eerst `/mmm-intakegesprek`
+   om de spec van het project te maken."
 
-2. Run the audit and the advisor:
+2. Draai de audit en de adviseur:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
-   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
+   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'PYEOF'
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
@@ -36,23 +36,24 @@ description: Run the data quality audit on the dataset in spec.yaml, then turn i
        print(f"  {area:32s} {status}")
    print(f"\nTips: {len(tips.tips)} | Opportunities: {len(tips.opportunities)}")
    print("Reports: mmm-workspace/audit/audit_report.md, mmm-workspace/audit/data_quality_tips.md")
-   EOF
+   PYEOF
    ```
 
-3. Read both reports. Present them in this order:
-   - **Verdict and blocking issues** from `audit_report.md`.
-   - **Top 3-5 tips** from `data_quality_tips.md`, critical first. For each give the
-     evidence, the fix for this model, and the change to data collection.
-   - **Better use of this dataset**: unused columns, geo detail, delivery metrics.
-   - Offer the **data collection checklist** as something the user can hand to whoever
-     owns the data feeds.
+3. Lees beide rapporten. Leg ze in deze volgorde voor:
+   - **Oordeel en blokkerende problemen** uit `audit_report.md`.
+   - **De 3 tot 5 belangrijkste tips** uit `data_quality_tips.md`, kritieke eerst. Geef bij elke
+     tip het bewijs, de oplossing voor dit model en de verandering in de dataverzameling.
+   - **Deze dataset beter benutten**: ongebruikte kolommen, detail per regio, bereikcijfers.
+   - Bied de **checklist voor de dataverzameling** aan als iets wat de gebruiker kan doorgeven aan
+     wie de databronnen beheert.
 
-4. Advise on next steps:
-   - **FAIL** → what must be fixed before modelling. Offer `/mmm-data-voorbereiden` for the
-     fixes that are mechanical; the rest need the data owner.
-   - **WARN** → which warnings are handled by controls/priors and which limit what the
-     model can claim.
-   - **PASS** → "Data looks good — run `/mmm-stuurvariabelen-voorstellen` next."
+4. Adviseer over de volgende stappen:
+   - **FAIL** → wat moet worden opgelost vóór het modelleren. Bied `/mmm-data-voorbereiden` aan
+     voor de oplossingen die mechanisch zijn; de rest heeft de eigenaar van de data nodig.
+   - **WARN** → welke waarschuwingen worden opgevangen door controls of priors, en welke beperken
+     wat het model kan beweren.
+   - **PASS** → "De data ziet er goed uit: draai hierna `/mmm-stuurvariabelen-voorstellen`."
 
-Do not edit the data or the spec based on a tip without the user's agreement. Tips about
-geo panels, unused columns and alternative KPIs change the model's scope; discuss them.
+Pas de data of de spec niet aan op basis van een tip zonder akkoord van de gebruiker. Tips over
+geo-panels, ongebruikte kolommen en andere KPI's veranderen de reikwijdte van het model;
+bespreek ze.

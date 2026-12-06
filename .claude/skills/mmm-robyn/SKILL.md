@@ -1,65 +1,64 @@
 ---
 name: mmm-robyn
 description: |
-  Meta Robyn reference and practice guide, verified against Robyn 3.12.1 (R). Use when building, reviewing or debugging a Robyn model, setting hyperparameter bounds, interpreting the Pareto front and DECOMP.RSSD, using calibration_input, running robyn_allocator or robyn_refresh, or translating a model between Robyn and a Bayesian framework.
+  Naslag en praktijkgids voor Meta Robyn, gecontroleerd tegen Robyn 3.12.1 (R). Gebruik bij het bouwen, beoordelen of debuggen van een Robyn-model, het zetten van grenzen voor hyperparameters, het lezen van het Pareto-front en DECOMP.RSSD, het gebruik van calibration_input, het draaien van robyn_allocator of robyn_refresh, of het omzetten van een model tussen Robyn en een Bayesiaans framework.
 ---
 
-# Meta Robyn (verified against v3.12.1, CRAN, May 2026)
+# Meta Robyn (gecontroleerd tegen v3.12.1, CRAN, mei 2026)
 
-Robyn is Meta's open-source MMM: R, ridge regression, hyperparameters searched with an
-evolutionary algorithm (Nevergrad, via reticulate). It is **frequentist**, and that single
-difference propagates through everything below.
+Robyn is het open-source MMM van Meta: R, ridge regression, en hyperparameters die worden gezocht met
+een evolutionair algoritme (Nevergrad, via reticulate). Het is **frequentistisch**, en dat ene
+verschil werkt door in alles hieronder.
 
-Install: `install.packages("Robyn")` plus Python's `nevergrad` via reticulate.
-Requires R ≥ 4.0.
+Installeren: `install.packages("Robyn")` plus Pythons `nevergrad` via reticulate.
+Vereist R ≥ 4.0.
 
 ---
 
-## 1. What "frequentist" changes
+## 1. Wat "frequentistisch" verandert
 
-| | Bayesian (pymc-marketing, Meridian) | Robyn |
+| | Bayesiaans (pymc-marketing, Meridian) | Robyn |
 |---|---|---|
-| Prior knowledge | distributions | hyperparameter **bounds** + sign constraints |
-| Output | a posterior | a **Pareto front of many models** |
-| Uncertainty | credible intervals | spread across the Pareto set + bootstrapped decomposition CIs |
-| Regularisation | priors | ridge penalty, lambda selected by CV |
-| Experiment calibration | likelihood term / prior | a third **optimisation objective** |
-| Model selection | model comparison | pick one solution from the front |
+| Voorkennis | verdelingen | **grenzen** voor hyperparameters + tekenvoorwaarden |
+| Uitvoer | een posterior | een **Pareto-front van veel modellen** |
+| Onzekerheid | credible intervals | spreiding over de Pareto-set + bootstrap-intervallen voor de decompositie |
+| Regularisatie | priors | ridge-straf, lambda gekozen via CV |
+| Kalibratie met experimenten | term in de likelihood / prior | een derde **doelfunctie** |
+| Modelkeuze | modelvergelijking | kies één oplossing van het front |
 
-Two practical consequences:
+Twee praktische gevolgen:
 
-* **Bounds lose information.** A tight belief and a vague one with the same range become
-  the same object. There is no way to say "probably 0.6, but I am not sure".
-* **The Pareto front is not a posterior.** Its spread reflects which hyperparameters the
-  search happened to find that trade off the objectives, not a probability distribution
-  over parameter values. Reporting it as if it were a credible interval is a category
-  error, and a common one.
+* **Grenzen verliezen informatie.** Een stellige en een vage overtuiging met hetzelfde bereik worden
+  hetzelfde. Er is geen manier om te zeggen "waarschijnlijk 0,6, maar ik weet het niet zeker".
+* **Het Pareto-front is geen posterior.** De spreiding laat zien welke hyperparameters de zoektocht
+  toevallig vond die de doelen tegen elkaar afwegen, geen kansverdeling over de waarden van de
+  parameters. Het melden alsof het een credible interval is, is een categoriefout, en een veel
+  gemaakte.
 
-Robyn's real strength is speed of exploration and its allocator; it is a strong choice
-when you need many national models quickly and have lift tests to anchor them.
-
----
-
-## 2. The three objectives
-
-Robyn optimises simultaneously:
-
-* **NRMSE** — fit.
-* **DECOMP.RSSD** — distance between each channel's *effect share* and its *spend share*.
-* **MAPE (lift)** — only when `calibration_input` is supplied; distance from your measured
-  lifts.
-
-**DECOMP.RSSD deserves scrutiny.** It penalises solutions where a channel's contribution
-share differs from its spend share, on the reasoning that a wildly different split is
-usually a modelling artefact. That is a *prior* — a strong one, expressed as a penalty —
-and it biases results towards "everything performs about as well as its budget implies".
-If your hypothesis is that one channel is dramatically mis-invested, this objective works
-against finding it. `rssd_zero_penalty = TRUE` additionally penalises zero-coefficient
-channels.
+De echte kracht van Robyn is snel verkennen en zijn allocator; het is een sterke keuze als je snel
+veel landelijke modellen nodig hebt en lift tests hebt om ze te verankeren.
 
 ---
 
-## 3. Inputs
+## 2. De drie doelen
+
+Robyn optimaliseert tegelijk:
+
+* **NRMSE**: de fit.
+* **DECOMP.RSSD**: de afstand tussen het *effectaandeel* van elk kanaal en zijn *spendaandeel*.
+* **MAPE (lift)**: alleen als `calibration_input` is meegegeven; de afstand tot je gemeten lifts.
+
+**DECOMP.RSSD verdient een kritische blik.** Het bestraft oplossingen waarin het aandeel in de
+bijdrage van een kanaal afwijkt van zijn aandeel in de spend, met als redenering dat een sterk
+afwijkende verdeling meestal een bijeffect van het modelleren is. Dat is een *prior*, een sterke,
+uitgedrukt als straf, en het trekt de uitkomsten naar "alles presteert ongeveer zoals zijn budget
+doet vermoeden". Is je hypothese dat één kanaal flink verkeerd wordt geïnvesteerd, dan werkt dit doel
+tegen het vinden daarvan. `rssd_zero_penalty = TRUE` bestraft daarnaast kanalen met een coëfficiënt
+van nul.
+
+---
+
+## 3. Invoer
 
 ```r
 InputCollect <- robyn_inputs(
@@ -84,30 +83,30 @@ InputCollect <- robyn_inputs(
 )
 ```
 
-* `paid_media_spends` and `paid_media_vars` are **parallel and aligned**. Vars may be
-  exposure; spends are always cost.
-* **Organic variables have no spend and therefore no ROAS.** Robyn enforces this
-  structurally, which is more than most workflows manage.
-* `context_vars` carries confounders *and* business levers. Use `context_signs` — a price
-  variable with an unconstrained sign is a wasted constraint.
-* **Prophet** supplies trend, seasonality and holidays. Do not also hand-build calendar
-  dummies; you will double-count and starve media.
-* `window_start` / `window_end` set the modelling window while keeping earlier rows
-  available for adstock warm-up — the same idea as Meridian's longer media axis.
+* `paid_media_spends` en `paid_media_vars` lopen **parallel en op dezelfde volgorde**. Vars mogen
+  blootstelling (exposure) zijn; spends zijn altijd kosten.
+* **Organische variabelen hebben geen spend en dus geen ROAS.** Robyn dwingt dat af in de opbouw,
+  meer dan de meeste werkwijzen voor elkaar krijgen.
+* `context_vars` bevat confounders *en* zakelijke knoppen. Gebruik `context_signs`: een
+  prijsvariabele zonder tekenvoorwaarde is een gemiste voorwaarde.
+* **Prophet** levert trend, seizoen en feestdagen. Bouw niet ook nog zelf kalenderdummies; dan tel je
+  dubbel en krijgen media te weinig.
+* `window_start` / `window_end` zetten het modelvenster en houden eerdere rijen beschikbaar om de
+  adstock op te warmen: hetzelfde idee als de langere media-as van Meridian.
 
 ---
 
 ## 4. Hyperparameters
 
-Bounds, not priors. `hyper_names(adstock, all_media)` generates the required names.
+Grenzen, geen priors. `hyper_names(adstock, all_media)` maakt de vereiste namen aan.
 
 | Adstock | Parameters |
 |---|---|
-| `geometric` | `<channel>_thetas` — decay per period, [0, 1) |
+| `geometric` | `<channel>_thetas`: verval per periode, [0, 1) |
 | `weibull_cdf` / `weibull_pdf` | `<channel>_shapes`, `<channel>_scales` |
 
-Saturation is always Hill: `<channel>_alphas` (exponent; > 1 gives an S-curve) and
-`<channel>_gammas` (inflection as a fraction of the channel's range).
+Saturation is altijd Hill: `<channel>_alphas` (exponent; > 1 geeft een S-curve) en
+`<channel>_gammas` (buigpunt als fractie van het bereik van het kanaal).
 
 ```r
 hyperparameters <- list(
@@ -121,16 +120,16 @@ hyperparameters <- list(
 )
 ```
 
-Theta bounds are where channel knowledge enters. `theta` is the geometric decay per
-period, so a half-life of h periods implies `theta = 0.5^(1/h)`: 3.5 weeks → ≈ 0.82,
-0.5 weeks → ≈ 0.25. Set bounds around that, wide enough to let the data speak.
+Via de theta-grenzen komt kennis van het kanaal binnen. `theta` is het geometrische verval per
+periode, dus een halfwaardetijd van h periodes betekent `theta = 0.5^(1/h)`: 3,5 week → ≈ 0,82,
+0,5 week → ≈ 0,25. Zet de grenzen daaromheen, ruim genoeg om de data te laten spreken.
 
-Fixing a hyperparameter to a single value (`c(0.8, 0.8)`) is how you impose a hard belief
-— the only mechanism available.
+Een hyperparameter vastzetten op één waarde (`c(0.8, 0.8)`) is hoe je een harde overtuiging oplegt:
+het enige middel dat er is.
 
 ---
 
-## 5. Calibration
+## 5. Kalibratie
 
 ```r
 calibration_input <- data.frame(
@@ -147,19 +146,19 @@ InputCollect <- robyn_inputs(InputCollect = InputCollect,
                              calibration_input = calibration_input)
 ```
 
-`confidence < 0.8` triggers a low-confidence warning. `calibration_scope` is `"immediate"`
-(the channel alone) or `"total"` (a multi-channel test).
+`confidence < 0.8` geeft een waarschuwing over lage zekerheid. `calibration_scope` is `"immediate"`
+(alleen het kanaal) of `"total"` (een test over meerdere kanalen).
 
-This adds MAPE-to-lift as a third objective: Robyn **prefers** models consistent with your
-tests rather than **requiring** them. Weaker than a Bayesian likelihood term, but still the
-single highest-value input you can give it.
+Dit voegt MAPE tot de lift toe als derde doel: Robyn **geeft de voorkeur aan** modellen die met je
+tests kloppen, maar **eist** het niet. Zwakker dan een term in een Bayesiaanse likelihood, maar nog
+steeds de waardevolste invoer die je het kunt geven.
 
-`robyn_calibrate()` is a different function — it fits saturation curves to external
-spend–response curve data, for seeding hyperparameter bounds.
+`robyn_calibrate()` is een andere functie: die fit saturation-curves op externe data over spend en
+respons, om grenzen voor hyperparameters te bepalen.
 
 ---
 
-## 6. Running
+## 6. Draaien
 
 ```r
 OutputModels <- robyn_run(
@@ -182,21 +181,21 @@ OutputCollect <- robyn_outputs(
 )
 ```
 
-`intercept_sign = "non_negative"` is the direct guard against a negative baseline — a
-better default than fixing the symptom afterwards.
+`intercept_sign = "non_negative"` is de directe bescherming tegen een negatieve baseline: een betere
+standaard dan achteraf het symptoom repareren.
 
-**Convergence.** `robyn_converge()` checks whether the evolutionary search plateaued.
-Failing to converge means the front is arbitrary; raise `iterations` and `trials`.
+**Convergence.** `robyn_converge()` controleert of de evolutionaire zoektocht is uitgevlakt. Komt
+die niet tot rust, dan is het front willekeurig; verhoog `iterations` en `trials`.
 
-**Choosing a model.** `OutputCollect$allSolutions` lists the Pareto-optimal solutions.
-`clusters = TRUE` groups them so you compare *families* rather than noise. Pick by:
-one-pager plausibility, decomposition sanity, calibration MAPE, and stability across the
-cluster — not by NRMSE alone. Then record which solution ID you chose, because "the
-Robyn model" is not a well-defined object without it.
+**Een model kiezen.** `OutputCollect$allSolutions` geeft de Pareto-optimale oplossingen.
+`clusters = TRUE` groepeert ze, zodat je *families* vergelijkt in plaats van ruis. Kies op: of de
+one-pager aannemelijk is, of de decompositie klopt, de kalibratie-MAPE, en de stabiliteit binnen het
+cluster; niet alleen op NRMSE. Leg daarna vast welk oplossings-ID je koos, want "het Robyn-model" is
+zonder dat geen duidelijk ding.
 
 ---
 
-## 7. Allocation and refresh
+## 7. Verdelen en verversen
 
 ```r
 AllocatorCollect <- robyn_allocator(
@@ -212,8 +211,8 @@ AllocatorCollect <- robyn_allocator(
 )
 ```
 
-Robyn's allocator is one of its strongest features: fast, well-visualised, and it reports
-the response curve position per channel.
+De allocator is een van de sterkste onderdelen van Robyn: snel, goed in beeld gebracht, en hij meldt
+per kanaal waar het op de responscurve zit.
 
 ```r
 RobynRefresh <- robyn_refresh(
@@ -223,49 +222,49 @@ RobynRefresh <- robyn_refresh(
 )
 ```
 
-`robyn_refresh` re-fits on new data anchored to the previous model, which keeps quarterly
-updates stable. `robyn_write` / `robyn_read` / `robyn_recreate` persist a model as JSON —
-this is how you make a Robyn result reproducible, and it is worth doing every time.
+`robyn_refresh` fit opnieuw op nieuwe data, verankerd aan het vorige model, en houdt zo
+kwartaalupdates stabiel. `robyn_write` / `robyn_read` / `robyn_recreate` bewaren een model als JSON:
+zo maak je een uitkomst van Robyn herhaalbaar, en dat is elke keer de moeite waard.
 
 ---
 
-## 8. Robyn vs the Bayesian frameworks
+## 8. Robyn tegenover de Bayesiaanse frameworks
 
-| Concern | Robyn | Bayesian |
+| Punt | Robyn | Bayesiaans |
 |---|---|---|
-| Geo panel | **not supported** (aggregate, or one model per geo) | native |
-| Priors | bounds + signs | full distributions |
-| Uncertainty | Pareto spread + bootstrapped CIs | posterior |
-| Calibration | third objective | likelihood term / prior |
-| Seasonality | Prophet | Fourier / knots / HSGP |
-| Adstock | one type for all channels | per-channel possible |
-| Saturation | Hill only | many |
-| Reach & frequency | no | Meridian yes |
-| Link | additive | identity or log (pymc-marketing) |
-| Speed | fast, parallel | slower |
-| Language | R | Python |
+| Geo-panel | **niet ondersteund** (optellen, of één model per geo) | ingebouwd |
+| Priors | grenzen + tekens | volledige verdelingen |
+| Onzekerheid | spreiding op het Pareto-front + bootstrap-intervallen | posterior |
+| Kalibratie | derde doel | term in de likelihood / prior |
+| Seizoen | Prophet | Fourier / knots / HSGP |
+| Adstock | één soort voor alle kanalen | per kanaal mogelijk |
+| Saturation | alleen Hill | veel |
+| Reach & frequency | nee | Meridian wel |
+| Link | additief | identity of log (pymc-marketing) |
+| Snelheid | snel, parallel | trager |
+| Taal | R | Python |
 
-**When Robyn is the right tool:** national models, R-based teams, fast iteration across
-many specifications, and situations where the allocator's output is the deliverable.
+**Wanneer Robyn het juiste gereedschap is:** landelijke modellen, teams die in R werken, snel veel
+opzetten doorlopen, en situaties waarin de uitvoer van de allocator het eindproduct is.
 
-**When it is not:** geo hierarchies; genuine uncertainty quantification; reach-and-frequency
-questions; mediation or funnel structures; anywhere the DECOMP.RSSD prior would fight the
-hypothesis you are testing.
+**Wanneer niet:** geo-hiërarchieën; echte onzekerheid in getallen; vragen over reach & frequency;
+mediatie of funnelstructuren; overal waar de DECOMP.RSSD-prior zou vechten tegen de hypothese die je
+toetst.
 
-`mmm_ai.backends.get_backend("robyn").translate(spec, priors=...)` generates the R
-script and lists what the spec loses in translation.
+`mmm_ai.backends.get_backend("robyn").translate(spec, priors=...)` maakt het R-script en geeft aan
+wat de spec bij het omzetten verliest.
 
 ---
 
-## 9. Common failures
+## 9. Wat er vaak misgaat
 
-| Symptom | Cause |
+| Symptoom | Oorzaak |
 |---|---|
-| Wildly different models on the Pareto front | Under-converged search, or genuinely unidentified data. Check `robyn_converge()` first |
-| Every channel's effect share ≈ its spend share | DECOMP.RSSD dominating. Lower its weight via `objective_weights`, or accept it as a stated prior |
-| A channel gets a zero coefficient | Ridge shrank it; check `rssd_zero_penalty` and the sign constraint |
-| Negative baseline | Set `intercept_sign = "non_negative"`, and add the missing driver |
-| Calibration ignored | `confidence` too low, or dates outside `window_start`/`window_end` |
-| Results not reproducible | Seed not fixed, or the model JSON was never written. Use `robyn_write` |
-| Hyperparameter names rejected | Use `hyper_names(adstock, all_media)` to generate them |
-| Prophet and dummies both included | Double-counted seasonality; drop the hand-built dummies |
+| Heel verschillende modellen op het Pareto-front | Zoektocht niet tot rust gekomen, of data die het antwoord echt niet aanwijst. Controleer eerst `robyn_converge()` |
+| Het effectaandeel van elk kanaal ≈ zijn spendaandeel | DECOMP.RSSD overheerst. Verlaag het gewicht via `objective_weights`, of aanvaard het als benoemde prior |
+| Een kanaal krijgt coëfficiënt nul | Ridge heeft hem weggedrukt; controleer `rssd_zero_penalty` en de tekenvoorwaarde |
+| Negatieve baseline | Zet `intercept_sign = "non_negative"`, en voeg de ontbrekende verklarende factor toe |
+| Kalibratie genegeerd | `confidence` te laag, of datums buiten `window_start`/`window_end` |
+| Uitkomsten niet herhaalbaar | Seed niet vastgezet, of de model-JSON nooit weggeschreven. Gebruik `robyn_write` |
+| Namen van hyperparameters geweigerd | Maak ze aan met `hyper_names(adstock, all_media)` |
+| Prophet en dummies allebei erin | Seizoen dubbel geteld; haal de zelfgebouwde dummies weg |

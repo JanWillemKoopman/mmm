@@ -1,14 +1,13 @@
 ---
 name: mmm-modelcontrole
 description: |
-  Diagnosing a fitted MMM — convergence (r-hat, ESS, divergences, BFMI), fit quality, overfitting, baseline health, prior-to-posterior learning, and attribution plausibility. Use when checking whether a model is trustworthy, debugging sampling failures, interpreting ArviZ 1.x output, deciding whether results are safe to report, or working through why a model will not converge or fits badly.
+  De diagnose van een gefit MMM: convergence (r-hat, ESS, divergences, BFMI), kwaliteit van de fit, overfitting, gezondheid van de baseline, wat de data aan de priors veranderde, en of de toewijzing aan kanalen aannemelijk is. Gebruik bij de vraag of een model te vertrouwen is, bij het debuggen van mislukte sampling, bij het lezen van uitvoer van ArviZ 1.x, bij de keuze of uitkomsten veilig te melden zijn, of bij het uitzoeken waarom een model niet convergeert of slecht fit.
 ---
 
-# Diagnosing an MMM
+# De diagnose van een MMM
 
-Read the checks in this order. An answer at a later stage is meaningless if an earlier one
-failed — interpreting ROAS from a model with r-hat 1.3 is reading tea leaves, however good
-the R² looks.
+Lees de controles in deze volgorde. Een antwoord in een latere stap betekent niets als een eerdere
+stap mislukte: ROAS lezen uit een model met r-hat 1,3 is koffiedik kijken, hoe mooi de R² ook is.
 
 ```
 1. Convergence   — did the sampler explore the posterior at all?
@@ -19,25 +18,29 @@ the R² looks.
 6. Plausibility  — do the channel effects survive contact with what we know?
 ```
 
+In gewone woorden: 1. is het rekenwerk goed gegaan; 2. past het model op de trainingsdata; 3.
+voorspelt het data die het niet kende; 4. klopt de opdeling in grote lijnen; 5. heeft de data iets
+aan de priors veranderd; 6. kloppen de kanaaleffecten met wat we weten.
+
 ```python
 from mmm_ai.diagnostics import run_diagnostics
 findings = run_diagnostics("run-id", idata=mmm.idata, spend_totals=totals)
 ```
 
-Written for ArviZ >= 1.2, where inference data is an `xarray.DataTree` and `az.waic` no
-longer exists.
+Geschreven voor ArviZ >= 1.2, waarin inference data een `xarray.DataTree` is en `az.waic` niet meer
+bestaat.
 
 ---
 
 ## 1. Convergence
 
-| Check | Target | Fail | Read as |
+| Controle | Doel | Fout | Lees als |
 |---|---|---|---|
-| r-hat | ≤ 1.01 | > 1.05 | Chains agree on where the posterior is |
-| ESS bulk | ≥ 400 (≥100/chain) | < 200 | Enough independent samples for the mean |
-| ESS tail | ≥ 400 | < 200 | Enough for the interval edges |
-| Divergences | 0 | > 0 | Sampler could reach every region |
-| BFMI | ≥ 0.2 | < 0.2 | Energy distribution explored properly |
+| r-hat | ≤ 1,01 | > 1,05 | De chains zijn het eens over waar de posterior ligt |
+| ESS bulk | ≥ 400 (≥100 per chain) | < 200 | Genoeg onafhankelijke samples voor het gemiddelde |
+| ESS tail | ≥ 400 | < 200 | Genoeg voor de randen van het interval |
+| Divergences | 0 | > 0 | De sampler kon elk gebied bereiken |
+| BFMI | ≥ 0,2 | < 0,2 | De energieverdeling is goed verkend |
 
 ```python
 import arviz as az
@@ -46,18 +49,19 @@ print(s["r_hat"].max(), s["ess_bulk"].min())
 print(int(mmm.idata["sample_stats"]["diverging"].sum()))
 ```
 
-**r-hat 1.01, not 1.05.** The rank-normalised threshold (Vehtari et al. 2021) is 1.01, and
-it is what PyMC warns at. The older 1.05 convention is too loose for a model whose output
-moves budget.
+**r-hat 1,01, niet 1,05.** De rank-normalised drempel (Vehtari e.a. 2021) is 1,01, en daar
+waarschuwt PyMC bij. De oudere afspraak van 1,05 is te ruim voor een model waarvan de uitvoer budget
+verschuift.
 
-**Divergences are bias, not noise.** They mean the sampler could not traverse part of the
-posterior, so the samples systematically miss a region. Zero is the only acceptable count.
+**Divergences zijn vertekening, geen ruis.** Ze betekenen dat de sampler een deel van de posterior
+niet kon doorlopen, dus de samples missen stelselmatig een gebied. Nul is het enige aanvaardbare
+aantal.
 
-**Look at *which* parameter fails.** A single channel's `saturation_beta` failing is a
-different problem from everything failing: it usually means that channel is not
-identified, and the fix is in the specification, not the sampler.
+**Kijk *welke* parameter faalt.** Faalt de `saturation_beta` van één kanaal, dan is dat een ander
+probleem dan als alles faalt: meestal is dat kanaal niet te onderscheiden, en de oplossing zit in de
+opzet, niet in de sampler.
 
-### Debugging
+### Debuggen
 
 ```
 Divergences
@@ -87,8 +91,15 @@ Sampling is glacial
   - target_accept at 0.99 by default: raise it in response to divergences, not as a habit
 ```
 
-The general rule: **most convergence problems are identifiability problems.** If the data
-cannot distinguish two channels, no sampler setting will make it do so.
+Kort: bij divergences eerst `target_accept` omhoog, en blijven ze, dan zit het probleem in de opzet
+(een kanaal zonder variatie, een prior die botst met de data, een lift test die niet te halen is).
+Bij een hoge r-hat meer tune, en kijk of twee kanalen van rol kunnen wisselen. Bij lage ESS meer
+draws. Traag samplen komt door een grote `l_max`, te veel kanalen, of een onnodig hoge
+`target_accept`.
+
+De algemene regel: **de meeste problemen met convergence zijn problemen met onderscheidbaarheid
+(identifiability).** Kan de data twee kanalen niet uit elkaar houden, dan helpt geen enkele
+instelling van de sampler.
 
 ---
 
@@ -99,44 +110,44 @@ from mmm_ai.fit_runner import compute_insample_metrics
 compute_insample_metrics(mmm, y, spec)   # R², MAPE, wMAPE — per draw, with intervals
 ```
 
-**Compute metrics per posterior draw, then summarise.** `E[f(x)] ≠ f(E[x])`: R² of the
-posterior mean cancels noise the model never actually removed and is optimistic. Per-draw
-metrics on the posterior *predictive* include observation noise, so they are lower — and
-they are the honest number. Compare like with like across runs.
+**Bereken maten per posterior-draw en vat ze daarna samen.** `E[f(x)] ≠ f(E[x])`: de R² van het
+posterior-gemiddelde strijkt ruis weg die het model nooit echt heeft verklaard, en is te optimistisch.
+Maten per draw op de posterior *predictive* tellen de waarnemingsruis mee, dus ze zijn lager, en ze
+zijn het eerlijke getal. Vergelijk tussen runs alleen gelijke maten.
 
-| Metric | Reasonable | Read as |
+| Maat | Redelijk | Lees als |
 |---|---|---|
-| In-sample R² | 0.75–0.95 | Below 0.5: something systematic is missing. Above 0.98: suspect leakage |
-| MAPE | < 15% | Sensitive to small target values |
-| wMAPE | < 15% | More robust; prefer it |
+| R² op de trainingsdata | 0,75–0,95 | Onder 0,5: er ontbreekt iets wezenlijks. Boven 0,98: vermoed lekkage |
+| MAPE | < 15% | Gevoelig voor kleine waarden van de target |
+| wMAPE | < 15% | Robuuster; heeft de voorkeur |
 
-**R² above 0.98 is a warning, not a triumph.** Look for a control that is a proxy for the
-target — lagged sales, year-on-year sales, a "baseline forecast" derived from the target.
-A near-perfect MMM is almost always leaking.
+**Een R² boven 0,98 is een waarschuwing, geen triomf.** Zoek een control die eigenlijk de target
+benadert: verkoop van vorige week, verkoop van vorig jaar, een "baselineprognose" die uit de target is
+afgeleid. Een bijna perfect MMM lekt bijna altijd.
 
 ---
 
-## 3. Generalisation
+## 3. Voorspellen op nieuwe data
 
 ```python
 overfit_gap = in_sample_r2 - cv_r2
 ```
 
-| Gap | Read as |
+| Gat | Lees als |
 |---|---|
-| < 0.05 | Good generalisation |
-| 0.05–0.20 | Acceptable |
-| > 0.20 | Memorised. Tighten priors, cut Fourier order, merge collinear channels |
+| < 0,05 | Voorspelt goed op nieuwe data |
+| 0,05–0,20 | Aanvaardbaar |
+| > 0,20 | Uit het hoofd geleerd. Scherp priors aan, verlaag de Fourier-orde, voeg samenhangende kanalen samen |
 
-**No CV means generalisation is unknown.** A model that has never been asked to predict an
-unseen week has not been validated. Parameter stability across folds
-(`mmm.plot.param_stability()`) matters as much as the R² level — a model can predict well
-while its attribution swings between folds, and attribution is what you are selling. See
+**Zonder CV is onbekend hoe het op nieuwe data voorspelt.** Een model dat nooit een onbekende week
+heeft moeten voorspellen, is niet gevalideerd. Stabiliteit van de parameters over de folds
+(`mmm.plot.param_stability()`) telt even zwaar als de hoogte van de R²: een model kan goed voorspellen
+terwijl de toewijzing tussen folds heen en weer slingert, en de toewijzing is wat je verkoopt. Zie
 `mmm-validatie`.
 
 ---
 
-## 4. Baseline health
+## 4. Gezondheid van de baseline
 
 ```python
 from mmm_ai.diagnostics import decompose, check_baseline
@@ -145,18 +156,19 @@ print(dec["shares"])                       # intercept / trend / seasonality / c
 print(check_baseline(mmm.idata, decomposition=dec))
 ```
 
-| Check | Healthy | Failure means |
+| Controle | Gezond | Een fout betekent |
 |---|---|---|
-| Negative periods | 0 | The model claims the business would sell less than nothing without marketing. Every channel number is inflated |
-| Baseline share | 50–90% | Below 30%: an omitted driver is being credited to media. Above 95%: the baseline is eating media |
-| Drift start→end | within ±50% | A missing structural variable |
+| Negatieve periodes | 0 | Het model beweert dat het bedrijf zonder marketing minder dan niets zou verkopen. Elk kanaalgetal is opgeblazen |
+| Aandeel baseline | 50–90% | Onder 30%: een ontbrekende verklarende factor wordt aan media toegeschreven. Boven 95%: de baseline eet de media op |
+| Verloop begin→eind | binnen ±50% | Een ontbrekende structurele variabele |
 
-**Check this before any ROAS.** It is the fastest way to find a broken model, and the check
-most often skipped. See `mmm-basislijn-en-trend` for what to do about each failure.
+**Controleer dit vóór welke ROAS dan ook.** Het is de snelste manier om een kapot model te vinden, en
+de controle die het vaakst wordt overgeslagen. Zie `mmm-basislijn-en-trend` voor wat je bij elke fout
+doet.
 
 ---
 
-## 5. Did the data teach us anything?
+## 5. Heeft de data ons iets geleerd?
 
 ```python
 from mmm_ai.diagnostics import check_prior_contraction
@@ -165,61 +177,62 @@ check_prior_contraction(mmm.idata)     # needs the prior group
 
 Contraction = `1 - sd(posterior)/sd(prior)`.
 
-| Contraction | Read as |
+| Contraction | Lees als |
 |---|---|
-| > 0.5 | The data determined this parameter |
-| 0.2–0.5 | Partially informed |
-| < 0.2 | **Prior-dominated** — the posterior restates your assumption |
+| > 0,5 | De data heeft deze parameter bepaald |
+| 0,2–0,5 | Deels door de data bepaald |
+| < 0,2 | **Door de prior bepaald**: de posterior herhaalt je aanname |
 
-Run `sample_prior_predictive` before fitting or this check is unavailable. It is the honest
-version of "prior pull": a boundary heuristic guesses, contraction measures.
+Draai `sample_prior_predictive` vóór het fitten, anders kan deze controle niet. Het is de eerlijke
+versie van "prior pull": een vuistregel bij de grenzen gokt, contraction meet.
 
-A prior-dominated parameter is not a bug — some channels genuinely cannot be identified
-from flat, always-on spend. It is a reporting obligation. Presenting a prior-dominated
-ROAS as a finding is how an assumption becomes a budget decision.
+Een parameter die door de prior wordt bepaald, is geen fout: sommige kanalen zijn echt niet te
+onderscheiden uit vlakke spend die altijd aan staat. Het is wel een plicht bij het rapporteren. Een
+ROAS die door de prior wordt bepaald presenteren als bevinding, is hoe een aanname een
+budgetbeslissing wordt.
 
 ---
 
-## 6. Plausibility
+## 6. Aannemelijkheid
 
-| Check | Threshold | Failure usually means |
+| Controle | Drempel | Een fout betekent meestal |
 |---|---|---|
-| Media share of target | < 60% | Starved baseline; missing price or distribution |
-| Single channel share | < 70% (≥3 channels) | Collinearity — check VIF and the spend correlation matrix |
-| Negative contributions | none | Spend dated by invoice not delivery, or collinearity with an opposite-signed variable |
-| Implied ROAS/CPA | matches business knowledge by order of magnitude | A scale error, usually un-rescaled contributions |
-| Contributions sum to target | exact (identity link) | Normalisation, un-broadcast intercept, or a log link |
+| Aandeel media in de target | < 60% | Uitgehongerde baseline; ontbrekende prijs of distributie |
+| Aandeel van één kanaal | < 70% (≥3 kanalen) | Collineariteit: controleer VIF en de correlatiematrix van de spend |
+| Negatieve bijdragen | geen | Spend gedateerd op factuur in plaats van levering, of collineariteit met een variabele met tegengesteld teken |
+| Afgeleide ROAS/CPA | klopt in orde van grootte met kennis van het bedrijf | Een schaalfout, meestal niet teruggeschaalde bijdragen |
+| Bijdragen tellen op tot de target | precies (identity-link) | Normalisatie, niet uitgespreide intercept, of een log-link |
 
 ```python
 from mmm_ai.diagnostics import check_attribution_plausibility
 check_attribution_plausibility(mmm.idata, spend_totals={"tv": 1_200_000, "sem": 800_000})
 ```
 
-`spend_totals` must be in the target's own units — contributions are rescaled by
-`target_scale` first so both sides of the ratio agree.
+`spend_totals` moet in de eigen eenheden van de target zijn: bijdragen worden eerst teruggeschaald
+met `target_scale`, zodat beide kanten van de verhouding kloppen.
 
 ---
 
-## 7. Model comparison
+## 7. Modellen vergelijken
 
 ```python
 import arviz as az
 az.compare({"baseline": idata_a, "with_trend": idata_b})
 ```
 
-`az.waic` was removed in ArviZ 1.x. LOO-PSIS is better anyway because Pareto-k tells you
-when the approximation itself is unreliable.
+`az.waic` is verdwenen in ArviZ 1.x. LOO-PSIS is sowieso beter, omdat Pareto-k je vertelt wanneer de
+benadering zelf onbetrouwbaar is.
 
-Two cautions. LOO on a time series is optimistic — it leaves out single points from an
-autocorrelated series, so a model that memorises local structure scores well. And a better
-predictive score does not mean better attribution: a flexible baseline usually wins on LOO
-while attributing less to media, so selecting on LOO alone systematically biases you
-towards models that say marketing does nothing. Use it as a tiebreak between similar
-models, never as a substitute for time-slice CV.
+Twee waarschuwingen. LOO op een tijdreeks is te optimistisch: het laat losse punten weg uit een reeks
+die in de tijd samenhangt, dus een model dat lokale structuur uit het hoofd leert, scoort goed. En een
+betere voorspelscore betekent geen betere toewijzing: een flexibele baseline wint meestal op LOO en
+wijst minder aan media toe, dus alleen op LOO kiezen duwt je stelselmatig naar modellen die zeggen dat
+marketing niets doet. Gebruik het als beslisser tussen vergelijkbare modellen, nooit als vervanging
+van time-slice CV.
 
 ---
 
-## 8. Plots worth actually looking at
+## 8. Grafieken die echt het bekijken waard zijn
 
 ```python
 mmm.plot.posterior_predictive()             # does it track the series, and where does it miss?
@@ -232,16 +245,16 @@ az.plot_trace(mmm.idata, var_names=["saturation_beta"])
 az.plot_energy(mmm.idata)
 ```
 
-`residuals_over_time` is the highest-yield plot. Structure in the residuals — a run of
-positive errors, a seasonal wave, a step — is a variable you have not included, and it tells
-you *when* to look for it.
+`residuals_over_time` levert het meest op. Structuur in de residuen (een reeks positieve fouten, een
+seizoensgolf, een sprong) is een variabele die je niet hebt opgenomen, en de grafiek vertelt je
+*wanneer* je ernaar moet zoeken.
 
-`saturation_curves_scatter` is the second: it shows where the observed spend stops, and
-therefore where the curve becomes extrapolation.
+`saturation_curves_scatter` is de tweede: die laat zien waar de waargenomen spend ophoudt, en dus waar
+de curve extrapolatie wordt.
 
 ---
 
-## 9. Quick triage
+## 9. Snelle triage
 
 ```
 Won't converge
@@ -262,25 +275,29 @@ Fits but the answer is wrong
   media share > 60%         -> baseline starved
 ```
 
----
-
-## 10. What to report
-
-The DS report should say, in plain terms:
-
-* Convergence status and any parameter that failed.
-* In-sample and out-of-sample fit, and the gap.
-* Baseline share and whether it ever went negative.
-* Which parameters were prior-dominated.
-* Which channels are calibrated to an experiment and which are inferred.
-* What would change the answer.
-
-That list is what tells a reader how far to trust each number, which is the only thing a
-diagnostics section is for.
+Kort: convergeert niet → eerst de sampler, dan de opzet. Convergeert maar fit slecht → zoek de
+ontbrekende control of breuk. Fit maar het antwoord klopt niet → baseline, collineariteit, datums, of
+een parameter die door de prior wordt bepaald.
 
 ---
 
-## Library
+## 10. Wat je meldt
+
+Het DS-rapport moet in gewone woorden zeggen:
+
+* De status van de convergence en elke parameter die faalde.
+* De fit op de trainingsdata en op nieuwe data, en het gat ertussen.
+* Het aandeel van de baseline, en of die ooit negatief werd.
+* Welke parameters door de prior werden bepaald.
+* Welke kanalen met een experiment zijn gekalibreerd en welke zijn afgeleid.
+* Wat het antwoord zou veranderen.
+
+Die lijst vertelt een lezer hoeveel hij elk getal kan vertrouwen, en daar is een diagnosehoofdstuk
+voor.
+
+---
+
+## Bibliotheek
 
 ```python
 from mmm_ai.diagnostics import (
@@ -289,7 +306,7 @@ from mmm_ai.diagnostics import (
 )
 ```
 
-Thresholds: `RHAT_TARGET=1.01`, `RHAT_FAIL=1.05`, `ESS_THRESHOLD=400`,
+Drempels: `RHAT_TARGET=1.01`, `RHAT_FAIL=1.05`, `ESS_THRESHOLD=400`,
 `OVERFIT_GAP_THRESHOLD=0.20`, `CONTRACTION_MIN=0.20`, `BFMI_THRESHOLD=0.2`.
 
-Slash command: `/mmm-model-controleren`.
+Slash-commando: `/mmm-model-controleren`.

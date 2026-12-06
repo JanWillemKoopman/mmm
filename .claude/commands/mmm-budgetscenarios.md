@@ -1,27 +1,28 @@
 ---
-description: Budget scenarios with a guardrail ladder — the same budget optimised at small (±10%), moderate (±25%), large (±50%) and aggressive (0–2×) levels, at several total budgets, with uncertainty, an efficiency frontier, cross-framework agreement and a recommendation that explains what small vs larger adjustments buy.
+description: "Budgetscenario's met een ladder van vangrails: hetzelfde budget geoptimaliseerd bij kleine (±10%), gemiddelde (±25%), grote (±50%) en agressieve (0–2×) stappen, bij meerdere totaalbudgetten, met onzekerheid, een efficiency frontier, overeenstemming tussen frameworks en een advies dat uitlegt wat kleine en grotere aanpassingen opleveren."
 ---
 
-# MMM Budget Scenarios
+# MMM-budgetscenario's
 
-Never hand over one "optimal" allocation. Show what each level of ambition buys and what it
-risks, then recommend one with the reason.
+Geef nooit één "optimale" verdeling af. Laat zien wat elk niveau van ambitie oplevert en wat het
+riskeert, en adviseer er dan één, met de reden.
 
-## Steps
+## Stappen
 
-1. Needs `results.json` from `/mmm-model-doorrekenen` (and ideally `/mmm-modellen-vergelijken`). If the model did not
-   converge, say first that every scenario is indicative only.
+1. Dit vraagt `results.json` uit `/mmm-model-doorrekenen` (en liefst ook `/mmm-modellen-vergelijken`).
+   Is het model niet geconvergeerd, zeg dan eerst dat elk scenario alleen een indicatie is.
 
-2. Ask the user (offer the defaults, accept "defaults"):
-   - **Budget levels** — default −20%, −10%, same, +10%, +20%.
-   - **Guardrails** — default ladder: small ±10%, moderate ±25%, large ±50%, aggressive 0–2×.
-     Offer custom levels if they have real constraints (e.g. "nothing may move more than 15%").
-   - **Locked channels** — committed spend that cannot move (e.g. a TV upfront), and any
-     per-channel min/max.
-   - **Disputed channels** (frameworks disagree) are held to ±10% at every level. Release them
-     only if the user explicitly asks.
+2. Vraag de gebruiker (bied de standaardwaarden aan, accepteer "standaard"):
+   - **Budgetniveaus**: standaard −20%, −10%, gelijk, +10%, +20%.
+   - **Vangrails**: standaardladder: klein ±10%, gemiddeld ±25%, groot ±50%, agressief 0–2×.
+     Bied eigen niveaus aan als er echte beperkingen zijn (bijvoorbeeld "niets mag meer dan 15%
+     verschuiven").
+   - **Vastgezette kanalen**: toegezegde spend die niet kan schuiven (bijvoorbeeld een tv-upfront),
+     en eventuele minimum- en maximumbedragen per kanaal.
+   - **Betwiste kanalen** (frameworks zijn het oneens) worden op elk niveau op ±10% gehouden.
+     Laat ze alleen los als de gebruiker daar uitdrukkelijk om vraagt.
 
-3. Run the scenarios. Fill in the lists/dicts from step 2, or leave the defaults:
+3. Draai de scenario's. Vul de lijsten en dicts in uit stap 2, of laat de standaard staan:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
@@ -57,19 +58,19 @@ risks, then recommend one with the reason.
    EOF
    ```
 
-4. Present it as a conversation, not a table dump:
-   - **The ladder at today's budget**, smallest first: "Small adjustments (±10%) bring
-     +X (+a%) with P% confidence; moderate brings +Y; large brings +Z but relies more on
-     the curves." Use `guardrail_ladder.png` and `allocation_by_guardrail.png`.
-   - **The recommendation and why it stops where it does** (confidence bar, diminishing
-     returns, extrapolation), from the report's reasons.
-   - **What moves:** which channels go up and down at the recommended level.
-   - **Budget levels:** for cuts and increases, the value of re-allocating versus scaling
-     today's mix, and the marginal return on extra budget (`efficiency_frontier.png`).
-   - **Agreement:** if both frameworks were run, `agreement.md` — act on channels where they
-     agree, hold and test where they conflict.
-   - **Caveats:** non-convergence, disputed channels held, channels not optimised, and that
-     amounts cover the training window.
+4. Breng het als een gesprek, niet als een gedumpte tabel:
+   - **De ladder bij het huidige budget**, kleinste eerst: "Kleine aanpassingen (±10%) leveren
+     +X (+a%) op met P% zekerheid; gemiddelde leveren +Y; grote leveren +Z, maar leunen meer op
+     de curves." Gebruik `guardrail_ladder.png` en `allocation_by_guardrail.png`.
+   - **Het advies en waarom het stopt waar het stopt** (zekerheidsdrempel, afnemende meeropbrengst,
+     extrapolatie), met de redenen uit het rapport.
+   - **Wat verschuift:** welke kanalen omhoog en omlaag gaan op het aangeraden niveau.
+   - **Budgetniveaus:** bij bezuinigen en verhogen, wat herverdelen oplevert tegenover de huidige
+     mix opschalen, en de marginale opbrengst van extra budget (`efficiency_frontier.png`).
+   - **Overeenstemming:** zijn beide frameworks gedraaid, gebruik dan `agreement.md`: handel bij
+     kanalen waar ze het eens zijn, wacht en test waar ze botsen.
+   - **Voorbehouden:** geen convergence, betwiste kanalen die zijn vastgehouden, kanalen die niet
+     zijn geoptimaliseerd, en dat de bedragen over de trainingsperiode gaan.
 
-5. Offer next steps: `/mmm-testplan` for channels where the recommendation depends
-   on extrapolation or disagreement, and `/mmm-rapporten` to put the scenarios in the HTML report.
+5. Bied de volgende stappen aan: `/mmm-testplan` voor kanalen waar het advies leunt op
+   extrapolatie of onenigheid, en `/mmm-rapporten` om de scenario's in het HTML-rapport te zetten.

@@ -1,21 +1,21 @@
 ---
 name: mmm-presenteren
 description: |
-  Building stakeholder presentations from MMM results — deck structure per audience, headline writing, chart selection, speaker notes, and preparing for the questions a room will actually ask. Use when preparing to present MMM results to a CMO, CFO, marketing ops, an agency or a technical reviewer, when asked for a deck or a readout, or when a set of results needs to become a decision.
+  Presentaties voor stakeholders bouwen uit MMM-uitkomsten: opbouw van het deck per doelgroep, koppen schrijven, grafieken kiezen, sprekersnotities, en voorbereiden op de vragen die een zaal echt stelt. Gebruik bij het voorbereiden van een presentatie van MMM-uitkomsten aan een CMO, CFO, marketing ops, een bureau of een technische beoordelaar, als er om een deck of terugkoppeling wordt gevraagd, of als een set uitkomsten een beslissing moet worden.
 ---
 
-# Presenting MMM Results
+# MMM-uitkomsten presenteren
 
-A deck fails in one of two ways. Either it is a data dump — every chart the modeller found
-interesting, in the order they were produced — or it is a conclusion with the reasoning
-removed, which the audience correctly refuses to act on.
+Een deck mislukt op een van twee manieren. Het is een datadump (elke grafiek die de modelleur
+interessant vond, in de volgorde waarin hij ontstond), of het is een conclusie zonder redenering,
+waar het publiek terecht niet op wil handelen.
 
-What travels is an **argument**: a claim, the evidence for it, the honest limits of that
-evidence, and the decision it supports.
+Wat overkomt is een **betoog**: een bewering, het bewijs ervoor, de eerlijke grenzen van dat bewijs,
+en de beslissing die het ondersteunt.
 
 ---
 
-## 1. Build the argument before the slides
+## 1. Bouw het betoog vóór de dia's
 
 ```python
 from mmm_ai.reports.deck import build_deck, write_deck, render_deck_markdown, AUDIENCES
@@ -25,153 +25,151 @@ deck = build_deck("cmo", company=..., tier=..., baseline_share=...,
 write_deck(deck, base=".")        # mmm-workspace/reports/deck_cmo.md
 ```
 
-The output is a **spec, not a rendered file**. Slide by slide: a headline, the supporting
-points, a chart specification with its takeaway, speaker notes, and the question the slide
-will draw with its answer.
+De uitvoer is een **spec, geen opgemaakt bestand**. Dia voor dia: een kop, de ondersteunende
+punten, een grafiekspecificatie met de boodschap, sprekersnotities, en de vraag die de dia oproept,
+met het antwoord.
 
-This is deliberate. The substance is reviewable as text and can be argued with before
-anyone spends time on styling, and styling a deck whose argument is wrong is the most
-expensive way to discover that it is wrong. Render to HTML, PowerPoint or Slides afterwards.
-
----
-
-## 2. Headlines assert something
-
-> "Display returns less than it costs at current spend"
-
-not
-
-> "Channel Performance"
-
-A category label makes the audience find the point themselves, and they will find a
-different one from the one you intended. If the headline cannot be a sentence with a verb,
-the slide has no point and should be cut.
-
-Read the headlines alone, in order. They should be the argument in full. If they are not,
-the deck is a collection of slides rather than a case.
+Dat is bewust. De inhoud is als tekst te beoordelen en er kan over worden gediscussieerd voordat
+iemand tijd in de opmaak steekt, en een deck met een fout betoog opmaken is de duurste manier om
+erachter te komen dat het fout is. Maak er daarna HTML, PowerPoint of Slides van (in deze
+repository: een Claude-artifact, zie CLAUDE.md regel 11).
 
 ---
 
-## 3. Four audiences, four arguments
+## 2. Koppen beweren iets
 
-The same model produces four different decks. Do not write one and retitle it.
+> "Display levert bij de huidige spend minder op dan het kost"
+
+niet
+
+> "Prestaties per kanaal"
+
+Een categorielabel laat het publiek zelf de boodschap zoeken, en dan vinden ze een andere dan jij
+bedoelde. Kan de kop geen zin met een werkwoord zijn, dan heeft de dia geen boodschap en moet hij
+eruit.
+
+Lees alleen de koppen, op volgorde. Samen moeten ze het hele betoog zijn. Zo niet, dan is het deck
+een verzameling dia's en geen pleidooi.
+
+---
+
+## 3. Vier doelgroepen, vier betogen
+
+Hetzelfde model levert vier verschillende decks. Schrijf er niet één met vier titels.
 
 | | CMO | CFO | Marketing Ops | Data Science |
 |---|---|---|---|---|
-| **The argument** | Where the next pound goes | What was returned on what was spent | What changes in the plan | How it was built and where it is weak |
-| **They want** | A defensible reallocation | A number for the plan, with its error bar | Executable line items | Enough detail to attack it |
-| **They fear** | Being told their channel does not work, publicly | A number that moves next quarter | A change they cannot execute | A structural error found after socialising |
-| **Register** | Plain language | Reconciled, ranges not points | Concrete, names amounts | Technical, leads with weakness |
-| **Never say** | Adstock, posterior, r-hat | "Roughly", a point estimate alone | "Optimise the mix" | "It converged fine" |
+| **Het betoog** | Waar de volgende euro heen gaat | Wat de spend heeft opgeleverd | Wat er in het plan verandert | Hoe het is gebouwd en waar het zwak is |
+| **Ze willen** | Een verdedigbare herverdeling | Een getal voor het plan, met zijn foutmarge | Uitvoerbare regels | Genoeg detail om het aan te vallen |
+| **Ze vrezen** | Publiek horen dat hun kanaal niet werkt | Een getal dat volgend kwartaal verschuift | Een verandering die ze niet kunnen uitvoeren | Een structurele fout die pas na het rondsturen opduikt |
+| **Toon** | Gewone taal | Afgestemd, marges geen punten | Concreet, noemt bedragen | Technisch, begint met de zwakte |
+| **Zeg nooit** | Adstock, posterior, r-hat | "Ongeveer", een losse puntschatting | "Optimaliseer de mix" | "Het convergeerde prima" |
 
 ---
 
-## 4. The slides that earn their place
+## 4. De dia's die hun plek verdienen
 
-**The decomposition, first, always.** The baseline is everything that would have happened
-with no advertising — brand equity, distribution, price, season, existing demand. Label it
-explicitly, because audiences assume the whole bar is media. Every downstream disagreement
-traces back to someone assuming the baseline is zero.
+**De decompositie, eerst, altijd.** De baseline is alles wat er zonder reclame ook was gebeurd:
+merkkracht, distributie, prijs, seizoen, bestaande vraag. Benoem hem uitdrukkelijk, want het publiek
+denkt dat de hele balk media is. Elke latere onenigheid gaat terug op iemand die aannam dat de
+baseline nul is.
 
-**Contribution and efficiency, separately.** They get confused constantly. A big channel is
-not necessarily a good one; a small one is not necessarily bad. Say it out loud.
+**Bijdrage en efficiëntie, apart.** Die worden steeds door elkaar gehaald. Een groot kanaal is niet
+per se een goed kanaal; een klein kanaal niet per se een slecht. Zeg het hardop.
 
-**Uncertainty, on the slide.** A channel whose interval spans a factor of three has not
-been measured. This is the most valuable slide in the deck and the one most often cut for
-time — do not cut it. Presenting a wide interval as a point estimate is how a model loses
-its credibility six months later when the number moves.
+**Onzekerheid, op de dia.** Een kanaal waarvan het interval een factor drie beslaat, is niet
+gemeten. Dit is de waardevolste dia van het deck en de dia die het vaakst sneuvelt door tijdgebrek:
+schrap hem niet. Een breed interval presenteren als puntschatting is hoe een model zes maanden later
+zijn geloofwaardigheid verliest, als het getal verschuift.
 
-**Marginal versus average, for anyone making a budget decision.** Average return answers
-"was this worth doing", a question about the past. Marginal return is what the next pound
-produces; it is always lower because channels saturate, and it is the only one that informs
-the next budget. Reallocating on average return systematically overfunds saturated
-channels.
+**Marginaal tegenover gemiddeld, voor iedereen die over budget beslist.** Het gemiddelde rendement
+beantwoordt "was dit de moeite waard": een vraag over het verleden. Het marginale rendement is wat
+de volgende euro oplevert; dat is altijd lager omdat kanalen verzadigen, en het is het enige dat het
+volgende budget informeert. Herverdelen op gemiddeld rendement geeft verzadigde kanalen stelselmatig
+te veel geld.
 
-**Response curves with current spend marked, and the extrapolation shaded.** Beyond the
-observed spend range the model is guessing, and the shading is what stops an optimiser
-result being read as a promise.
+**Responscurves met de huidige spend gemarkeerd, en de extrapolatie gearceerd.** Voorbij de
+waargenomen spend gokt het model, en de arcering voorkomt dat een uitkomst van de optimizer als
+belofte wordt gelezen.
 
-**What the model cannot tell you.** Correlated channels whose split is an assumption;
-long-term brand effects outside the window; spend levels never observed. Audiences trust
-models that declare their limits and distrust ones that do not. This slide buys credibility
-for everything before it.
+**Wat het model je niet kan vertellen.** Samenhangende kanalen waarvan de verdeling een aanname is;
+merkeffecten op lange termijn buiten de periode; spendniveaus die nooit zijn waargenomen. Het
+publiek vertrouwt modellen die hun grenzen noemen en wantrouwt modellen die dat niet doen. Deze dia
+koopt geloofwaardigheid voor alles wat ervoor kwam.
 
-**The experiment roadmap.** If no test has been run, this is not optional and it is not a
-vague "we should test more" — bring the specific first test, its cost, its duration, and
-what result would change the recommendation.
+**De roadmap van experimenten.** Is er geen test gedraaid, dan is dit niet optioneel en geen vaag
+"we moeten meer testen": breng de concrete eerste test mee, de kosten, de duur, en welke uitkomst
+het advies zou veranderen.
 
-**An ask with owners and dates.** A deck that closes without owners produces another
-meeting instead of a decision.
+**Een verzoek met eigenaren en datums.** Een deck dat eindigt zonder eigenaren levert een nieuw
+overleg op in plaats van een besluit.
 
 ---
 
-## 5. Charts
+## 5. Grafieken
 
-| Question | Chart | Trap |
+| Vraag | Grafiek | Valkuil |
 |---|---|---|
-| Where does the outcome come from? | Waterfall | Omitting or under-labelling the baseline |
-| Which channel is biggest? | Bar, ordered by contribution | Alphabetical ordering |
-| How certain are we? | Interval plot | Plotting the midpoint alone |
-| Where does spend stop working? | Response curve, current spend marked | Not shading beyond observed spend |
-| Does it predict? | Actual vs predicted, out of sample | Showing in-sample fit and calling it validation |
-| What should change? | Current vs proposed, paired bars | Showing the proposal without the current |
+| Waar komt de uitkomst vandaan? | Waterval | De baseline weglaten of te zwak benoemen |
+| Welk kanaal is het grootst? | Staaf, gesorteerd op bijdrage | Alfabetisch sorteren |
+| Hoe zeker zijn we? | Intervalgrafiek | Alleen het middelpunt tekenen |
+| Waar houdt spend op te werken? | Responscurve, huidige spend gemarkeerd | Niet arceren voorbij de waargenomen spend |
+| Voorspelt het? | Werkelijk tegenover voorspeld, buiten de trainingsdata | De fit op de trainingsdata laten zien en het validatie noemen |
+| Wat moet er veranderen? | Huidig tegenover voorgesteld, gepaarde staven | Het voorstel laten zien zonder het huidige |
 
-Every chart needs a stated takeaway. A chart nobody can state the point of does not belong
-in the deck.
-
----
-
-## 6. Prepare for the questions
-
-They are predictable. Being ready is the difference between a decision and a follow-up
-meeting.
-
-**"Why is the baseline so large? What are we paying the agency for?"** The baseline is the
-business you have built, not wasted spend. Media's job is the increment on top of it, and
-an increment on a large base is still large in absolute terms.
-
-**"Which single number do I put in the plan?"** The lower bound if it must be defensible;
-the midpoint if it is a forecast you will revise. Say which, and never mix the two across
-channels.
-
-**"Why has this changed since the last model?"** Models are re-estimated on new data and
-estimates move. Track the range, not the point — if the new range overlaps the old, nothing
-has actually changed.
-
-**"So we should stop spending on X?"** Almost never the right conclusion from
-observational evidence alone. Propose a step down, measured, then another. That sequence is
-also the cheapest experiment available.
-
-**"The platform says this channel has 8x ROAS."** Platform-reported ROAS is last-touch
-credit for conversions that would substantially have happened anyway. The two numbers
-measure different things, and the gap is usually largest exactly where the channel is least
-incremental.
-
-**"Can we do the whole reallocation at once?"** Move part of the way, hold for a full
-purchase cycle, check the outcome against what the model predicted, then move the rest.
-
-**"How confident are you?"** Answer with the actual confidence, including when it is low.
-A modeller who says "not very, here is why, and here is the test that would fix it" is
-trusted far longer than one who never qualifies anything.
+Elke grafiek heeft een uitgesproken boodschap nodig. Een grafiek waarvan niemand de boodschap kan
+zeggen, hoort niet in het deck.
 
 ---
 
-## 7. Things that quietly destroy credibility
+## 6. Bereid je voor op de vragen
 
-* A point estimate where the interval was wide.
-* In-sample fit presented as validation.
-* An optimiser recommendation extrapolating beyond observed spend, unmarked.
-* An organic channel given a ROAS.
-* A channel at 40% of contribution with no comment on why.
-* A number that moved since last quarter with no explanation offered.
-* Any hint of defensiveness when challenged. The uncertainty *is* the finding; presenting
-  it as a weakness to be minimised invites exactly the scepticism it deserves.
+Ze zijn voorspelbaar. Voorbereid zijn is het verschil tussen een besluit en een vervolgoverleg.
+
+**"Waarom is de baseline zo groot? Waar betalen we het bureau voor?"** De baseline is het bedrijf
+dat je hebt opgebouwd, geen weggegooid geld. De taak van media is het extra daarbovenop, en een extra
+op een grote basis is in absolute zin nog steeds groot.
+
+**"Welk ene getal zet ik in het plan?"** De ondergrens als het verdedigbaar moet zijn; het middelpunt
+als het een prognose is die je gaat bijstellen. Zeg welke, en meng de twee nooit tussen kanalen.
+
+**"Waarom is dit veranderd sinds het vorige model?"** Modellen worden op nieuwe data opnieuw geschat
+en schattingen bewegen. Volg de marge, niet het punt: overlapt de nieuwe marge met de oude, dan is er
+eigenlijk niets veranderd.
+
+**"Dus we moeten stoppen met X?"** Op basis van alleen waarnemingsdata bijna nooit de juiste
+conclusie. Stel een stap omlaag voor, gemeten, en dan nog een. Die volgorde is ook het goedkoopste
+experiment dat er is.
+
+**"Het platform zegt dat dit kanaal 8x ROAS haalt."** De ROAS van een platform is last-touch-eer
+voor conversies die grotendeels toch wel waren gebeurd. De twee getallen meten iets anders, en het
+verschil is meestal het grootst precies waar het kanaal het minst extra oplevert.
+
+**"Kunnen we de hele herverdeling in één keer doen?"** Ga een deel van de weg, wacht een volledige
+aankoopcyclus, vergelijk de uitkomst met wat het model voorspelde, en verplaats dan de rest.
+
+**"Hoe zeker ben je?"** Antwoord met de echte zekerheid, ook als die laag is. Een modelleur die zegt
+"niet erg, hierom, en dit is de test die het oplost" wordt veel langer vertrouwd dan een die nooit
+een voorbehoud maakt.
 
 ---
 
-## Related skills
+## 7. Dingen die stil je geloofwaardigheid slopen
 
-`mmm-rapporteren` for the written reports behind the decks.
-`mmm-bijdrage-en-rendement` for contribution, ROAS and marginal-versus-average.
-`mmm-budgetverdeling` for the reallocation itself.
-`mmm-testplanning` for the roadmap slide.
+* Een puntschatting waar het interval breed was.
+* De fit op de trainingsdata gepresenteerd als validatie.
+* Een advies van de optimizer dat voorbij de waargenomen spend extrapoleert, zonder markering.
+* Een organisch kanaal met een ROAS.
+* Een kanaal met 40% van de bijdrage zonder uitleg waarom.
+* Een getal dat sinds vorig kwartaal is verschoven, zonder verklaring.
+* Elk spoortje van verdedigend gedrag bij kritiek. De onzekerheid *is* de bevinding; haar
+  presenteren als een zwakte die je klein moet houden, roept precies de scepsis op die ze verdient.
+
+---
+
+## Verwante skills
+
+`mmm-rapporteren` voor de geschreven rapporten achter de decks.
+`mmm-bijdrage-en-rendement` voor bijdrage, ROAS en marginaal tegenover gemiddeld.
+`mmm-budgetverdeling` voor de herverdeling zelf.
+`mmm-testplanning` voor de roadmap-dia.

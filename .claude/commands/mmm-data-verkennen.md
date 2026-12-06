@@ -1,19 +1,19 @@
 ---
-description: Profile a folder of raw, unstructured marketing data — infer date formats, grain, currency and column roles, propose joins, and produce the list of questions that must be answered before the data can be trusted. Read-only.
+description: "Breng een map met ruwe, ongestructureerde marketingdata in kaart: datumformaten, grain, valuta en de rol van kolommen afleiden, koppelingen voorstellen, en de lijst maken van vragen die beantwoord moeten zijn voordat de data te vertrouwen is. Alleen-lezen."
 ---
 
-# MMM Discover
+# MMM-data verkennen
 
-Point this at a folder of raw exports before anything else. It reads everything and
-decides nothing.
+Richt dit vóór al het andere op een map met ruwe exports. Het leest alles en beslist niets.
 
-**Its most valuable output is a list of questions.** Do not skip past them.
+**Het waardevolste wat het oplevert, is een lijst met vragen.** Sla die niet over.
 
-## Steps
+## Stappen
 
-1. Ask the user where the raw data is, if they have not said. A folder, a file, or several.
+1. Vraag de gebruiker waar de ruwe data staat, als die dat nog niet heeft gezegd. Een map, een
+   bestand of meerdere.
 
-2. Run discovery:
+2. Draai de verkenning:
 
    ```bash
    PLUGIN_ROOT="$(git rev-parse --show-toplevel)"
@@ -56,24 +56,24 @@ decides nothing.
    PY
    ```
 
-3. Read `mmm-workspace/discovery/discovery.md` and walk the user through what was found:
-   what each file appears to be, the proposed grain and window, and where the sources do
-   not line up.
+3. Lees `mmm-workspace/discovery/discovery.md` en loop met de gebruiker door wat er is gevonden:
+   wat elk bestand lijkt te zijn, de voorgestelde grain en periode, en waar de bronnen niet op
+   elkaar aansluiten.
 
-4. **Ask the blocking questions.** Not as a list dumped at once — work through them, a few
-   at a time, in the order they affect the work. Explain why each one matters; the report
-   gives you the reason for every question.
+4. **Stel de blokkerende vragen.** Niet als een lijst die je in één keer neerlegt: werk ze door,
+   een paar tegelijk, in de volgorde waarin ze het werk raken. Leg uit waarom elke vraag ertoe
+   doet; het rapport geeft bij elke vraag de reden.
 
-5. Record the answers in `mmm-workspace/discovery/answers.md` so nothing is re-asked and
-   the decisions are auditable later.
+5. Leg de antwoorden vast in `mmm-workspace/discovery/answers.md`, zodat niets opnieuw wordt
+   gevraagd en de beslissingen later na te gaan zijn.
 
-6. Do not proceed to `/mmm-kanalen-indelen` or `/mmm-intakegesprek` until the blocking questions are
-   answered. If the user wants to move on anyway, say plainly which assumptions are being
-   made on their behalf and write those into `answers.md` as assumptions rather than facts.
+6. Ga niet door naar `/mmm-kanalen-indelen` of `/mmm-intakegesprek` voordat de blokkerende vragen
+   zijn beantwoord. Wil de gebruiker toch verder, zeg dan duidelijk welke aannames er namens hem
+   worden gedaan, en schrijf die in `answers.md` als aannames, niet als feiten.
 
-## Notes
+## Opmerkingen
 
-* Discovery is read-only. It never modifies the source files.
-* For a very large folder, narrow it: `discover(root, patterns=["**/*.csv"])`, or pass
-  `sample_rows=50_000` for a fast first pass.
-* Load `mmm-ruwe-data` before interpreting the output.
+* Verkennen is alleen-lezen. De bronbestanden worden nooit aangepast.
+* Bij een heel grote map: maak hem smaller met `discover(root, patterns=["**/*.csv"])`, of geef
+  `sample_rows=50_000` mee voor een snelle eerste ronde.
+* Laad `mmm-ruwe-data` voordat je de uitvoer uitlegt.

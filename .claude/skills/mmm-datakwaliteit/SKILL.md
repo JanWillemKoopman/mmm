@@ -1,14 +1,14 @@
 ---
 name: mmm-datakwaliteit
 description: |
-  Assessing whether a dataset can support an MMM, and interpreting the audit that says so. Use when evaluating data readiness, checking minimum requirements, reading audit findings, diagnosing collinearity, sparse or flat channels, insufficient history, panel problems, or deciding whether to model at all with the data available.
+  Beoordelen of een dataset een MMM kan dragen, en de audit lezen die daar uitspraak over doet. Gebruik bij het beoordelen of data klaar is, het controleren van de minimumeisen, het lezen van bevindingen uit de audit, het onderzoeken van collineariteit, schaarse of vlakke kanalen, te weinig historie of problemen met een panel, of de vraag of je met de beschikbare data überhaupt moet modelleren.
 ---
 
-# Data Quality for MMM
+# Datakwaliteit voor een MMM
 
-The audit's job is to answer one question: **can this data identify the effects we are
-going to claim to have measured?** Not "is it clean" — clean data can be completely
-uninformative, and messy data can be perfectly adequate.
+De audit beantwoordt één vraag: **kan deze data de effecten aanwijzen die we straks zeggen te hebben
+gemeten?** Niet "is het schoon": schone data kan totaal nietszeggend zijn, en rommelige data kan
+prima volstaan.
 
 ```bash
 /mmm-data-analyseren
@@ -18,226 +18,227 @@ from mmm_ai.data_audit import run_audit
 findings = run_audit(spec)      # -> mmm-workspace/audit/audit_report.md
 ```
 
-The audit runs in six groups, ordered so a failure early makes later checks moot:
-**contract → shape → integrity → identifiability → signal → semantics.**
+De audit loopt in zes groepen, op zo'n volgorde dat een vroege fout de latere controles zinloos maakt:
+**afspraken → vorm → integriteit → onderscheidbaarheid → signaal → betekenis.**
 
 ---
 
-## 1. Minimum requirements
+## 1. Minimumeisen
 
-| Requirement | Hard floor | Comfortable | Why |
+| Eis | Harde ondergrens | Ruim voldoende | Waarom |
 |---|---|---|---|
-| Periods | 52 | 104+ | One cycle lets you fit seasonality; two let you validate it |
-| Observations per parameter | 5 | 10+ | Below this the priors are answering, not the data |
-| Channels | 1 | 3–8 | More channels, more parameters, no more data |
-| Granularity | monthly | **weekly** | Daily is day-of-week noise; monthly cannot identify carryover |
-| Geos (panel) | 5 | 20+ | Pooling needs enough units to estimate between-geo variance |
+| Periodes | 52 | 104+ | Eén jaar laat je het seizoen fitten; twee laten je het valideren |
+| Waarnemingen per parameter | 5 | 10+ | Daaronder antwoorden de priors, niet de data |
+| Kanalen | 1 | 3–8 | Meer kanalen, meer parameters, niet meer data |
+| Detailniveau (granularity) | maand | **week** | Dag is ruis per weekdag; maand kan carryover niet aanwijzen |
+| Geo's (panel) | 5 | 20+ | Pooling heeft genoeg eenheden nodig om het verschil tussen geo's te schatten |
 
-**The parameter budget is the check people skip.** Each channel costs roughly three
-parameters (decay, saturation steepness, scale) and brings no new observations. 104 weekly
-observations with 10 channels and 8 Fourier modes is about 3 observations per parameter.
-The model will still fit, converge, and produce confident-looking numbers — mostly
-reflecting the priors.
+**Het parameterbudget is de controle die mensen overslaan.** Elk kanaal kost ruwweg drie parameters
+(verval, steilheid van de saturation, schaal) en brengt geen nieuwe waarnemingen mee. 104 weken met
+10 kanalen en 8 Fourier-termen is ongeveer 3 waarnemingen per parameter. Het model fit nog steeds,
+convergeert, en geeft zeker ogende getallen, die vooral de priors weerspiegelen.
 
-A geo panel is the cheapest way out: 20 geos × 104 weeks is 2,080 observations, and
-cross-sectional variation in media weight is real information.
-
----
-
-## 2. Contract
-
-Every column the spec names must exist, and be numeric.
-
-Non-numeric columns are usually currency symbols, thousands separators, or `"NULL"`
-strings. Fix them at source. `pd.to_numeric(errors="coerce")` turns unparseable rows into
-NaN, which then becomes zero in a careless fill — inventing periods of no spend.
-
-The audit also lists **numeric columns present in the file but absent from the spec**.
-Check each one: an omitted driver does not stay omitted, it gets attributed to whatever
-correlates with it.
+Een geo-panel is de goedkoopste uitweg: 20 geo's × 104 weken is 2.080 waarnemingen, en verschillen in
+mediadruk tussen regio's zijn echte informatie.
 
 ---
 
-## 3. Shape
+## 2. Afspraken (contract)
 
-* **Dense calendar.** Adstock convolves over consecutive positions, so a missing week
-  silently shortens carryover for everything after it.
-* **Declared granularity matches observed spacing.** Every half-life, `l_max` and carryover
-  prior is expressed in periods; a wrong granularity rescales all of them at once.
-* **No duplicate keys.** Duplicated periods double-count both spend and target.
-* **Rectangular panel.** Every (geo, date) cell must exist. Neither pymc-marketing nor
-  Meridian will impute one.
+Elke kolom die de spec noemt, moet bestaan en numeriek zijn.
 
-`mmm_ai.data_prep.reindex_complete()` inserts missing cells as **NaN, not zero** — what
-they mean is a decision, not a default.
+Niet-numerieke kolommen komen meestal door valutatekens, scheidingstekens voor duizendtallen of
+`"NULL"`-teksten. Los het op bij de bron. `pd.to_numeric(errors="coerce")` maakt van onleesbare rijen
+NaN, en een slordige invulling maakt daar nul van: dan verzin je periodes zonder spend.
+
+De audit noemt ook **numerieke kolommen die wel in het bestand staan maar niet in de spec**. Bekijk
+ze allemaal: een weggelaten verklarende factor blijft niet weg, hij wordt toegeschreven aan wat ermee
+samenhangt.
 
 ---
 
-## 4. Integrity
+## 3. Vorm
 
-| Finding | What it means | Response |
+* **Een volledige kalender.** Adstock rekent over opeenvolgende posities, dus een ontbrekende week
+  maakt de carryover stilletjes korter voor alles erna.
+* **Het opgegeven detailniveau klopt met de afstand tussen de datums.** Elke halfwaardetijd, `l_max`
+  en carryover-prior is in periodes uitgedrukt; een verkeerd detailniveau schaalt ze allemaal tegelijk
+  verkeerd.
+* **Geen dubbele sleutels.** Dubbele periodes tellen spend en target dubbel.
+* **Een rechthoekig panel.** Elke cel (geo, datum) moet bestaan. pymc-marketing en Meridian vullen
+  er geen in.
+
+`mmm_ai.data_prep.reindex_complete()` voegt ontbrekende cellen toe als **NaN, niet als nul**: wat ze
+betekenen is een beslissing, geen standaard.
+
+---
+
+## 4. Integriteit
+
+| Bevinding | Wat het betekent | Reactie |
 |---|---|---|
-| Missing spend | Usually genuinely zero | Fill with 0 |
-| Missing target | Period unusable | Drop the row; never fill a target |
-| Missing price/distribution | State persisted | Forward-fill |
-| Negative spend | A credit posted to the wrong period | Reallocate to the original period, do not clip |
-| Target outliers (|z| > 4) | A promotion, a stockout, an error, or a real spike | Explain each one before deciding |
-| Structural break | A relaunch, pricing change, pandemic, tracking migration | Indicator, split, or time-varying intercept |
-| Skewed target | Heavy tails | StudentT likelihood or a log link — not deletion |
+| Ontbrekende spend | Meestal echt nul | Vul in met 0 |
+| Ontbrekende target | Periode onbruikbaar | Verwijder de rij; vul een target nooit in |
+| Ontbrekende prijs/distributie | De toestand bleef hetzelfde | Vul vooruit in (forward-fill) |
+| Negatieve spend | Een creditnota in de verkeerde periode | Terugzetten naar de oorspronkelijke periode, niet afkappen |
+| Uitschieters in de target (\|z\| > 4) | Een actie, een voorraadtekort, een fout of een echte piek | Verklaar elk ervan voordat je beslist |
+| Structurele breuk | Herlancering, prijswijziging, pandemie, wissel van tracking | Indicator, opsplitsen, of een intercept die in de tijd varieert |
+| Scheve target | Zware staarten | StudentT-likelihood of een log-link, niet verwijderen |
 
-**Never blanket-`fillna(0)`.** Zeroing a missing target invents a period of no sales;
-zeroing a missing price invents a giveaway. `suggest_imputation(spec, df)` proposes a rule
-per column from the declared roles; review it before applying.
+**Nooit zomaar alles `fillna(0)`.** Een ontbrekende target op nul zetten verzint een periode zonder
+verkoop; een ontbrekende prijs op nul zetten verzint een weggeefactie. `suggest_imputation(spec, df)`
+stelt per kolom een regel voor op basis van de opgegeven rollen; bekijk die voordat je hem toepast.
 
-**Flag outliers, do not delete them.** A spike is a data point with an explanation
-attached. Deleting it discards both, and biases the model towards the ordinary — the
-regime a budget optimiser will push away from.
+**Markeer uitschieters, verwijder ze niet.** Een piek is een datapunt met een verklaring erbij.
+Verwijderen gooit beide weg, en trekt het model naar het gewone: precies de situatie waar een
+budgetoptimizer van weg zal duwen.
 
 ---
 
-## 5. Identifiability — the part that decides whether the answer means anything
+## 5. Onderscheidbaarheid: het deel dat bepaalt of het antwoord iets betekent
 
-### Collinearity
+### Collineariteit
 
-| Signal | Threshold | Consequence |
+| Signaal | Drempel | Gevolg |
 |---|---|---|
-| Pairwise correlation | \|r\| > 0.8 | The model cannot separate the two; the split is the prior's opinion |
-| VIF | > 5 warn, > 10 critical | Coefficient unstable; small data changes swing the ROAS |
+| Onderlinge correlatie | \|r\| > 0,8 | Het model kan de twee niet scheiden; de verdeling is de mening van de prior |
+| VIF | > 5 waarschuwing, > 10 kritiek | Coëfficiënt instabiel; kleine wijzigingen in de data laten de ROAS slingeren |
 
-**Collinearity is not a nuisance to be regularised away.** It means the information you
-need is not in the data. Options, in order:
+**Collineariteit is geen hinder die je weg-regulariseert.** Het betekent dat de informatie die je
+nodig hebt niet in de data zit. Opties, op volgorde:
 
-1. **Group** the channels that always move together and report one honest number.
-2. **Break the correlation** with deliberately different flighting, or geo variation.
-3. **Experiment** — the only way to create variation independent of the media plan.
-4. Widen the priors and say the split is an assumption.
+1. **Voeg** de kanalen die altijd samen bewegen **samen** en meld één eerlijk getal.
+2. **Doorbreek de samenhang** met bewust ander flightingpatroon, of met verschillen tussen regio's.
+3. **Experimenteer**: de enige manier om variatie te maken die los staat van het mediaplan.
+4. Maak de priors breder en zeg dat de verdeling een aanname is.
 
-### Flat and constant channels
+### Vlakke en constante kanalen
 
-A constant column is perfectly collinear with the intercept and carries no information at
-all. A near-constant one (CV < 0.15) is barely better: its coefficient is set by the prior,
-and the saturation curve near zero — which is exactly where a budget optimiser will look
-when it considers cutting the channel — is pure extrapolation.
+Een constante kolom valt helemaal samen met de intercept en bevat geen enkele informatie. Een bijna
+constante (CV < 0,15) is nauwelijks beter: de coëfficiënt wordt door de prior bepaald, en de
+saturation-curve bij nul, precies waar een budgetoptimizer kijkt als hij overweegt het kanaal te
+schrappen, is pure extrapolatie.
 
-Always-on channels (brand search, long-running affiliate) sit here permanently. They need
-an experiment, not a better model.
+Kanalen die altijd aan staan (brand search, langlopende affiliate) zitten hier permanent. Die hebben
+een experiment nodig, geen beter model.
 
-### Parameter budget
+### Parameterbudget
 
-The audit reports observations per parameter directly. Below 10, expect the priors to be
-doing most of the work; below 5, say so explicitly in the report.
-
----
-
-## 6. Signal
-
-**Does the target move?** CV below 0.05 means there is nothing for media to explain, and
-the model will return priors.
-
-**Lagged correlation.** The audit reports each channel's correlation with the target at lag
-0 and at its best lag. Two useful patterns:
-
-* Best correlation at a positive lag (spend leads the target) → make sure `l_max` reaches
-  that far. An upper-funnel channel looks uncorrelated at lag 0 and is easy to dismiss.
-* Best correlation at a *negative* lag (the target leads spend) → reverse causality.
-  Budgets set as a percentage of revenue, or bidding to a ROAS target, produce this. No
-  model setting fixes it; see `mmm-oorzaak-en-gevolg`.
-
-A negative contemporaneous correlation is usually a data problem — spend dated by invoice
-rather than delivery — before it is a media problem.
-
-**Seasonality.** Strength below 0.05 means Fourier terms will fit noise; reduce the order.
-Above 0.5 means seasonality and media compete hard for the same variance whenever campaigns
-are flighted seasonally, and named event flags do a better job than more Fourier modes.
+De audit meldt direct het aantal waarnemingen per parameter. Onder 10 doen de priors waarschijnlijk
+het meeste werk; onder 5 zeg je dat uitdrukkelijk in het rapport.
 
 ---
 
-## 7. Semantics — do the numbers mean what they claim?
+## 6. Signaal
 
-**Cost per exposure unit.** Divide spend by impressions per period. Real auction prices
-move; they do not move tenfold between the 5th and 95th percentile. A wild range means
-spend and delivery were joined on mismatched dates or a partially populated feed — a data
-bug the model will faithfully convert into a channel effect.
+**Beweegt de target?** Een CV onder 0,05 betekent dat er niets is wat media kunnen verklaren, en het
+model geeft de priors terug.
 
-Periods with spend but no exposure teach the model that the channel does nothing. Periods
-with exposure but no spend are free delivery, a make-good, or a broken join; if genuinely
-free, it is organic, and ROAS is undefined at zero cost.
+**Correlatie met vertraging.** De audit meldt per kanaal de correlatie met de target zonder
+vertraging en bij de beste vertraging. Twee nuttige patronen:
 
-**Confounder coverage.** The audit checks for price/promotion and distribution.
+* Beste correlatie bij een positieve vertraging (spend loopt voor op de target) → zorg dat `l_max` zo
+  ver reikt. Een kanaal hoog in de funnel lijkt zonder vertraging los te staan van de target en wordt
+  makkelijk afgeschreven.
+* Beste correlatie bij een *negatieve* vertraging (de target loopt voor op de spend) → omgekeerde
+  oorzaak. Budgetten als percentage van de omzet, of bieden op een ROAS-doel, geven dit. Geen
+  modelinstelling lost het op; zie `mmm-oorzaak-en-gevolg`.
 
-> Omitting price is the single most common cause of overstated media ROAS in retail and
-> CPG. Promotions and media are planned together, so the promotion's effect goes to
-> whatever ran alongside it.
+Een negatieve correlatie in dezelfde periode is meestal eerst een dataprobleem (spend gedateerd op
+factuur in plaats van levering), en pas daarna een mediaprobleem.
 
-**Experiment coverage.** Channels with no incrementality test rest on observational
-identification alone. That is not a blocking failure, but those channels deserve wider
-ranges in the report than the tested ones.
+**Seizoen.** Een sterkte onder 0,05 betekent dat Fourier-termen ruis fitten; verlaag de orde. Boven
+0,5 strijden seizoen en media hard om dezelfde variatie zodra campagnes met het seizoen meelopen, en
+benoemde vlaggen voor gebeurtenissen werken dan beter dan meer Fourier-termen.
 
 ---
 
-## 8. Reading the tier
+## 7. Betekenis: betekenen de getallen wat ze beweren?
 
-| Tier | Meaning | Do |
+**Kosten per eenheid blootstelling.** Deel spend door impressions per periode. Echte veilingprijzen
+bewegen; ze bewegen geen factor tien tussen het 5e en 95e percentiel. Een wild bereik betekent dat
+spend en levering op verkeerde datums zijn gekoppeld, of op een half gevulde feed: een datafout die
+het model trouw omzet in een kanaaleffect.
+
+Periodes met spend maar zonder blootstelling leren het model dat het kanaal niets doet. Periodes met
+blootstelling maar zonder spend zijn gratis levering, een compensatie of een kapotte koppeling; is het
+echt gratis, dan is het organisch, en bij nul kosten bestaat er geen ROAS.
+
+**Dekking van confounders.** De audit kijkt of prijs/acties en distributie erin zitten.
+
+> Prijs weglaten is de meest voorkomende oorzaak van een te hoge media-ROAS in retail en FMCG. Acties
+> en media worden samen gepland, dus het effect van de actie gaat naar wat ernaast liep.
+
+**Dekking met experimenten.** Kanalen zonder incrementaliteitstest rusten alleen op
+waarnemingsdata. Dat blokkeert niet, maar die kanalen verdienen in het rapport bredere marges dan de
+geteste.
+
+---
+
+## 8. Het oordeel lezen
+
+| Oordeel | Betekenis | Doe |
 |---|---|---|
-| **PASS** | No blocking errors, few warnings | Proceed; keep the warnings in the DS report |
-| **WARN** | No blockers, several warnings | Proceed with each warning decided and documented |
-| **FAIL** | Blocking errors | Fix them. A model on FAIL data is not a weaker model, it is a wrong one |
+| **PASS** | Geen blokkerende fouten, weinig waarschuwingen | Ga door; houd de waarschuwingen in het DS-rapport |
+| **WARN** | Geen blokkades, wel meerdere waarschuwingen | Ga door, met een vastgelegd besluit per waarschuwing |
+| **FAIL** | Blokkerende fouten | Los ze op. Een model op FAIL-data is geen zwakker model, het is een fout model |
 
-Blocking errors: missing required columns; non-numeric modelling columns; fewer than 52
-periods; duplicate keys; a non-rectangular panel; a constant channel; VIF > 10; negative
-spend; a granularity mismatch; a target that does not vary.
+Blokkerende fouten: verplichte kolommen ontbreken; niet-numerieke modelkolommen; minder dan 52
+periodes; dubbele sleutels; een niet-rechthoekig panel; een constant kanaal; VIF > 10; negatieve
+spend; een detailniveau dat niet klopt; een target die niet varieert.
 
 ---
 
-## 9. When the data cannot support an MMM
+## 9. Als de data geen MMM kan dragen
 
-Say so. The alternatives are better than a model nobody should act on:
+Zeg het. De alternatieven zijn beter dan een model waar niemand op zou moeten handelen:
 
-| Problem | Alternative |
+| Probleem | Alternatief |
 |---|---|
-| < 52 periods | Wait, or build a geo panel, or run experiments meanwhile |
-| One channel dominates spend entirely | Experiments on that channel; MMM adds little |
-| All channels perfectly correlated | Change the flighting deliberately for a quarter, then model |
-| No spend variation at all | Experiments only |
-| Target is not measured consistently | Fix measurement first; the model will fit the measurement change |
+| < 52 periodes | Wachten, een geo-panel bouwen, of intussen experimenten draaien |
+| Eén kanaal heeft vrijwel alle spend | Experimenten op dat kanaal; een MMM voegt weinig toe |
+| Alle kanalen lopen volledig gelijk op | Verander een kwartaal bewust het flightingpatroon, en modelleer daarna |
+| Helemaal geen variatie in spend | Alleen experimenten |
+| De target wordt niet consequent gemeten | Eerst de meting op orde; anders fit het model de meetwijziging |
 
-Delivering "the data cannot answer this, here is what would" in week two is a better
-outcome than delivering a confident wrong answer in week ten.
+In week twee zeggen "de data kan dit niet beantwoorden, dit zou wel helpen" is een betere uitkomst
+dan in week tien een zeker maar fout antwoord leveren.
 
 ---
 
-## 10. From audit to improvement plan
+## 10. Van audit naar verbeterplan
 
-The audit says what is wrong; the advisor says what to do about it, now and next time.
+De audit zegt wat er mis is; de adviseur zegt wat je eraan doet, nu en de volgende keer.
 
 ```python
 from mmm_ai.data_advisor import run_advisor
 tips = run_advisor(spec, findings, df=df)   # -> mmm-workspace/audit/data_quality_tips.md
 ```
 
-Each tip has **evidence** (from the audit), **why it matters**, **now** (fix for this model)
-and **going forward** (change to data collection). It also lists **better use of the
-dataset**: geo columns aggregated away, delivery metrics next to spend, unmodelled
-price or distribution columns. Present the critical tips first, then the opportunities,
-then offer the collection checklist to whoever owns the feeds.
+Elke tip heeft **bewijs** (uit de audit), **waarom het telt**, **nu** (oplossing voor dit model) en
+**voortaan** (verandering in de dataverzameling). Hij noemt ook **beter gebruik van de dataset**:
+geo-kolommen die zijn opgeteld, leveringsmaten naast spend, prijs- of distributiekolommen die niet
+worden gebruikt. Laat eerst de kritieke tips zien, dan de kansen, en bied daarna de checklist voor de
+dataverzameling aan wie de feeds beheert.
 
-The tips that pay off most across refreshes, whatever the audit says:
+De tips die over verversingen heen het meest opleveren, wat de audit ook zegt:
 
-- **One source per channel for spend and delivery**, on delivery date, not invoice date.
-- **Explicit zeros** for dark periods, so a blank always means missing.
-- **Archived raw exports** — platforms restate and delete history.
-- **A dated event log** — launches, price changes, outages, tracking changes.
-- **An experiment register** with lift, standard error, spend, dates and geos.
-- **Planned variation** — staggered flighting or geo splits, so channels stop moving together.
+- **Eén bron per kanaal voor spend en levering**, op leverdatum, niet op factuurdatum.
+- **Expliciete nullen** voor stille periodes, zodat een lege cel altijd "ontbreekt" betekent.
+- **Ruwe exports bewaren**: platforms passen historie aan en verwijderen die.
+- **Een logboek met datums**: lanceringen, prijswijzigingen, storingen, wijzigingen in tracking.
+- **Een register van experimenten** met lift, standaardfout, spend, datums en geo's.
+- **Geplande variatie**: gespreid flightingpatroon of geo-splitsingen, zodat kanalen niet meer samen
+  bewegen.
 
-Tips change scope (a geo panel, a new KPI, extra controls). Discuss them; never apply one
-to the data or spec without the user's agreement.
+Tips veranderen de opzet (een geo-panel, een nieuwe KPI, extra controls). Bespreek ze; pas er nooit
+een toe op de data of de spec zonder akkoord van de gebruiker.
 
 ---
 
-## Related skills
+## Verwante skills
 
-`mmm-dataset-bouwen` for building and fixing the dataset;
-`mmm-kanaaltypen` for what each column should be;
-`mmm-oorzaak-en-gevolg` for which variables belong at all;
-`mmm-validatie` for testing the model the data supports.
+`mmm-dataset-bouwen` voor het bouwen en repareren van de dataset;
+`mmm-kanaaltypen` voor wat elke kolom zou moeten zijn;
+`mmm-oorzaak-en-gevolg` voor welke variabelen er überhaupt in horen;
+`mmm-validatie` voor het testen van het model dat de data kan dragen.

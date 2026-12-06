@@ -1,41 +1,44 @@
 ---
-description: Fit the MMM on pymc-marketing and, optionally, Google Meridian (in its own environment). Every framework uses the same training window and holdout, and writes a framework-neutral results.json for /mmm-modellen-vergelijken, charts and budget scenarios.
+description: Fit het MMM met pymc-marketing en, als je wilt, Google Meridian (in een eigen omgeving). Elk framework gebruikt dezelfde trainingsperiode en holdout, en schrijft een results.json die voor elk framework hetzelfde is, voor /mmm-modellen-vergelijken, grafieken en budgetscenario's.
 ---
 
-# MMM Fit
+# MMM doorrekenen (fit)
 
-Run the full fit pipeline: build → prior predictive check → lift-test calibration → MCMC → posterior predictive → save.
+Draai de hele fit-pipeline: bouwen → prior predictive check → kalibratie met lift tests → MCMC →
+posterior predictive → opslaan.
 
-## Steps
+## Stappen
 
-1. Check `./mmm-workspace/spec.yaml` and `./mmm-workspace/priors/model_config.json` exist.
+1. Controleer of `./mmm-workspace/spec.yaml` en `./mmm-workspace/priors/model_config.json` bestaan.
 
-2. Ask which frameworks to fit: **pymc-marketing** (default), **Meridian**, or **both** (needed
-   for `/mmm-modellen-vergelijken`). Meridian needs `.venv-meridian` (`/mmm-omgeving-inrichten`, profile `meridian`).
-   Every framework holds out the same trailing periods (`holdout="auto"`, about a quarter of a
-   year, or `spec.validation` dates) so their forecast errors compare.
+2. Vraag welke frameworks je fit: **pymc-marketing** (standaard), **Meridian**, of **beide** (nodig
+   voor `/mmm-modellen-vergelijken`). Meridian heeft `.venv-meridian` nodig
+   (`/mmm-omgeving-inrichten`, profiel `meridian`). Elk framework houdt dezelfde laatste periodes
+   apart (`holdout="auto"`, ongeveer een kwartaal, of de datums in `spec.validation`), zodat hun
+   voorspelfouten te vergelijken zijn.
 
-3. Ask the user: "Which sampling profile? `quick` (500 draws / 1000 tune / 4 chains) for
-   iteration, or `final` (2000 / 3000 / 4 at target_accept 0.97) for anything that will
-   move budget. Default: quick."
+3. Vraag de gebruiker: "Welk sampling-profiel? `quick` (500 draws / 1000 tune / 4 chains) om te
+   verkennen, of `final` (2000 / 3000 / 4 bij target_accept 0.97) voor alles waarmee budget gaat
+   verschuiven. Standaard: quick."
 
-3b. **Check the compute first** (always, before every fit; read-only, takes a second):
+3b. **Controleer eerst de rekenkracht** (altijd, vóór elke fit; alleen-lezen, duurt een seconde):
    ```bash
    python3 -I lib/mmm_ai/rekenkracht.py check --profiel PROFILE --runs N
    ```
-   (`--runs` = how many fits in a row, e.g. variants x CV folds.) Act on the verdict:
-   - `hier` → run it as below.
-   - `achtergrond` → run it in the background (it takes longer than a command may run in the
-     foreground) and tell the user beforehand, in one sentence, how many minutes to expect.
-   - `modal` → do not start it here. Tell the user clearly, in plain words, that this session
-     has too little compute for this model and why (time, memory or disk), and recommend Modal:
-     `/mmm-modal-inrichten` once, then
-     `uvx --from modal modal run scripts/modal_fit.py --profiel PROFILE`. Offer the alternatives
-     in one sentence (a lighter profile, fewer runs, fewer regions). When Modal is already set
-     up (`projecten.py instellingen` shows `modal_ingericht_op`), go straight to the Modal run
-     after the user agrees.
+   (`--runs` = hoeveel fits achter elkaar, bijvoorbeeld varianten x CV-folds.) Handel naar het
+   oordeel:
+   - `hier` → draai het zoals hieronder.
+   - `achtergrond` → draai het op de achtergrond (het duurt langer dan een commando op de
+     voorgrond mag draaien) en zeg de gebruiker vooraf in één zin hoeveel minuten het duurt.
+   - `modal` → start het hier niet. Zeg de gebruiker duidelijk, in gewone woorden, dat deze sessie
+     te weinig rekenkracht heeft voor dit model en waarom (tijd, geheugen of schijf), en raad
+     Modal aan: eenmalig `/mmm-modal-inrichten`, daarna
+     `uvx --from modal modal run scripts/modal_fit.py --profiel PROFILE`. Noem in één zin de
+     alternatieven (een lichter profiel, minder runs, minder regio's). Is Modal al ingericht
+     (`projecten.py instellingen` toont `modal_ingericht_op`), ga dan na akkoord van de gebruiker
+     direct naar de Modal-run.
 
-4. Run the pymc-marketing fit:
+4. Draai de fit met pymc-marketing:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
@@ -78,10 +81,11 @@ Run the full fit pipeline: build → prior predictive check → lift-test calibr
    print(f"Results: {metrics.get('results_path') or metrics.get('results_error')}")
    EOF
    ```
+   Vervang `QUICK_OR_FINAL` door de keuze van de gebruiker.
 
-5. If Meridian was chosen, run it as a separate process in its own environment. Map the
-   profile: quick → `--chains 4 --adapt 500 --burnin 500 --keep 500`; final → `--keep 1000`
-   with `--adapt 1000 --burnin 1000`.
+5. Is Meridian gekozen, draai het dan als apart proces in een eigen omgeving. Vertaal het profiel:
+   quick → `--chains 4 --adapt 500 --burnin 500 --keep 500`; final → `--keep 1000` met
+   `--adapt 1000 --burnin 1000`.
    ```bash
    MER="${MMM_MERIDIAN_PYTHON:-.venv-meridian/bin/python}"
    [ -x "$MER" ] || { echo "No Meridian environment. Run /mmm-omgeving-inrichten with profile meridian."; exit 1; }
@@ -90,24 +94,24 @@ Run the full fit pipeline: build → prior predictive check → lift-test calibr
        --spec mmm-workspace/spec.yaml --run-id "$RUN_ID" --holdout auto \
        --chains 4 --adapt 500 --burnin 500 --keep 500
    ```
-   Meridian runs with its default ROI priors; say so when presenting its numbers.
-   Replace `QUICK_OR_FINAL` with the user's choice.
+   Meridian draait met zijn standaard ROI-priors; zeg dat als je de getallen ervan laat zien.
 
-6. After fit completes:
-   - Read and display `./mmm-workspace/runs/<run-id>/metrics.json`
-   - Run `/mmm-model-controleren` automatically (or tell the user to run it)
+6. Als de fit klaar is:
+   - Lees `./mmm-workspace/runs/<run-id>/metrics.json` en laat het zien
+   - Draai automatisch `/mmm-model-controleren` (of zeg de gebruiker dat te doen)
 
-7. If the fit fails or warns:
-   - **Divergences** → raise `target_accept`; if they persist the geometry is the problem,
-     usually a channel with almost no spend variation. That is a specification fix.
-   - **Low ESS** → more draws.
-   - **Killed, out of memory, or out of time** → classify it:
+7. Mislukt de fit of geeft hij waarschuwingen:
+   - **Divergences** → verhoog `target_accept`; blijven ze, dan is de geometrie het probleem,
+     meestal een kanaal met bijna geen variatie in spend. Dat los je op in de specificatie.
+   - **Lage ESS** → meer draws.
+   - **Afgebroken, geheugen vol of tijd op** → laat het indelen:
      `python3 -I lib/mmm_ai/rekenkracht.py na-fout --exit-code CODE --log LOGFILE`.
-     If it says `"modal": true`, recommend Modal exactly as in step 3b; otherwise it is not a
-     compute problem and Modal will not help.
-   - **`ValueError: cannot write NetCDF files`** → `pip install h5netcdf`. The model fitted
-     fine; only the save failed.
+     Zegt het `"modal": true`, raad Modal dan aan precies zoals in stap 3b; anders is het geen
+     probleem van rekenkracht en helpt Modal niet.
+   - **`ValueError: cannot write NetCDF files`** → `pip install h5netcdf`. Het model is goed
+     gefit; alleen het opslaan mislukte.
 
-8. Report the prior predictive result even when the fit succeeds. Coverage below ~0.8 means
-   the priors assign little probability to what actually happened; a band more than ~10x
-   the data range means they are so vague the sampler will waste its time.
+8. Meld de uitkomst van de prior predictive check, ook als de fit slaagt. Een dekking onder
+   ongeveer 0.8 betekent dat de priors weinig kans geven aan wat er echt gebeurde; een band die
+   meer dan ongeveer 10x zo breed is als de data, betekent dat ze zo vaag zijn dat de sampler zijn
+   tijd verspilt.

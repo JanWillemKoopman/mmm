@@ -1,22 +1,23 @@
 ---
-description: Reconcile modelled media spend against the finance ledger, classify the shape of any disagreement, and produce the variance report needed before results are presented.
+description: Stem de gemodelleerde mediaspend af met het grootboek van finance, benoem de vorm van elk verschil, en maak het verschillenrapport dat nodig is voordat uitkomsten worden gepresenteerd.
 ---
 
-# MMM Reconcile
+# MMM: bestedingen afstemmen
 
-Platform exports and the general ledger always disagree. The **shape** of the disagreement
-is the diagnosis.
+Platformexports en het grootboek zijn het nooit eens. De **vorm** van het verschil is de
+diagnose.
 
-A model whose media numbers finance does not recognise will not survive its first review
-with the CFO, and it should not: if the model cannot account for the money, its ROAS is
-measuring something other than the money.
+Een model met mediabedragen die finance niet herkent, overleeft de eerste review met de CFO
+niet, en terecht: als het model het geld niet kan verantwoorden, meet zijn ROAS iets anders dan
+het geld.
 
-## Steps
+## Stappen
 
-1. Get the finance extract: media cost by period, on the same basis the model will use.
-   Ask explicitly whether it is gross or net of agency fees, ad serving and tax.
+1. Haal het overzicht van finance op: mediakosten per periode, op dezelfde basis die het model
+   gaat gebruiken. Vraag uitdrukkelijk of het bruto of netto is van bureaufees, ad serving en
+   belasting.
 
-2. Reconcile:
+2. Stem af:
 
    ```bash
    PLUGIN_ROOT="$(git rev-parse --show-toplevel)"
@@ -54,21 +55,22 @@ measuring something other than the money.
    PY
    ```
 
-3. Interpret the pattern with the user:
+3. Leg het patroon samen met de gebruiker uit:
 
-   | Pattern | Usual cause | Next step |
+   | Patroon | Gebruikelijke oorzaak | Volgende stap |
    |---|---|---|
-   | `aligned` | — | Get sign-off and move on |
-   | `constant_shortfall` | Agency fees, ad serving, VAT in the ledger only | Decide gross or net deliberately; use the same basis in the reported ROAS |
-   | `constant_excess` | Double counting, or a currency/tax basis difference | Find the campaigns counted twice |
-   | `drifting` | A channel added mid-window and never mapped | Find where the drift starts; look at what launched |
-   | `timing_shift` | Platform reports delivery, ledger reports invoice | Reconcile on delivery date — this one corrupts carryover directly |
-   | `isolated_spikes` | Rebates, credits, make-goods | Identify each; do not smooth them away |
-   | `unstructured` | The sources are not measuring the same thing | Re-check the join keys before anything else |
+   | `aligned` | — | Akkoord halen en door |
+   | `constant_shortfall` | Bureaufees, ad serving, btw alleen in het grootboek | Kies bewust bruto of netto; gebruik dezelfde basis in de gemelde ROAS |
+   | `constant_excess` | Dubbeltelling, of verschil in valuta- of belastingbasis | Zoek de campagnes die dubbel zijn geteld |
+   | `drifting` | Een kanaal dat halverwege is toegevoegd en nooit is ingedeeld | Zoek waar de afwijking begint; kijk wat toen startte |
+   | `timing_shift` | Het platform meldt de uitzending, het grootboek de factuur | Stem af op uitzenddatum: deze maakt carryover direct kapot |
+   | `isolated_spikes` | Kortingen, creditnota's, compensaties | Benoem ze een voor een; strijk ze niet glad |
+   | `unstructured` | De bronnen meten niet hetzelfde | Controleer eerst de koppelsleutels opnieuw |
 
-4. Note that `timing_shift` can pass on totals while failing on periods. That is worse for
-   an MMM than a level difference, not better — the totals are right and the periods are
-   wrong, which corrupts carryover estimation directly.
+4. Let op: `timing_shift` kan op totalen slagen en per periode zakken. Dat is voor een MMM erger
+   dan een verschil in niveau, niet beter: de totalen kloppen en de periodes niet, en dat maakt
+   de schatting van carryover direct kapot.
 
-5. **Get sign-off before the model is built**, not when the results are presented. Record
-   who signed off and on what basis in `mmm-workspace/discovery/reconciliation.md`.
+5. **Haal akkoord voordat het model wordt gebouwd**, niet pas als de uitkomsten worden
+   gepresenteerd. Leg in `mmm-workspace/discovery/reconciliation.md` vast wie akkoord gaf en op
+   welke basis.

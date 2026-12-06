@@ -1,35 +1,35 @@
 ---
 name: mmm-pymc-marketing-naslag
 description: |
-  Exact pymc-marketing API reference for MMM code, verified against v1.1.0. Use when writing or reviewing pymc-marketing code, checking constructor signatures, method names, return types, import paths, or plotting/evaluation/optimisation calls. Also use when migrating 0.x code to 1.x, debugging ImportError or AttributeError from pymc-marketing, or working with ArviZ 1.x DataTree inference data.
+  Exacte API-naslag van pymc-marketing voor MMM-code, gecontroleerd tegen v1.1.0. Gebruik bij het schrijven of beoordelen van pymc-marketing-code, het controleren van signaturen van constructors, namen van methodes, return types, importpaden, of aanroepen voor grafieken, evaluatie en optimalisatie. Gebruik ook bij het overzetten van 0.x-code naar 1.x, het debuggen van een ImportError of AttributeError uit pymc-marketing, of het werken met inference data als DataTree in ArviZ 1.x.
 ---
 
-# pymc-marketing API Reference (verified against v1.1.0)
+# API-naslag pymc-marketing (gecontroleerd tegen v1.1.0)
 
-> **mmm_ai:** written for an older release (1.1.0). This repository pins pymc-marketing `1.5.0` with PyMC `6.4.0`, ArviZ `1.3.0`, pymc-extras `0.16.0` (see `requirements-lock.txt`). Verify signatures with `inspect.signature()` / `help()` in `.venv-mmm` before relying on an example here.
+> **mmm_ai:** geschreven voor een oudere versie (1.1.0). Deze repository gebruikt pymc-marketing `1.5.0` met PyMC `6.4.0`, ArviZ `1.3.0`, pymc-extras `0.16.0` (zie `requirements-lock.txt`). Controleer signaturen met `inspect.signature()` / `help()` in `.venv-mmm` voordat je op een voorbeeld hier vertrouwt.
 
-**1.0 was a breaking release.** If you learned this library before August 2026, most
-of what you remember about imports, inference data and budget optimisation is wrong.
-Check §1 before writing a line.
+**1.0 was een versie die oude code breekt.** Heb je deze library vóór augustus 2026 geleerd, dan klopt
+het meeste wat je je herinnert over imports, inference data en budgetoptimalisatie niet meer. Lees §1
+voordat je één regel schrijft.
 
-Environment as of v1.1.0: Python >= 3.12, PyMC 6.2+, PyTensor 3.2+, ArviZ 1.2+,
-NumPy 2.x, pymc-extras 0.14+.
+Omgeving bij v1.1.0: Python >= 3.12, PyMC 6.2+, PyTensor 3.2+, ArviZ 1.2+, NumPy 2.x,
+pymc-extras 0.14+.
 
 ---
 
-## 1. What changed in 1.0 (read this first)
+## 1. Wat er in 1.0 veranderde (lees dit eerst)
 
-| Concern | 0.x | 1.x |
+| Onderwerp | 0.x | 1.x |
 |---|---|---|
 | Import | `from pymc_marketing.mmm.multidimensional import MMM` | `from pymc_marketing.mmm import MMM` |
-| Legacy class | `pymc_marketing.mmm.MMM` (old single-dim) | **removed** |
-| `multidimensional` module | canonical | **deprecated shim**, emits `FutureWarning` |
+| Oude klasse | `pymc_marketing.mmm.MMM` (oude, één dimensie) | **verwijderd** |
+| Module `multidimensional` | de standaard | **verouderd doorgeefluik**, geeft `FutureWarning` |
 | Inference data | `arviz.InferenceData` | `xarray.DataTree` |
-| Budget optimiser wrapper | `MultiDimensionalBudgetOptimizerWrapper` | `BudgetOptimizerWrapper`, or just `mmm.budget_optimizer(...)` |
-| `allocate_budget` return | tuple | `BudgetOptimizationResult` (changed again in 1.1) |
-| `az.waic` | available | **removed from ArviZ** — use `az.loo` |
-| `az.summary(hdi_prob=)` | `hdi_prob` | `ci_prob`; default interval is ETI-89, columns `eti89_lb`/`eti89_ub` |
-| Model deprecated prior module | `pymc_marketing.prior` | removed — use `pymc_extras.prior` |
+| Wrapper voor de budgetoptimizer | `MultiDimensionalBudgetOptimizerWrapper` | `BudgetOptimizerWrapper`, of gewoon `mmm.budget_optimizer(...)` |
+| Return van `allocate_budget` | tuple | `BudgetOptimizationResult` (opnieuw veranderd in 1.1) |
+| `az.waic` | beschikbaar | **verwijderd uit ArviZ**: gebruik `az.loo` |
+| `az.summary(hdi_prob=)` | `hdi_prob` | `ci_prob`; standaardinterval is ETI-89, kolommen `eti89_lb`/`eti89_ub` |
+| Verouderde prior-module | `pymc_marketing.prior` | verwijderd: gebruik `pymc_extras.prior` |
 
 ```python
 # CORRECT for 1.x
@@ -42,48 +42,48 @@ from pymc_marketing.mmm.multidimensional import MMM
 
 ---
 
-## 2. Top-level exports
+## 2. Wat de package exporteert
 
 `from pymc_marketing.mmm import ...`
 
-**Core** — `MMM`, `MMMBuilder`, `MMMPlotSuiteFacade`
+**Kern**: `MMM`, `MMMBuilder`, `MMMPlotSuiteFacade`
 
-**Adstock** — `GeometricAdstock`, `DelayedAdstock`, `WeibullCDFAdstock`,
+**Adstock**: `GeometricAdstock`, `DelayedAdstock`, `WeibullCDFAdstock`,
 `WeibullPDFAdstock`, `BinomialAdstock`, `NoAdstock`, `AdstockTransformation`
 
-**Saturation** — `LogisticSaturation`, `InverseScaledLogisticSaturation`,
+**Saturation**: `LogisticSaturation`, `InverseScaledLogisticSaturation`,
 `HillSaturation`, `HillSaturationSigmoid`, `MichaelisMentenSaturation`,
 `TanhSaturation`, `TanhSaturationBaselined`, `RootSaturation`, `LogSaturation`,
 `NoSaturation`, `SaturationTransformation`
 
-**Per-channel structure** — `MediaTransformation`, `MediaConfig`, `MediaConfigList`
+**Opbouw per kanaal**: `MediaTransformation`, `MediaConfig`, `MediaConfigList`
 
-**Time components** — `LinearTrend`, `YearlyFourier`, `MonthlyFourier`,
+**Tijdsonderdelen**: `LinearTrend`, `YearlyFourier`, `MonthlyFourier`,
 `WeeklyFourier`, `HSGP`, `HSGPPeriodic`, `SoftPlusHSGP`, `CovFunc`,
 `PeriodicCovFunc`, `approx_hsgp_hyperparams`
 
-**Scaling** — `Scaling`, `FixedScaling`, `DataDerivedScaling`, `VariableScaling`
+**Schalen**: `Scaling`, `FixedScaling`, `DataDerivedScaling`, `VariableScaling`
 
-**Effects** — `MediaMuEffect`, `ControlMuEffect`, `DataVarMuEffect`
+**Effecten**: `MediaMuEffect`, `ControlMuEffect`, `DataVarMuEffect`
 
-**Analysis** — `Incrementality`, `IncrementalitySpec`, `SensitivityAnalysis`,
+**Analyse**: `Incrementality`, `IncrementalitySpec`, `SensitivityAnalysis`,
 `TimeSliceCrossValidator`, `TimeSliceCrossValidationResult`
 
-**Optimisation** — `BudgetOptimizer`, `BudgetOptimizerWrapper`,
+**Optimalisatie**: `BudgetOptimizer`, `BudgetOptimizerWrapper`,
 `BudgetOptimizationResult`, `OptimizationVariable`, `OptimizationVariables`
 
-**Utilities** — `merge_inference_data`, `merge_models_and_idata`,
+**Hulpmiddelen**: `merge_inference_data`, `merge_models_and_idata`,
 `FancyLinearRegression`
 
-Submodules worth knowing: `causal`, `counterfactual`, `decomposition`, `events`,
+Submodules die het kennen waard zijn: `causal`, `counterfactual`, `decomposition`, `events`,
 `incrementality`, `lift_test`, `spend_reach`, `builders`, `summary`, `evaluation`,
 `time_slice_cross_validation`.
 
 ---
 
-## 3. `MMM` constructor
+## 3. De constructor van `MMM`
 
-Keyword-only. Every argument below is verified against the 1.1.0 signature.
+Alleen met trefwoorden. Elk argument hieronder is gecontroleerd tegen de signatuur van 1.1.0.
 
 ```python
 MMM(
@@ -110,19 +110,18 @@ MMM(
 )
 ```
 
-Three arguments people get wrong:
+Drie argumenten die mensen fout doen:
 
-* **`dims` is a tuple.** `dims="geo"` iterates the string into `('g','e','o')`.
-  Write `dims=("geo",)`.
-* **`link="log"`** switches to a multiplicative model with a LogNormal likelihood.
-  Components then combine on the log scale, so a single component has no standalone
-  additive contribution — use `compute_counterfactual_contributions_dataset()`, not
-  `channel_contribution * target_scale`.
-* **`cost_per_unit`** converts non-spend channel inputs (impressions, GRPs) into money
-  so ROAS and the optimiser stay in currency. Wide DataFrame indexed by
-  `(date, *dims)`, columns are channel names; missing channels default to 1.0.
+* **`dims` is een tuple.** `dims="geo"` loopt de tekst langs als `('g','e','o')`. Schrijf
+  `dims=("geo",)`.
+* **`link="log"`** schakelt over naar een vermenigvuldigend model met een LogNormal-likelihood.
+  Onderdelen combineren dan op de log-schaal, dus één onderdeel heeft geen losse optelbare bijdrage:
+  gebruik `compute_counterfactual_contributions_dataset()`, niet `channel_contribution * target_scale`.
+* **`cost_per_unit`** zet kanaalinvoer die geen spend is (impressions, GRP's) om naar geld, zodat ROAS
+  en de optimizer in valuta blijven. Een brede DataFrame met index `(date, *dims)`, met kanaalnamen als
+  kolommen; ontbrekende kanalen krijgen standaard 1,0.
 
-### Default `model_config`
+### Standaard `model_config`
 
 ```python
 {
@@ -140,7 +139,7 @@ Three arguments people get wrong:
 
 ---
 
-## 4. Transformations
+## 4. Transformaties
 
 ### Adstock
 
@@ -155,50 +154,48 @@ GeometricAdstock(
 )
 ```
 
-| Class | Parameters | Shape | Use for |
+| Klasse | Parameters | Vorm | Gebruik voor |
 |---|---|---|---|
-| `GeometricAdstock` | `alpha` ~ Beta(1,3) | Monotone decay from t=0 | Digital, search, social |
-| `DelayedAdstock` | `alpha`, `theta` ~ HalfNormal(1) | Peak at lag `theta`, then decay | TV, print, direct mail, cinema |
-| `WeibullCDFAdstock` | `lam`, `k` | Flexible S-shaped accumulation | When the shape is genuinely unknown |
-| `WeibullPDFAdstock` | `lam` ~ Gamma(mu=2,σ=1), `k` ~ Gamma(mu=3,σ=1) | Flexible peak-and-decay | Same, with a delayed peak |
-| `BinomialAdstock` | `alpha` | Bounded-support decay | Meridian parity |
-| `NoAdstock` | — | Instant, no carryover | Price, distribution, promotions |
+| `GeometricAdstock` | `alpha` ~ Beta(1,3) | Gelijkmatig verval vanaf t=0 | Digitaal, search, social |
+| `DelayedAdstock` | `alpha`, `theta` ~ HalfNormal(1) | Piek bij vertraging `theta`, dan verval | TV, print, direct mail, bioscoop |
+| `WeibullCDFAdstock` | `lam`, `k` | Flexibele S-vormige opbouw | Als de vorm echt onbekend is |
+| `WeibullPDFAdstock` | `lam` ~ Gamma(mu=2,σ=1), `k` ~ Gamma(mu=3,σ=1) | Flexibele piek en verval | Hetzelfde, met een uitgestelde piek |
+| `BinomialAdstock` | `alpha` | Verval met begrensd bereik | Gelijk aan Meridian |
+| `NoAdstock` | — | Direct, geen carryover | Prijs, distributie, acties |
 
-**Half-life parameterisation (new in 1.1)** — `parametrization="halflife"` reparameterises
-`GeometricAdstock`/`DelayedAdstock` so the sampled parameter is the half-life in periods
-rather than a decay rate. Prefer it when a stakeholder has to read the posterior: "half
-the TV effect is gone after 3.4 weeks" is a claim a marketer can challenge; `alpha=0.82`
-is not. The relationship is `alpha = 0.5 ** (1 / halflife)`.
+**Halfwaardetijd als parameter (nieuw in 1.1)**: `parametrization="halflife"` herschrijft
+`GeometricAdstock`/`DelayedAdstock` zo dat de gesamplede parameter de halfwaardetijd in periodes is in
+plaats van een vervalsnelheid. Kies dit als een stakeholder de posterior moet lezen: "de helft van het
+TV-effect is na 3,4 week weg" is een bewering die een marketeer kan aanvechten; `alpha=0.82` niet. Het
+verband is `alpha = 0.5 ** (1 / halflife)`.
 
-**Choosing `l_max`** — set it so the truncated tail is negligible:
-`l_max >= ceil(log(0.05) / log(alpha))` keeps 95% of the impulse. Too small and the
-decay parameter is biased downwards, because the model cannot express the tail it
-truncated.
+**`l_max` kiezen**: zet hem zo dat de afgekapte staart verwaarloosbaar is:
+`l_max >= ceil(log(0.05) / log(alpha))` houdt 95% van de impuls. Te klein, en de vervalparameter wordt
+omlaag getrokken, omdat het model de staart die het afkapte niet kan uitdrukken.
 
 ### Saturation
 
-| Class | Parameters | Shape |
+| Klasse | Parameters | Vorm |
 |---|---|---|
-| `LogisticSaturation` | `lam`, `beta` | `beta * (1 - exp(-lam*x))`, concave from zero |
-| `InverseScaledLogisticSaturation` | `lam`, `beta` | Same curve, `lam` is the **half-saturation point** — far easier to set a prior on |
-| `HillSaturation` | `slope`, `kappa`, `beta` | S-curve; `slope > 1` gives a threshold |
-| `HillSaturationSigmoid` | `sigma`, `beta`, `lam` | Sigmoid parameterisation |
-| `MichaelisMentenSaturation` | `alpha`, `lam` | `alpha*x/(lam+x)`; `alpha` = asymptote |
-| `TanhSaturationBaselined` | `x0`, `gain`, `r`, `beta` | Anchored at a reference spend |
-| `RootSaturation` | `alpha`, `beta` | Power curve |
-| `LogSaturation` | `beta` | `beta*log(1+x)`, never saturates fully |
-| `NoSaturation` | — | Linear |
+| `LogisticSaturation` | `lam`, `beta` | `beta * (1 - exp(-lam*x))`, hol vanaf nul |
+| `InverseScaledLogisticSaturation` | `lam`, `beta` | Dezelfde curve, `lam` is het **punt van halve verzadiging**: veel makkelijker om een prior op te zetten |
+| `HillSaturation` | `slope`, `kappa`, `beta` | S-curve; `slope > 1` geeft een drempel |
+| `HillSaturationSigmoid` | `sigma`, `beta`, `lam` | Sigmoïde vorm |
+| `MichaelisMentenSaturation` | `alpha`, `lam` | `alpha*x/(lam+x)`; `alpha` = asymptoot |
+| `TanhSaturationBaselined` | `x0`, `gain`, `r`, `beta` | Verankerd aan een referentiespend |
+| `RootSaturation` | `alpha`, `beta` | Machtscurve |
+| `LogSaturation` | `beta` | `beta*log(1+x)`, verzadigt nooit helemaal |
+| `NoSaturation` | — | Lineair |
 
-Concave-from-zero (Logistic, Michaelis-Menten) says the first pound is the most
-productive. S-shaped (Hill with `slope > 1`) says there is a minimum effective dose
-below which nothing happens. That is a real phenomenon for broad-reach media, but it
-is very hard to identify without spend near zero — do not choose Hill for its
-flexibility, choose it because you have data in the threshold region.
+Hol vanaf nul (Logistic, Michaelis-Menten) zegt dat de eerste euro het meest oplevert. S-vormig (Hill
+met `slope > 1`) zegt dat er een minimale werkzame dosis is waaronder niets gebeurt. Dat bestaat echt
+bij media met breed bereik, maar het is heel moeilijk aan te wijzen zonder spend bij nul: kies Hill
+niet om de flexibiliteit, kies het omdat je data in het drempelgebied hebt.
 
-### Per-channel transformations
+### Transformaties per kanaal
 
-`MMM(adstock=..., saturation=...)` applies **one** pair to every channel. For genuinely
-different behaviour per channel:
+`MMM(adstock=..., saturation=...)` past **één** paar toe op elk kanaal. Voor echt ander gedrag per
+kanaal:
 
 ```python
 from pymc_marketing.mmm import (
@@ -220,13 +217,13 @@ media = MediaConfigList([
 ])
 ```
 
-This changes variable names (they take the config `name` as a prefix), so downstream
-helpers keyed on `adstock_alpha` need updating. Weigh that against a shared `l_max` set
-to the widest requirement, which costs compute but not correctness.
+Dit verandert de namen van variabelen (ze krijgen de `name` van de config als voorvoegsel), dus
+hulpfuncties die op `adstock_alpha` zoeken moeten worden aangepast. Weeg dat af tegen één gedeelde
+`l_max` op de grootste behoefte: dat kost rekentijd, maar geen juistheid.
 
 ---
 
-## 5. Fitting
+## 5. Fitten
 
 ```python
 mmm.build_model(X, y)                      # explicit build, needed before lift tests
@@ -242,13 +239,13 @@ idata = mmm.fit(
 )                              # returns xr.DataTree
 ```
 
-* `X` must contain the date column, every channel column, every control column, and
-  one categorical column per entry in `dims`.
-* **`y` must be a Series named exactly `target_column`.** A mismatch fails deep inside
-  model building with an unhelpful error.
-* `method="map"` gives a point estimate in seconds — useful for a smoke test of the
-  pipeline, useless for a decision, because it has no uncertainty.
-* `approximate_fit(...)` exists for variational fitting on large panels.
+* `X` moet de datumkolom bevatten, elke kanaalkolom, elke controlkolom, en één categorische kolom per
+  item in `dims`.
+* **`y` moet een Series zijn met precies de naam `target_column`.** Klopt dat niet, dan faalt het diep
+  in de modelbouw met een onbehulpzame fout.
+* `method="map"` geeft in seconden een puntschatting: nuttig om de pijplijn snel te testen, nutteloos
+  voor een beslissing, omdat er geen onzekerheid in zit.
+* `approximate_fit(...)` bestaat voor variationeel fitten op grote panels.
 
 ### Posterior predictive
 
@@ -261,49 +258,49 @@ pp = mmm.sample_posterior_predictive(
 # -> xr.Dataset, var named after target_column, dims (date, sample)
 ```
 
-**The returned values are normalised.** Multiply by `target_scale` before computing
-any metric or showing any chart:
+**De teruggegeven waarden zijn genormaliseerd.** Vermenigvuldig met `target_scale` voordat je een maat
+berekent of een grafiek laat zien:
 
 ```python
 scale = float(mmm.get_scales_as_xarray()["target_scale"])
 y_hat = pp["y"] * scale
 ```
 
-### Inference data layout (`xr.DataTree`)
+### Indeling van de inference data (`xr.DataTree`)
 
-Groups after a full run: `posterior`, `posterior_predictive`, `prior`,
-`prior_predictive`, `sample_stats`, `observed_data`, `constant_data`, `fit_data`.
+Groepen na een volledige run: `posterior`, `posterior_predictive`, `prior`, `prior_predictive`,
+`sample_stats`, `observed_data`, `constant_data`, `fit_data`.
 
-Posterior variables in a standard fit:
+Posterior-variabelen in een standaardfit:
 `adstock_alpha`, `saturation_lam`, `saturation_beta`, `intercept_contribution`,
 `channel_contribution`, `fourier_contribution`, `yearly_seasonality_contribution`,
 `gamma_fourier`, `y_sigma`, `total_media_contribution_original_scale`.
 
 `constant_data`: `channel_data`, `channel_scale`, `target_data`, `target_scale`, `dayofyear`.
 
-Note the names: it is `intercept_contribution`, not `intercept`, and the likelihood
-sigma is `<target>_sigma`.
+Let op de namen: het is `intercept_contribution`, niet `intercept`, en de sigma van de likelihood heet
+`<target>_sigma`.
 
 ```python
 idata["posterior"]["channel_contribution"]     # dims (chain, draw, date, channel), normalised
 list(idata.children)                            # group names
 ```
 
-### Persistence
+### Opslaan
 
 ```python
 mmm.save("model.nc")          # needs h5netcdf or netCDF4 installed
 mmm2 = MMM.load("model.nc")
 ```
 
-`DataTree.to_netcdf` has no writer without one of those packages, and the error appears
-only at save time — after the sampling you just paid for. Install it up front.
+`DataTree.to_netcdf` heeft zonder een van die packages geen schrijver, en de fout verschijnt pas bij het
+opslaan: na het samplen waarvoor je net hebt betaald. Installeer het vooraf.
 
 ---
 
-## 6. Calibration with experiments
+## 6. Kalibreren met experimenten
 
-The single highest-value API in the library. Build the model first.
+De waardevolste API van de library. Bouw eerst het model.
 
 ```python
 mmm.build_model(X, y)
@@ -314,11 +311,11 @@ df_lift = pd.DataFrame([
 mmm.add_lift_test_measurements(df_lift, dist=pmd.Gamma, name="lift_measurements")
 ```
 
-It conditions `saturation(x + delta_x) - saturation(x)` on the measured `delta_y` with
-uncertainty `sigma`, i.e. it pins the response curve at a point somebody actually
-measured. Call it more than once and pass a distinct `name` each time.
+Het legt `saturation(x + delta_x) - saturation(x)` vast op de gemeten `delta_y` met onzekerheid
+`sigma`: het pint de responscurve vast op een punt dat iemand echt heeft gemeten. Roep het vaker aan en
+geef elke keer een andere `name` mee.
 
-ROAS / cost-per-target calibration:
+Kalibreren op ROAS of kosten per target:
 
 ```python
 mmm.add_cost_per_target_calibration(
@@ -331,21 +328,21 @@ mmm.add_cost_per_target_calibration(
 )
 ```
 
-Events:
+Gebeurtenissen:
 
 ```python
 mmm.add_events(df_events, prefix="promo", effect=EventEffect(...))
 ```
 
-Helpers in `pymc_marketing.mmm.lift_test`: `scale_lift_measurements`,
+Hulpfuncties in `pymc_marketing.mmm.lift_test`: `scale_lift_measurements`,
 `scale_channel_lift_measurements`, `assert_monotonic`, `exact_row_indices`,
 `add_saturation_observations`.
 
 ---
 
-## 7. Attribution
+## 7. Toewijzing (attribution)
 
-### Incrementality (preferred)
+### Incrementaliteit (voorkeur)
 
 ```python
 incr = mmm.incrementality                          # an Incrementality instance
@@ -356,15 +353,14 @@ inc  = incr.compute_incremental_contribution(frequency="monthly", include_carryo
 joint = incr.compute_joint_incremental_contribution(frequency="quarterly")
 ```
 
-Each accepts `start_date`, `end_date`, `include_carryover`, `num_samples` and returns an
-xarray object with the full posterior, so you get intervals rather than a point.
+Elk accepteert `start_date`, `end_date`, `include_carryover`, `num_samples` en geeft een xarray-object
+met de volledige posterior, dus je krijgt intervallen in plaats van een punt.
 
-This is counterfactual: it re-runs the model with spend perturbed and takes the
-difference, so it respects the link function and counts carryover that lands outside the
-window. Dividing `channel_contribution` by spend does neither, and under a log link it is
-simply wrong.
+Dit is tegenfeitelijk: het draait het model opnieuw met aangepaste spend en neemt het verschil, dus het
+houdt rekening met de link-functie en telt carryover mee die buiten het venster valt. `channel_contribution`
+delen door spend doet geen van beide, en bij een log-link is het gewoon fout.
 
-### Direct contributions
+### Directe bijdragen
 
 ```python
 scale = float(mmm.get_scales_as_xarray()["target_scale"])
@@ -375,15 +371,15 @@ ds = mmm.compute_counterfactual_contributions_dataset()                # link-aw
 mmm.add_original_scale_contribution_variable(var=["channel_contribution", "y"])
 ```
 
-Under a **log link**, `add_original_scale_contribution_variable` on a component gives
-`exp(component) * target_scale` — a multiplicative factor, not an additive contribution.
-Use `compute_counterfactual_contributions_dataset()` instead, and expect per-component
-counterfactuals to sum to *more* than the total, because interactions are counted by every
-component that participates in them.
+Bij een **log-link** geeft `add_original_scale_contribution_variable` op een onderdeel
+`exp(component) * target_scale`: een vermenigvuldigingsfactor, geen optelbare bijdrage. Gebruik in
+plaats daarvan `compute_counterfactual_contributions_dataset()`, en verwacht dat tegenfeitelijke
+bijdragen per onderdeel optellen tot *meer* dan het totaal, omdat wisselwerkingen worden geteld door
+elk onderdeel dat eraan meedoet.
 
-### Summary factory
+### Samenvattingen
 
-`mmm.summary` is a ready `MMMSummaryFactory` — no wrapper construction needed.
+`mmm.summary` is een kant-en-klare `MMMSummaryFactory`: je hoeft geen wrapper te bouwen.
 
 ```python
 mmm.summary.contributions()          mmm.summary.roas()
@@ -397,11 +393,11 @@ mmm.table()                          # rich console table
 ```
 
 `MMMSummaryFactory(data, model=None, hdi_probs=(0.94,), output_format="pandas")`;
-`MMMIDataWrapper` now lives at `pymc_marketing.data.idata.mmm_wrapper`.
+`MMMIDataWrapper` staat nu in `pymc_marketing.data.idata.mmm_wrapper`.
 
 ---
 
-## 8. Response curves and sensitivity
+## 8. Responscurves en gevoeligheid
 
 ```python
 curve = mmm.sample_saturation_curve(
@@ -426,7 +422,7 @@ mmm.effective_carryover_lags()   # l_max plus any extra carryover declared by ef
 
 ---
 
-## 9. Budget optimisation
+## 9. Budget optimaliseren
 
 ```python
 opt = mmm.budget_optimizer("2026-01-05", "2026-03-30")   # builds the optimisation model
@@ -439,11 +435,11 @@ result = opt.allocate_budget(
 )   # -> BudgetOptimizationResult (changed in 1.1; older code expected a tuple)
 ```
 
-`mmm.budget_optimizer(start, end)` computes `num_periods` and pulls `adstock_periods`
-from the fitted adstock, so carry-in and carry-over are handled. Constructing
-`BudgetOptimizer` by hand means getting those right yourself.
+`mmm.budget_optimizer(start, end)` berekent `num_periods` en haalt `adstock_periods` uit de gefitte
+adstock, zodat het effect dat binnenkomt en doorloopt goed gaat. `BudgetOptimizer` zelf aanmaken
+betekent dat je dat zelf goed moet doen.
 
-Direct construction, when you need custom objectives:
+Direct aanmaken, als je eigen doelfuncties nodig hebt:
 
 ```python
 BudgetOptimizer(
@@ -455,13 +451,13 @@ BudgetOptimizer(
 opt.set_constraints([...])
 ```
 
-Optimising over a window shorter than the carryover understates every channel with a
-long tail: the objective only counts the response that lands inside the window.
-`effective_carryover_lags()` tells you how wide the window has to be.
+Optimaliseren over een venster dat korter is dan de carryover onderschat elk kanaal met een lange
+staart: de doelfunctie telt alleen de respons die binnen het venster valt.
+`effective_carryover_lags()` vertelt je hoe breed het venster moet zijn.
 
 ---
 
-## 10. Validation
+## 10. Validatie
 
 ```python
 from pymc_marketing.mmm import TimeSliceCrossValidator
@@ -504,8 +500,8 @@ az.plot_trace(...); az.plot_energy(...)
 az.from_netcdf(path); az.from_zarr(path)
 ```
 
-`az.summary` returns ETI-89 by default, not HDI-3%/97%. `hdi_prob=` is now `ci_prob=`.
-`arviz.InferenceData` is gone; groups are `DataTree` children:
+`az.summary` geeft standaard ETI-89, geen HDI-3%/97%. `hdi_prob=` heet nu `ci_prob=`.
+`arviz.InferenceData` bestaat niet meer; groepen zijn kinderen van een `DataTree`:
 
 ```python
 posterior = idata["posterior"].to_dataset()
@@ -514,7 +510,7 @@ posterior = idata["posterior"].to_dataset()
 
 ---
 
-## 12. Other components
+## 12. Andere onderdelen
 
 ```python
 from pymc_marketing.mmm import LinearTrend, YearlyFourier, Scaling, FixedScaling, DataDerivedScaling
@@ -528,7 +524,7 @@ Scaling(target=FixedScaling(dims=(), value=50_000.0),
         channel=DataDerivedScaling(method="max", dims=()))
 ```
 
-**YAML model definition** — `pymc_marketing.mmm.builders`:
+**Modeldefinitie in YAML**: `pymc_marketing.mmm.builders`:
 
 ```python
 from pymc_marketing.mmm.builders import build_mmm_from_yaml, MMMYamlConfig
@@ -536,7 +532,7 @@ mmm = build_mmm_from_yaml("model.yaml", X=X, y=y)
 # keys: model, effects, extra_vars, data, original_scale_vars, idata_path
 ```
 
-**R2D2 variance-decomposition prior** — `pymc_marketing.r2d2`:
+**R2D2-prior voor de verdeling van variantie**: `pymc_marketing.r2d2`:
 
 ```python
 from pymc_marketing.r2d2 import R2D2
@@ -547,26 +543,25 @@ r2d2 = R2D2(
 )
 ```
 
-Instead of setting each coefficient prior independently and hoping the implied
-decomposition is sane, R2D2 states the total explained variance and splits it across
-components with a Dirichlet. That is the direct way to encode "media should account
-for roughly a fifth of the variation". Every covariate you want covered must appear
-in `dims`.
+In plaats van elke coëfficiënt-prior los te zetten en te hopen dat de verdeling die eruit volgt zinnig
+is, legt R2D2 de totale verklaarde variantie vast en verdeelt die met een Dirichlet over de onderdelen.
+Dat is de directe manier om "media horen ongeveer een vijfde van de variatie te verklaren" vast te
+leggen. Elke covariaat die je gedekt wilt hebben, moet in `dims` staan.
 
-**Causal identification**:
+**Oorzakelijke identificatie**:
 
 ```python
 mmm = MMM(..., dag="digraph {tv -> sales; price -> sales; price -> tv;}",
           treatment_nodes=["tv"], outcome_node="sales")
 ```
 
-Needs the `dag` extra (`dowhy`, `networkx`, `pygraphviz`). `pymc_marketing.mmm.causal`
-also provides `BuildModelFromDAG`, `CausalGraphModel` and `TBFPC` (Bayes-factor causal
-discovery oriented on a target).
+Vereist de extra `dag` (`dowhy`, `networkx`, `pygraphviz`). `pymc_marketing.mmm.causal` biedt ook
+`BuildModelFromDAG`, `CausalGraphModel` en `TBFPC` (oorzakelijke ontdekking met Bayes-factoren, gericht
+op een target).
 
 ---
 
-## 13. Plotting
+## 13. Grafieken
 
 `mmm.plot.*` (matplotlib), `mmm.plot_interactive.*` (Plotly), `mmm.plot_suite`.
 
@@ -584,39 +579,39 @@ sensitivity_analysis
 
 ---
 
-## 14. Failure modes and their causes
+## 14. Fouten en hun oorzaken
 
-| Symptom | Cause |
+| Symptoom | Oorzaak |
 |---|---|
-| `ImportError: cannot import name 'MMM' from 'pymc_marketing.mmm.multidimensional'` | 1.x path is `pymc_marketing.mmm` |
-| `AttributeError: module 'arviz' has no attribute 'waic'` | Removed in ArviZ 1.x; use `az.loo` |
-| `DataTree.__init__() got an unexpected keyword argument 'posterior'` | Use `xr.DataTree.from_dict({...})` |
+| `ImportError: cannot import name 'MMM' from 'pymc_marketing.mmm.multidimensional'` | Het pad in 1.x is `pymc_marketing.mmm` |
+| `AttributeError: module 'arviz' has no attribute 'waic'` | Verwijderd in ArviZ 1.x; gebruik `az.loo` |
+| `DataTree.__init__() got an unexpected keyword argument 'posterior'` | Gebruik `xr.DataTree.from_dict({...})` |
 | `ValueError: cannot write NetCDF files ... none of the suitable backend libraries` | `pip install h5netcdf` |
-| Metrics look impossibly good/bad | Posterior predictive is normalised; multiply by `target_scale` |
-| Model builds but `y` errors | `y.name` must equal `target_column` |
-| `dims` behaves oddly, coords look like single letters | `dims` was a string; it must be a tuple |
-| Contributions do not sum to the target under `link="log"` | Expected — use `compute_counterfactual_contributions_dataset()` |
-| Optimiser understates long-carryover channels | Window shorter than `effective_carryover_lags()` |
+| Maten zien er onmogelijk goed/slecht uit | De posterior predictive is genormaliseerd; vermenigvuldig met `target_scale` |
+| Model bouwt maar `y` geeft fouten | `y.name` moet gelijk zijn aan `target_column` |
+| `dims` doet vreemd, coördinaten lijken losse letters | `dims` was een tekst; het moet een tuple zijn |
+| Bijdragen tellen bij `link="log"` niet op tot de target | Verwacht: gebruik `compute_counterfactual_contributions_dataset()` |
+| Optimizer onderschat kanalen met lange carryover | Venster korter dan `effective_carryover_lags()` |
 
 ---
 
-## The mmm_ai library
+## De library mmm_ai
 
-Ships at `lib/mmm_ai/`. Install: `pip install -e ".[pymc]"`.
+Staat in `lib/mmm_ai/`. Installeren: `pip install -e ".[pymc]"`.
 
-| Module | Entry point | Purpose |
+| Module | Ingang | Doel |
 |---|---|---|
-| `spec` | `load_spec`, `MMMSpec` | Framework-agnostic project definition |
-| `data_audit` | `run_audit(spec, base)` | Contract → shape → integrity → identifiability → signal → semantics |
-| `data_prep` | `prepare_dataset(spec, df)` | Aggregation, dense reindexing, explicit imputation, calendar features |
-| `controls_engine` | `recommend_controls(spec, audit, base)` | External-factor recommendations |
-| `prior_engine` | `recommend_priors(spec, audit, base)` | Half-life priors, ROI priors, structure |
-| `backends` | `get_backend(framework)` | pymc-marketing (executable), Meridian / Robyn (codegen) |
-| `model_factory` | `compile_spec(spec, priors)` | Spec → framework, with unsupported features reported |
-| `fit_runner` | `run_fit(spec, priors, ...)` | Prior PC → calibrate → fit → posterior PC → save |
-| `diagnostics` | `run_diagnostics(run_id, ...)`, `decompose(idata)` | Convergence, baseline, contraction, plausibility |
-| `iter_loop` | `run_tournament(...)` | Variant tournament and refinement |
+| `spec` | `load_spec`, `MMMSpec` | Projectdefinitie los van het framework |
+| `data_audit` | `run_audit(spec, base)` | Afspraken → vorm → integriteit → onderscheidbaarheid → signaal → betekenis |
+| `data_prep` | `prepare_dataset(spec, df)` | Samenvoegen, volledige kalender, expliciet invullen, kalenderkenmerken |
+| `controls_engine` | `recommend_controls(spec, audit, base)` | Voorstellen voor externe factoren |
+| `prior_engine` | `recommend_priors(spec, audit, base)` | Priors uit halfwaardetijden, ROI-priors, opbouw |
+| `backends` | `get_backend(framework)` | pymc-marketing (uitvoerbaar), Meridian / Robyn (code maken) |
+| `model_factory` | `compile_spec(spec, priors)` | Spec → framework, met melding van wat niet kan |
+| `fit_runner` | `run_fit(spec, priors, ...)` | Prior PC → kalibreren → fit → posterior PC → opslaan |
+| `diagnostics` | `run_diagnostics(run_id, ...)`, `decompose(idata)` | Convergence, baseline, contraction, aannemelijkheid |
+| `iter_loop` | `run_tournament(...)` | Toernooi van varianten en verfijning |
 | `reports.*` | `generate_*_report(...)` | CMO / CFO / MOps / DS |
 
-Workspace: `./mmm-workspace/` — `spec.yaml`, `audit/`, `controls/`, `priors/`,
-`runs/<id>/`, `leaderboard.json`, `reports/`.
+Werkmap: `./mmm-workspace/`: `spec.yaml`, `audit/`, `controls/`, `priors/`, `runs/<id>/`,
+`leaderboard.json`, `reports/`.

@@ -1,20 +1,20 @@
 ---
-description: Compile spec.yaml plus recommended priors into the target framework, validate the model structure, and report anything the framework cannot express.
+description: Zet spec.yaml plus de voorgestelde priors om naar het gekozen framework, controleer de opbouw van het model, en meld alles wat het framework niet kan uitdrukken.
 ---
 
-# MMM Build
+# MMM bouwen
 
-Build the MMM model configuration from your spec and priors.
+Bouw de instelling van het MMM uit je spec en priors.
 
-## Steps
+## Stappen
 
-1. Check `./mmm-workspace/spec.yaml` exists.
-2. Check `./mmm-workspace/priors/model_config.json` exists. If not: "Run `/mmm-priors-voorstellen` first."
-3. Compile the spec into the target framework and validate the structure:
+1. Controleer of `./mmm-workspace/spec.yaml` bestaat.
+2. Controleer of `./mmm-workspace/priors/model_config.json` bestaat. Zo niet: "Draai eerst `/mmm-priors-voorstellen`."
+3. Zet de spec om naar het framework en controleer de opbouw:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
-   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
+   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'PYEOF'
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
@@ -50,19 +50,21 @@ Build the MMM model configuration from your spec and priors.
        path.write_text(result.code)
        print(f"Generated {result.framework} code at {path}")
        print(f"Data contract: {json.dumps(result.data_contract, indent=2, default=str)}")
-   EOF
+   PYEOF
    ```
 
-4. If the framework is pymc-marketing, tell the user:
-   > Model structure validated. Run `/mmm-model-doorrekenen` to run the prior predictive check and fit.
+4. Is het framework pymc-marketing, zeg dan tegen de gebruiker:
+   > De opbouw van het model is gecontroleerd. Draai `/mmm-model-doorrekenen` voor de prior
+   > predictive check en de fit.
 
-   For Meridian or Robyn the plugin generates code rather than fitting in-process: point the
-   user at the generated file and the data contract, and say which environment it needs
-   (Meridian requires TensorFlow, Robyn requires R).
+   Bij Meridian of Robyn maakt mmm-ai code in plaats van zelf te fitten: wijs de gebruiker op het
+   gemaakte bestand en het datacontract, en zeg welke omgeving nodig is (Meridian vraagt
+   TensorFlow, Robyn vraagt R).
 
-5. Explain the structural choices and what they cost:
-   - Which adstock and saturation were chosen, and why (delayed adstock for offline media
-     whose response peaks after exposure; geometric for immediate-onset digital).
-   - The shared `l_max`, set to the widest channel requirement so no carryover is truncated.
-   - The Fourier order, and that seasonality and media compete for the same variance.
-   - Anything in `result.unsupported` — repeat it here, do not let it scroll past.
+5. Leg de keuzes in de opbouw uit, en wat ze kosten:
+   - Welke adstock en saturation zijn gekozen, en waarom (delayed adstock voor offline media
+     waarvan het effect na de uitzending piekt; geometric voor digitale media die direct werken).
+   - De gedeelde `l_max`, gezet op het kanaal dat de langste nodig heeft, zodat geen carryover
+     wordt afgekapt.
+   - De Fourier-orde, en dat seizoen en media om dezelfde variatie concurreren.
+   - Alles in `result.unsupported`: herhaal het hier, laat het niet voorbij scrollen.

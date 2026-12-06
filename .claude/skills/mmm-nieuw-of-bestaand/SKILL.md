@@ -1,45 +1,51 @@
 ---
 name: mmm-nieuw-of-bestaand
 description: |
-  Greenfield vs brownfield MMM decision guide. Use when the user asks about starting a new MMM from scratch vs improving an existing one, or when designing the modeling strategy for a company with prior MMM experience.
+  Keuzehulp voor een nieuw MMM (greenfield) of een bestaand MMM (brownfield). Gebruik bij de vraag of je een nieuw MMM vanaf nul begint of een bestaand model verbetert, of bij het ontwerpen van de aanpak voor een bedrijf dat al ervaring met MMM heeft.
 ---
 
-# Greenfield vs Brownfield MMM
+# Nieuw (greenfield) of bestaand (brownfield) MMM
 
-## Definitions
+## Begrippen
 
-**Greenfield**: Building an MMM from scratch with no prior fitted model. All priors are data-driven estimates from the channel type catalog. Wider priors to let the data speak.
+**Greenfield**: een MMM vanaf nul bouwen, zonder eerder gefit model. Alle priors zijn schattingen
+uit de catalogus met kanaalsoorten. Bredere priors, zodat de data kan spreken.
 
-**Brownfield**: Improving or auditing an existing MMM. A prior fitted model (InferenceData `.nc` file) is available. Posteriors from the previous run can be used to tighten priors for the next run.
+**Brownfield**: een bestaand MMM verbeteren of doorlichten. Er is een eerder gefit model (een
+InferenceData-bestand `.nc`). De posteriors uit de vorige run kunnen de priors voor de volgende run
+aanscherpen.
 
-## Decision Guide
+## Keuzehulp
 
-| Signal | Likely Answer |
+| Signaal | Waarschijnlijk antwoord |
 |--------|--------------|
-| First time running MMM | Greenfield |
-| Have an existing `.nc` idata file | Brownfield |
-| Previous model had convergence issues | Brownfield (refit from better priors) |
-| Changing channels or target variable | Greenfield (different model structure) |
-| Same model, different time period | Brownfield |
-| Different agency, same company | May be Brownfield if prior model spec is available |
+| Voor het eerst een MMM | Greenfield |
+| Er is een bestaand idata-bestand `.nc` | Brownfield |
+| Het vorige model had problemen met convergence | Brownfield (opnieuw fitten met betere priors) |
+| Andere kanalen of een andere target | Greenfield (andere opbouw van het model) |
+| Hetzelfde model, een andere periode | Brownfield |
+| Ander bureau, zelfde bedrijf | Mogelijk brownfield, als de spec van het vorige model beschikbaar is |
 
-## Greenfield Strategy
+## Aanpak bij greenfield
 
-1. Wide priors from `prior_catalog.yaml` channel type defaults
-2. Widen further if data is sparse (`data_quality_tier = WARN`)
-3. Prior predictive check: 90% interval should contain observed target range
-4. Tournament across `l_max`, saturation type, Fourier modes
-5. Final fit with `SAMPLER_FINAL` config (draws=2000, tune=3000, chains=4, target_accept=0.99)
+1. Brede priors uit de standaardwaarden per kanaalsoort in `prior_catalog.yaml`
+2. Nog breder als de data dun is (`data_quality_tier = WARN`)
+3. Prior predictive check: het 90%-interval moet de waargenomen reeks van de target bevatten
+4. Toernooi over `l_max`, soort saturation en Fourier-modes
+5. Eindfit met de instelling `SAMPLER_FINAL` (draws=2000, tune=3000, chains=4, target_accept=0.99)
 
-## Brownfield Strategy
+## Aanpak bij brownfield
 
-1. Load the existing `model.nc` (an `xarray.DataTree` in pymc-marketing 1.x) and extract posterior summary stats
-2. Use posterior mean as new prior mu, `posterior_std * 0.7` as new sigma (tightening factor)
-3. Apply moment-matching to convert (mu, sigma) back to distribution parameters
-4. This is also what `/mmm-model-verbeteren` does in the posterior-informed refinement step
-5. Key check: are the new tightened priors still scientifically plausible? Don't over-tighten.
+1. Laad de bestaande `model.nc` (een `xarray.DataTree` in pymc-marketing 1.x) en haal de
+   samenvattende posterior-statistieken eruit
+2. Gebruik het posterior-gemiddelde als nieuwe prior-mu en `posterior_std * 0.7` als nieuwe sigma
+   (aanscherpfactor)
+3. Zet (mu, sigma) met moment-matching terug naar de parameters van de verdeling
+4. Dit doet `/mmm-model-verbeteren` ook in de verfijningsstap met de posterior
+5. Belangrijke controle: zijn de aangescherpte priors nog wetenschappelijk aannemelijk? Scherp niet
+   te ver aan.
 
-## Prior Tightening Code (Brownfield)
+## Code om priors aan te scherpen (brownfield)
 
 ```python
 from mmm_ai.iter_loop import tighten_priors_from_posterior
@@ -54,14 +60,17 @@ posterior_stats = {
 tight_config = tighten_priors_from_posterior(existing_model_config, posterior_stats, tighten_factor=0.7)
 ```
 
-## Series A/B/C Funnel Design
+## Opzet met reeks A/B/C langs de funnel
 
-For comprehensive marketing analysis, run independent models per funnel stage. Each uses its own `spec.yaml`:
+Voor een volledige marketinganalyse draai je losse modellen per stap in de funnel. Elk heeft een
+eigen `spec.yaml`:
 
-| Series | Target | Channels | Notes |
+| Reeks | Target | Kanalen | Opmerking |
 |--------|--------|---------|-------|
-| A (Sales) | Revenue or conversions | All media spend | Primary business outcome |
-| B (Awareness) | Search volume (GQV) | Non-SEM channels only | SEM excluded — it's circular |
-| C (SEM Funnel) | SEM clicks | Non-SEM channels | Include search volume as control |
+| A (Verkoop) | Omzet of conversies | Alle mediaspend | De belangrijkste bedrijfsuitkomst |
+| B (Bekendheid) | Zoekvolume (GQV) | Alleen kanalen zonder SEM | SEM uitgesloten: dat is een cirkelredenering |
+| C (SEM-funnel) | SEM-clicks | Kanalen zonder SEM | Zoekvolume als control opnemen |
 
-A channel's true ROI can be understated in Series A if it works through awareness intermediation (Meta → search interest → SEM clicks → sales). Series B/C models reveal this indirect effect.
+Het echte rendement van een kanaal kan in reeks A te laag uitvallen als het via bekendheid werkt
+(Meta → zoekinteresse → SEM-clicks → verkoop). De modellen van reeks B en C laten dat indirecte
+effect zien.

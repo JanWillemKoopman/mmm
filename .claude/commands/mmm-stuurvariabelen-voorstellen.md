@@ -1,22 +1,22 @@
 ---
-description: Recommend external factor and control variable columns for your MMM based on industry, region, and detected data patterns.
+description: Stel externe factoren en controlevariabelen (controls) voor je MMM voor, op basis van branche, regio en patronen in de data.
 ---
 
-# MMM Controls & External Factors Recommendation
+# MMM: controls en externe factoren voorstellen
 
-Generate control variable recommendations tailored to your industry and region.
+Maak voorstellen voor controlevariabelen die passen bij je branche en regio.
 
-## Steps
+## Stappen
 
-1. Check that `./mmm-workspace/spec.yaml` exists. If not: "Run `/mmm-intakegesprek` first."
+1. Controleer of `./mmm-workspace/spec.yaml` bestaat. Zo niet: "Draai eerst `/mmm-intakegesprek`."
 
-2. Check if `./mmm-workspace/audit/audit.json` exists (load findings if present).
+2. Kijk of `./mmm-workspace/audit/audit.json` bestaat (laad de bevindingen als die er zijn).
 
-3. Run the controls engine:
+3. Draai de controls-engine:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
-   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
+   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'PYEOF'
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
@@ -35,19 +35,22 @@ Generate control variable recommendations tailored to your industry and region.
    result = recommend_controls(spec, audit_findings=audit, base=".")
    print(f"Generated {result['total_recommendations']} recommendations")
    print(f"Report: ./mmm-workspace/controls/recommendations_report.md")
-   EOF
+   PYEOF
    ```
 
-4. Display the recommendations report: `cat ./mmm-workspace/controls/recommendations_report.md`
+4. Laat het rapport met voorstellen zien: `cat ./mmm-workspace/controls/recommendations_report.md`
 
-5. Summarize the top recommendations and explain:
-   - Which controls are most important for this industry and why
-   - How to generate the "generated_from_date" controls (provide Python snippets)
-   - Where to obtain external data sources (macro, search trends)
+5. Vat de belangrijkste voorstellen samen en leg uit:
+   - Welke controls het belangrijkst zijn voor deze branche, en waarom
+   - Hoe je de controls van het soort "generated_from_date" maakt (geef stukjes Python)
+   - Waar externe databronnen te halen zijn (macro-economie, zoektrends)
 
-6. Ask the user: "Which of these controls do you have data for or can generate? I can help you create the date-based ones right now."
+6. Vraag de gebruiker: "Voor welke van deze controls heb je data, of kun je ze maken? Ik kan je
+   nu meteen helpen de controls op basis van de datum te maken."
 
-   If they want help generating date-based controls, provide Python code to generate them from the date column in their data file.
+   Wil de gebruiker hulp bij controls op basis van de datum, geef dan Python-code die ze maakt uit
+   de datumkolom in het databestand.
 
-7. After the user decides, remind them:
-   > Add chosen controls to `./mmm-workspace/spec.yaml` under `controls:`, then run `/mmm-data-analyseren` again to verify the updated dataset.
+7. Herinner de gebruiker er na de keuze aan:
+   > Zet de gekozen controls in `./mmm-workspace/spec.yaml` onder `controls:` en draai daarna
+   > opnieuw `/mmm-data-analyseren` om de aangepaste dataset te controleren.

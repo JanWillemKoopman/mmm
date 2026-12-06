@@ -1,85 +1,87 @@
 ---
-description: Set up Modal (pay-per-minute cloud compute) for fits that are too heavy for the Claude Code session — only when the compute check (lib/mmm_ai/rekenkracht.py) or a failed fit says so. Guides the user through an account, a token in the environment settings, and a test run.
+description: Richt Modal in (rekenkracht in de cloud, betaald per minuut) voor fits die te zwaar zijn voor de sessie in Claude Code. Alleen als de rekenkrachtcheck (lib/mmm_ai/rekenkracht.py) of een mislukte fit dat zegt. Leidt de gebruiker door een account, een token in de omgevingsinstellingen en een proefrit.
 ---
 
-# Modal inrichten — extra rekenkracht, alleen als het nodig is
+# Modal inrichten: extra rekenkracht, alleen als het nodig is
 
-Most models fit fine inside the Claude Code session. Use this only when
-`python3 -I lib/mmm_ai/rekenkracht.py check ...` says `modal`, or `na-fout` says a fit ran out of
-memory or time. Follow "MMM voor beginners" in `CLAUDE.md`; every message opens with
-`**Modal, stap N van 4 – <naam>**`.
+De meeste modellen zijn prima te fitten in de sessie van Claude Code. Gebruik dit alleen als
+`python3 -I lib/mmm_ai/rekenkracht.py check ...` `modal` zegt, of als `na-fout` zegt dat een fit
+zonder geheugen of tijd kwam te zitten. Volg "MMM voor beginners" in `CLAUDE.md`; elk bericht
+begint met `**Modal, stap N van 4 – <naam>**`.
 
 ## 1. Uitleggen en akkoord
 
-In at most 4 sentences: the model is too heavy for this session (say why, from the check: time,
-memory or disk); Modal rents a bigger computer per minute and stops when the work is done; a
-new account comes with free monthly credit (check the current offer on modal.com, do not quote a
-number from memory); costs show in the Modal dashboard, where a spending limit can be set.
-Also give the alternatives in one sentence: a lighter profile, fewer runs, or fewer regions.
-**Vraag:** Modal set up now, or a lighter alternative first?
+In hoogstens 4 zinnen: het model is te zwaar voor deze sessie (zeg waarom, uit de check: tijd,
+geheugen of schijf); Modal huurt per minuut een grotere computer en stopt als het werk klaar is;
+een nieuw account krijgt elke maand gratis tegoed (kijk naar het actuele aanbod op modal.com, noem
+geen getal uit je geheugen); de kosten staan in het dashboard van Modal, waar je ook een
+uitgavengrens kunt zetten. Noem ook in één zin de alternatieven: een lichter profiel, minder runs
+of minder regio's.
+**Vraag:** Modal nu inrichten, of eerst een lichter alternatief?
 
-## 2. Account en sleutel (the user does this)
+## 2. Account en sleutel (dit doet de gebruiker)
 
-Tell the user, step by step:
-1. Make an account at https://modal.com (log in with GitHub is fine).
-2. In the Modal dashboard: Settings → API Tokens → New Token. It shows a **token id** and a
+Zeg de gebruiker, stap voor stap:
+1. Maak een account op https://modal.com (inloggen met GitHub mag).
+2. In het dashboard van Modal: Settings → API Tokens → New Token. Je krijgt een **token id** en een
    **token secret**.
-3. Put both in the settings of the Claude Code environment, never in the chat:
-   on claude.ai/code, open the environment menu in the session's title bar → the environment
-   → Edit → Environment variables, and add
-   `MODAL_TOKEN_ID=...` and `MODAL_TOKEN_SECRET=...`. Then start a new session (variables are
-   read at the start).
-   Say plainly: these are stored with the environment, so only use an environment that is
-   yours, not one shared with the organization.
-4. Optional, advised: set a monthly spending limit in the Modal dashboard.
+3. Zet beide in de instellingen van de Claude Code-omgeving, nooit in de chat:
+   open op claude.ai/code het omgevingsmenu in de titelbalk van de sessie → de omgeving → Edit →
+   Environment variables, en voeg toe:
+   `MODAL_TOKEN_ID=...` en `MODAL_TOKEN_SECRET=...`. Start daarna een nieuwe sessie (variabelen
+   worden bij de start gelezen).
+   Zeg erbij: deze worden bij de omgeving bewaard, dus gebruik alleen een omgeving die van jou
+   is, niet een die met de organisatie wordt gedeeld.
+4. Optioneel, wel aangeraden: zet een maandelijkse uitgavengrens in het dashboard van Modal.
 
-Do not use `request_credential` or `update_environment` for these tokens: the Modal client reads
-them from environment variables, and secrets never go through the chat or a tool you call.
+Gebruik `request_credential` of `update_environment` niet voor deze tokens: de Modal-client leest
+ze uit omgevingsvariabelen, en geheimen gaan nooit via de chat of een tool die jij aanroept.
 
 ## 3. Verbinding testen
 
-In the new session:
+In de nieuwe sessie:
 
 ```bash
 test -n "$MODAL_TOKEN_ID" && test -n "$MODAL_TOKEN_SECRET" && echo "sleutels aanwezig"
 uvx --from modal modal token info
 ```
 
-* Keys missing → step 2.3 was not done, or the session started before; ask for a new session.
-* A network refusal from the proxy (not a login error) → the environment does not allow Modal.
-  Read the environment tools' guidance (`get_environment`) and, with the user's approval,
-  allow the hosts `api.modal.com` and `modal.com`.
-* A login error → the token is wrong or revoked; make a new one in step 2.
+* Sleutels ontbreken → stap 2.3 is niet gedaan, of de sessie startte daarvoor; vraag om een nieuwe
+  sessie.
+* Een weigering van het netwerk door de proxy (geen inlogfout) → de omgeving laat Modal niet toe.
+  Lees de aanwijzingen van de omgevingstools (`get_environment`) en sta, met akkoord van de
+  gebruiker, de hosts `api.modal.com` en `modal.com` toe.
+* Een inlogfout → het token is fout of ingetrokken; maak een nieuw in stap 2.
 
 ## 4. Proefrit, dan de echte berekening
 
-Smallest possible run first (a few minutes, a few cents), so the first real run does not fail
-on setup:
+Eerst de kleinst mogelijke run (een paar minuten, een paar cent), zodat de eerste echte run niet op
+de inrichting stukloopt:
 
 ```bash
 uvx --from modal modal run scripts/modal_fit.py --profiel smoke --run-id modal_proef
 ```
 
-The first run builds the software on Modal (several minutes); later runs start faster. When it
-says `Klaar:`, the run folder is in `mmm-workspace/runs/modal_proef/`. Delete that test run
-afterwards (`rm -r mmm-workspace/runs/modal_proef`).
+De eerste run bouwt de software op Modal (enkele minuten); latere runs starten sneller. Zegt hij
+`Klaar:`, dan staat de runmap in `mmm-workspace/runs/modal_proef/`. Verwijder die proefrun daarna
+(`rm -r mmm-workspace/runs/modal_proef`).
 
-Then the real fit, with the profile the user chose:
+Daarna de echte fit, met het profiel dat de gebruiker koos:
 
 ```bash
 uvx --from modal modal run scripts/modal_fit.py --profiel final [--holdout auto]
 ```
 
-Bigger machine for regional (geo) models: `MMM_MODAL_CPU=16 MMM_MODAL_GB=64` in front of the
-command. Then continue with the normal steps (diagnose, validation) on the downloaded run, exactly
-as for a run fitted here; `metrics.json` records `gerekend_op: modal`.
+Een grotere machine voor regionale (geo-)modellen: `MMM_MODAL_CPU=16 MMM_MODAL_GB=64` vóór het
+commando. Ga daarna verder met de gewone stappen (diagnose, validatie) op de gedownloade run,
+precies zoals bij een run die hier is gefit; `metrics.json` legt `gerekend_op: modal` vast.
 
-Long runs: start the command in the background and tell the user how long it may take (the
-check gives an estimate; Modal is usually 2 to 4 times faster than this session).
+Lange runs: start het commando op de achtergrond en zeg de gebruiker hoe lang het kan duren (de
+check geeft een schatting; Modal is meestal 2 tot 4 keer sneller dan deze sessie).
 
-## Rules
+## Regels
 
-* Never ask for, show or store a Modal token in the chat, the repository or `mmm-instellingen.json`.
-* Modal costs money: always say so before the first run, and never start a run the user did not
-  agree to.
-* Record that Modal is set up: `python3 -I lib/mmm_ai/projecten.py instellingen --modal`.
+* Vraag, toon of bewaar nooit een Modal-token in de chat, de repository of `mmm-instellingen.json`.
+* Modal kost geld: zeg dat altijd vóór de eerste run, en start nooit een run waar de gebruiker
+  niet mee akkoord ging.
+* Leg vast dat Modal is ingericht: `python3 -I lib/mmm_ai/projecten.py instellingen --modal`.

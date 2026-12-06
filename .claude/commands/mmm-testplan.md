@@ -1,25 +1,24 @@
 ---
-description: Produce the experiment roadmap — which incrementality tests to run, in what order, whether each is adequately powered, what result to expect, how to execute it, and how it feeds back into the model.
+description: "Maak de roadmap van experimenten: welke incrementaliteitstests je draait, in welke volgorde, of elke test genoeg power heeft, welke uitkomst je verwacht, hoe je hem uitvoert en hoe hij terugvloeit in het model."
 ---
 
-# MMM Experiment Plan
+# MMM-testplan
 
-An MMM without an experiment is an argument from correlation. This produces the plan that
-fixes that.
+Een MMM zonder experiment is een redenering uit correlatie. Dit maakt het plan dat dat oplost.
 
-**An underpowered test is worse than no test**: it returns a null, the null is read as "the
-channel does nothing", and budget moves on evidence that was never there.
+**Een test met te weinig power is erger dan geen test**: hij geeft een nulresultaat, dat wordt
+gelezen als "het kanaal doet niets", en budget verschuift op bewijs dat er nooit was.
 
-## Steps
+## Stappen
 
-1. Establish what is available:
-   * How many geos can be bought and reported separately?
-   * Which channels can be suppressed by geo, and which are national-only?
-   * How much revenue is the business willing to put at risk, and who signs that off?
-   * Which calendar periods are off-limits? This usually constrains the roadmap more than
-     statistics does.
+1. Stel vast wat er beschikbaar is:
+   * Hoeveel regio's kunnen apart worden ingekocht en gerapporteerd?
+   * Welke kanalen kunnen per regio worden uitgezet, en welke zijn alleen landelijk?
+   * Hoeveel omzet wil het bedrijf op het spel zetten, en wie tekent daarvoor?
+   * Welke periodes in de kalender zijn verboden terrein? Dat beperkt de roadmap meestal meer
+     dan de statistiek.
 
-2. Measure the noise from the data — do not assume it:
+2. Meet de ruis uit de data, neem hem niet aan:
 
    ```bash
    PLUGIN_ROOT="$(git rev-parse --show-toplevel)"
@@ -40,10 +39,10 @@ channel does nothing", and budget moves on evidence that was never there.
    PY
    ```
 
-   `rho` is the single most important input to geo-test power and it more than halves the
-   detectable effect at rho = 0.9. Measure it.
+   `rho` is de belangrijkste invoer voor de power van een geotest; bij rho = 0.9 halveert hij het
+   aantoonbare effect ruimschoots. Meet hem.
 
-3. Build the roadmap:
+3. Bouw de roadmap:
 
    ```bash
    PLUGIN_ROOT="$(git rev-parse --show-toplevel)"
@@ -83,24 +82,25 @@ channel does nothing", and budget moves on evidence that was never there.
    PY
    ```
 
-   If no model has been fitted, leave `contribution_share` unset. The roadmap will say
-   there is no pre-registered expectation rather than inventing one.
+   Is er nog geen model gefit, laat `contribution_share` dan leeg. De roadmap zegt dan dat er
+   geen vooraf vastgelegde verwachting is, in plaats van er een te verzinnen.
 
-4. Walk the user through `mmm-workspace/experiments/roadmap.md`, test by test:
-   * what it can detect, versus what we expect it to show,
-   * what the result would have to be to change our mind, in both directions,
-   * how much revenue is at risk,
-   * how it is executed, and what would invalidate it.
+4. Loop `mmm-workspace/experiments/roadmap.md` test voor test door met de gebruiker:
+   * wat hij kan aantonen, tegenover wat we verwachten dat hij laat zien,
+   * welke uitkomst ons van mening zou doen veranderen, in beide richtingen,
+   * hoeveel omzet op het spel staat,
+   * hoe hij wordt uitgevoerd, en wat hem ongeldig zou maken.
 
-5. For blocked tests, present the options concretely: more geos, a longer window, a larger
-   holdout share, or a better pre-period covariate. Say which is cheapest here.
+5. Leg bij geblokkeerde tests de opties concreet voor: meer regio's, een langere periode, een
+   groter holdout-aandeel, of een betere covariaat uit de voorperiode. Zeg welke hier het
+   goedkoopst is.
 
-6. Agree the first test, its owner and its window. **Write the expected result down before
-   it runs** — a test with no prediction cannot be surprising, and therefore teaches nothing.
+6. Spreek de eerste test af, met eigenaar en periode. **Schrijf de verwachte uitkomst op voordat
+   hij draait**: een test zonder voorspelling kan niet verrassen, en leert dus niets.
 
-7. When the result comes back, feed it in as a calibration constraint
-   (`add_lift_test_measurements`, Meridian ROI priors, Robyn `calibration_input`), refit,
-   and check both that the channel moved towards the test and that the other channels did
-   not quietly absorb the difference.
+7. Komt de uitkomst binnen, voer hem dan in als kalibratie-constraint
+   (`add_lift_test_measurements`, ROI-priors in Meridian, `calibration_input` in Robyn), fit
+   opnieuw, en controleer dat het kanaal richting de test is bewogen, en dat de andere kanalen het
+   verschil niet stil hebben opgevangen.
 
-Load `mmm-testplanning` before interpreting any of this.
+Laad `mmm-testplanning` voordat je hier iets van uitlegt.

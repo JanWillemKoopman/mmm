@@ -1,42 +1,42 @@
 ---
 name: mmm-validatie
 description: |
-  Validating that an MMM is trustworthy, not merely well-fitting — time-series cross-validation, holdouts, refutation tests, parameter recovery on simulated data, stability across refreshes, and sensitivity to specification. Use when deciding whether a model is fit to inform budget decisions, designing a validation plan, running placebo or subset refutation tests, checking whether conclusions survive reasonable alternative specifications, or explaining why R-squared is not validation.
+  Toetsen of een MMM te vertrouwen is, en niet alleen goed fit: cross-validation voor tijdreeksen, holdouts, weerleggingstests, parameters terugvinden op gesimuleerde data, stabiliteit tussen verversingen, en gevoeligheid voor de opzet. Gebruik bij de vraag of een model goed genoeg is voor budgetbeslissingen, bij het ontwerpen van een validatieplan, bij placebo- of deelverzameling-tests, bij de vraag of conclusies overeind blijven bij redelijke andere opzetten, of bij uitleggen waarom R² geen validatie is.
 ---
 
-# Validating an MMM
+# Een MMM valideren
 
-Fit quality is not validation. A model with R² 0.95 can be wrong about every channel,
-because MMM's decisive parameters — the split of credit between correlated channels, the
-baseline/media boundary, the shape of the saturation curve outside observed spend — are
-weakly constrained by fit. Two models with identical predictive accuracy can recommend
-opposite budgets.
+Een goede fit is geen validatie. Een model met R² 0,95 kan het over elk kanaal mis hebben, omdat de
+beslissende parameters van een MMM (de verdeling van de eer tussen samenhangende kanalen, de grens
+tussen baseline en media, de vorm van de saturation-curve buiten de waargenomen spend) maar zwak door
+de fit worden vastgelegd. Twee modellen die even goed voorspellen, kunnen een tegenovergesteld budget
+adviseren.
 
-Validation asks a different question: **would this model's recommendation still be right
-if the world were slightly different from the sample we happened to see?**
+Validatie stelt een andere vraag: **zou het advies van dit model nog kloppen als de wereld een beetje
+anders was dan de steekproef die we toevallig zagen?**
 
 ---
 
-## 1. Five levels, weakest to strongest
+## 1. Vijf niveaus, van zwak naar sterk
 
-| Level | What it tests | What it cannot tell you |
+| Niveau | Wat het toetst | Wat het je niet kan vertellen |
 |---|---|---|
-| 1. In-sample fit | Can the model reproduce its training data | Nothing about generalisation or causality |
-| 2. Out-of-sample prediction | Does it forecast unseen periods | Whether the *decomposition* is right — a model can predict well with wrong attribution |
-| 3. Stability | Do conclusions survive resampling, refreshes, reasonable respecification | Whether they are right, only whether they are stable |
-| 4. Refutation | Does it correctly fail tests it should fail | Whether the surviving estimate is the true one |
-| 5. Experiment | Does the estimate match a randomised measurement | Only for the channel, spend level and period tested |
+| 1. Fit op de trainingsdata | Kan het model zijn trainingsdata nabootsen | Niets over nieuwe data of oorzaken |
+| 2. Voorspellen op nieuwe data | Voorspelt het periodes die het niet kende | Of de *decompositie* klopt: een model kan goed voorspellen met een foute toewijzing |
+| 3. Stabiliteit | Blijven conclusies overeind bij herbemonsteren, verversen en redelijke andere opzetten | Of ze kloppen, alleen of ze stabiel zijn |
+| 4. Weerlegging | Faalt het netjes op tests waarop het hoort te falen | Of de overgebleven schatting de ware is |
+| 5. Experiment | Klopt de schatting met een gerandomiseerde meting | Alleen voor het geteste kanaal, spendniveau en periode |
 
-Levels 1–2 are table stakes. **Level 3 is where most MMM reviews should spend their
-effort and usually do not.** Level 5 is the only one that establishes causality, which is
-why the experimentation skill exists.
+Niveau 1–2 is het minimum. **Op niveau 3 zouden de meeste beoordelingen van een MMM hun tijd moeten
+steken, en dat doen ze meestal niet.** Niveau 5 is het enige dat oorzakelijkheid aantoont; daarom
+bestaat de skill over experimenten.
 
 ---
 
-## 2. Time-series cross-validation
+## 2. Cross-validation voor tijdreeksen
 
-Random k-fold is invalid here: it trains on the future to predict the past, and adstock
-leaks across fold boundaries. Use expanding-window slices.
+Willekeurige k-fold is hier ongeldig: die traint op de toekomst om het verleden te voorspellen, en
+adstock lekt over de grenzen van de folds. Gebruik plakken met een groeiend venster.
 
 ```python
 from pymc_marketing.mmm import TimeSliceCrossValidator
@@ -56,58 +56,57 @@ Fold 2: train[0:93]   test[93:106]
 Fold 3: train[0:106]  test[106:119]
 ```
 
-Read three things, not one:
+Lees drie dingen, niet één:
 
-* **Level.** CV R² above ~0.6 is a reasonable bar for weekly data.
-* **The gap.** `in_sample_R² − CV_R²` above 0.20 means memorisation. Tighten priors,
-  reduce Fourier order, merge collinear channels.
-* **Parameter stability across folds** (`mmm.plot.param_stability()`). This is the part
-  people skip and the part that matters: if a channel's adstock or beta swings wildly
-  between folds, its estimate is a function of which weeks you happened to include. The
-  point forecast can still look fine while the attribution is unusable.
+* **Niveau.** Een CV-R² boven ~0,6 is een redelijke lat voor weekdata.
+* **Het gat.** `in_sample_R² − CV_R²` boven 0,20 betekent uit het hoofd leren. Scherp priors aan,
+  verlaag de Fourier-orde, voeg samenhangende kanalen samen.
+* **Stabiliteit van de parameters over de folds** (`mmm.plot.param_stability()`). Dit deel wordt
+  overgeslagen en dit deel telt: slingert de adstock of beta van een kanaal tussen de folds, dan hangt
+  de schatting af van welke weken er toevallig in zaten. De puntvoorspelling kan er dan nog prima
+  uitzien terwijl de toewijzing onbruikbaar is.
 
-Also look at **CRPS** (`mmm.plot.cv_crps()`), which scores the whole predictive
-distribution rather than the mean, and rewards honest uncertainty.
+Kijk ook naar **CRPS** (`mmm.plot.cv_crps()`), dat de hele voorspelverdeling beoordeelt in plaats van
+het gemiddelde, en eerlijke onzekerheid beloont.
 
-**Costs**: n folds means n fits. Use a lighter sampler for CV and the full one for the
-final model.
+**Kosten**: n folds betekent n fits. Gebruik een lichtere sampler voor CV en de volledige voor het
+eindmodel.
 
 ---
 
 ## 3. Holdout
 
-A single held-out tail (the last 13–26 weeks) is cheaper than full CV and answers a
-narrower question. Useful as a gate before an expensive CV run.
+Eén weggehouden staart (de laatste 13–26 weken) is goedkoper dan volledige CV en beantwoordt een
+smallere vraag. Handig als poort vóór een dure CV-run.
 
-Meridian supports this natively via `holdout_id` — a boolean mask over (geo, time) that
-excludes KPI from training while **keeping media in**, so adstock still flows correctly
-into the held-out period. That detail matters: naively truncating the data zeroes the
-carryover entering the holdout and makes the model look worse than it is.
+Meridian ondersteunt dit direct via `holdout_id`: een masker over (geo, tijd) dat de KPI uit de
+training haalt maar **de media erin houdt**, zodat adstock goed doorloopt in de weggehouden periode.
+Dat detail telt: de data simpelweg afknippen zet de carryover die de holdout in loopt op nul, en laat
+het model slechter lijken dan het is.
 
-Robyn's `ts_validation = TRUE` holds out a tail and searches `train_size` as a
-hyperparameter.
+Robyn's `ts_validation = TRUE` houdt een staart apart en zoekt `train_size` als hyperparameter.
 
 ---
 
-## 4. Refutation tests
+## 4. Weerleggingstests
 
-Borrowed from causal inference: deliberately break something and check the model responds
-correctly. A model that passes a test it should fail is not validated, it is unfalsifiable.
+Geleend uit de causale inferentie: maak bewust iets kapot en kijk of het model goed reageert. Een
+model dat slaagt voor een test waarop het hoort te falen, is niet gevalideerd maar onweerlegbaar.
 
-| Test | Procedure | Pass condition |
+| Test | Werkwijze | Geslaagd als |
 |---|---|---|
-| **Placebo treatment** | Replace a channel's spend with random noise of the same distribution | Its effect collapses to ~0 |
-| **Random common cause** | Add an irrelevant random control | Channel estimates barely move |
-| **Data subset** | Refit on random 80% subsets (respecting time order) | Estimates stay within their credible intervals |
-| **Unobserved confounder** | Simulate a confounder correlated with spend and target | Quantifies how much bias a plausible omitted variable could cause |
-| **Add-noise** | Add measurement noise to a channel | Its effect attenuates smoothly, not erratically |
-| **Time shift** | Shift one channel's spend by a few periods | Its effect drops; if it does not, the model is fitting something other than that channel |
+| **Placebo-behandeling** | Vervang de spend van een kanaal door willekeurige ruis met dezelfde verdeling | Het effect valt terug tot ~0 |
+| **Willekeurige gemeenschappelijke oorzaak** | Voeg een irrelevante willekeurige control toe | De kanaalschattingen bewegen nauwelijks |
+| **Deelverzameling** | Fit opnieuw op willekeurige deelverzamelingen van 80% (met behoud van tijdsvolgorde) | Schattingen blijven binnen hun credible intervals |
+| **Niet-waargenomen confounder** | Simuleer een confounder die samenhangt met spend en target | Laat zien hoeveel vertekening een aannemelijke weggelaten variabele kan geven |
+| **Ruis toevoegen** | Voeg meetruis toe aan een kanaal | Het effect zwakt geleidelijk af, niet grillig |
+| **Tijdverschuiving** | Verschuif de spend van één kanaal een paar periodes | Het effect daalt; zo niet, dan fit het model iets anders dan dat kanaal |
 
-The time-shift test is the most informative and least used. If shifting TV spend by three
-weeks leaves its estimate unchanged, the model is not identifying TV — it is identifying
-something TV correlates with, most often seasonality.
+De tijdverschuivingstest is het meest informatief en wordt het minst gebruikt. Blijft de schatting
+voor TV gelijk als je de TV-spend drie weken verschuift, dan wijst het model niet TV aan maar iets
+waarmee TV samenhangt, meestal het seizoen.
 
-**Placebo test sketch:**
+**Schets van een placebotest:**
 
 ```python
 X_placebo = X.copy()
@@ -119,10 +118,10 @@ mmm_placebo = make_mmm(); mmm_placebo.fit(X_placebo, y, ...)
 
 ---
 
-## 5. Parameter recovery on simulated data
+## 5. Parameters terugvinden op gesimuleerde data
 
-The only way to check the *machinery* rather than the *model*: generate data from known
-parameters, fit, and see whether the true values fall inside the posterior.
+De enige manier om de *machinerie* te controleren in plaats van het *model*: maak data uit bekende
+parameters, fit, en kijk of de ware waarden binnen de posterior vallen.
 
 ```
 1. Choose true alpha, lam, beta per channel, plus a baseline and seasonality.
@@ -132,120 +131,122 @@ parameters, fit, and see whether the true values fall inside the posterior.
 5. Check the true values against the posterior intervals.
 ```
 
-What this catches that nothing else does:
+(Kies ware waarden per kanaal plus baseline en seizoen, simuleer realistische spend, maak de target
+met dezelfde adstock en saturation als het model, fit, en vergelijk de ware waarden met de
+posterior-intervallen. De demodata in `data/demo/` is precies zo'n set: de bekende ROAS staat in
+CLAUDE.md, regel 9.)
 
-* **Sign and scale errors** in your own pipeline.
-* **How much collinearity your setup can survive.** Simulate two channels correlated at
-  0.9 and see whether recovery fails. It usually does — which tells you what your real
-  model can and cannot resolve.
-* **Whether your priors are strong enough to matter**, by simulating from a truth that
-  disagrees with them.
-* **Whether an experiment would help**, by adding a simulated lift-test constraint and
-  watching the interval shrink.
+Wat dit vangt en niets anders:
 
-Simulation-based calibration is the rigorous version: repeat over many prior draws and
-check that the true value's rank within the posterior is uniform. Expensive, but the only
-way to prove a model implementation is correct.
+* **Fouten in teken en schaal** in je eigen pijplijn.
+* **Hoeveel collineariteit je opzet aankan.** Simuleer twee kanalen met correlatie 0,9 en kijk of het
+  terugvinden mislukt. Meestal wel, en dat vertelt je wat je echte model wel en niet kan scheiden.
+* **Of je priors sterk genoeg zijn om ertoe te doen**, door te simuleren vanuit een waarheid die ermee
+  in strijd is.
+* **Of een experiment zou helpen**, door een gesimuleerde lift test toe te voegen en het interval te
+  zien krimpen.
 
----
-
-## 6. Stability
-
-**Across refreshes.** Fit the quarterly refresh and compare channel contributions and
-ROAS to last quarter. Large swings with only 13 weeks of new data mean the model is not
-identified — small perturbations are moving a knife-edge split. Stakeholders will notice
-this before you do, and it destroys trust faster than a wide interval.
-
-**Across specifications.** Fit a small set of reasonable alternatives and compare the
-*conclusions*, not the fit:
-
-* Fourier order 4 vs 8
-* Fixed intercept vs time-varying
-* Channels grouped vs split
-* Logistic vs Hill saturation
-* Normal vs StudentT likelihood
-
-If "increase TV, cut affiliate" survives all of them, it is a robust recommendation. If
-TV's ROAS ranges from 1.2 to 4.0 across specifications, the honest deliverable is that
-range plus a test proposal — not the number from your favourite specification.
-
-This is the single most useful thing to do before a readout, and the thing most likely to
-be skipped because it produces an uncomfortable answer.
+Simulation-based calibration is de strenge versie: herhaal over veel prior-draws en controleer dat de
+rang van de ware waarde binnen de posterior uniform verdeeld is. Duur, maar de enige manier om te
+bewijzen dat een modelimplementatie klopt.
 
 ---
 
-## 7. Model comparison
+## 6. Stabiliteit
+
+**Tussen verversingen.** Fit de kwartaalverversing en vergelijk bijdragen en ROAS per kanaal met het
+vorige kwartaal. Grote schommelingen met maar 13 weken nieuwe data betekenen dat het model het
+antwoord niet kan aanwijzen: kleine verstoringen verschuiven een verdeling die op het scherpst van de
+snede ligt. Stakeholders zien dit eerder dan jij, en het vernietigt vertrouwen sneller dan een breed
+interval.
+
+**Tussen opzetten.** Fit een kleine set redelijke alternatieven en vergelijk de *conclusies*, niet de
+fit:
+
+* Fourier-orde 4 of 8
+* Vaste intercept of een die in de tijd varieert
+* Kanalen samengevoegd of apart
+* Logistic of Hill saturation
+* Normal of StudentT likelihood
+
+Blijft "meer TV, minder affiliate" in al die opzetten staan, dan is het een stevig advies. Loopt de
+ROAS van TV over de opzetten van 1,2 tot 4,0, dan is het eerlijke eindproduct die bandbreedte plus een
+testvoorstel, niet het getal uit je favoriete opzet.
+
+Dit is het nuttigste wat je vóór een presentatie kunt doen, en ook wat het vaakst wordt overgeslagen
+omdat het een ongemakkelijk antwoord geeft.
+
+---
+
+## 7. Modellen vergelijken
 
 ```python
 import arviz as az
 az.compare({"baseline": idata_a, "with_trend": idata_b})   # az.waic was removed in ArviZ 1.x
 ```
 
-LOO on a time series is optimistic — it leaves out single points from an autocorrelated
-series, so a model that memorises local structure scores well. Use it as a tiebreak
-between similar models, never as a substitute for time-slice CV. Check Pareto-k values;
-high k means the approximation itself is unreliable.
+LOO op een tijdreeks is te optimistisch: het laat losse punten weg uit een reeks die in de tijd
+samenhangt, dus een model dat lokale structuur uit het hoofd leert, scoort goed. Gebruik het als
+beslisser tussen vergelijkbare modellen, nooit als vervanging van time-slice CV. Controleer de
+Pareto-k-waarden; een hoge k betekent dat de benadering zelf onbetrouwbaar is.
 
-And remember that better predictive score does not mean better attribution. A model with
-a flexible baseline will usually win on LOO while attributing less to media. Choosing on
-LOO alone systematically biases you towards models that say marketing does nothing.
-
----
-
-## 8. Sanity checks that are not statistics
-
-Cheap, fast, and they catch more real errors than any of the above:
-
-* **Do contributions reconstruct the target?** Under an identity link they must sum
-  exactly. Under a log link they do not, for a known reason.
-* **Is the baseline ever negative?** Blocking failure. See the baseline skill.
-* **Is any channel negative?** Media effects should not be.
-* **Does one channel take >70% of media effect with three or more channels?** Collinearity
-  signature.
-* **Are the implied CPAs plausible against what the business knows?** An implied CPA a
-  tenth of the known blended CPA is a scale error somewhere.
-* **Does the marketing team recognise the story?** Not decisive — the whole point may be
-  to overturn a belief — but a model that contradicts everything everyone knows is more
-  often broken than revolutionary.
+En onthoud: een betere voorspelscore betekent geen betere toewijzing. Een model met een flexibele
+baseline wint meestal op LOO en wijst minder aan media toe. Alleen op LOO kiezen duwt je stelselmatig
+naar modellen die zeggen dat marketing niets doet.
 
 ---
 
-## 9. A validation plan proportional to the decision
+## 8. Controles die geen statistiek zijn
 
-| Decision at stake | Minimum validation |
+Goedkoop, snel, en ze vangen meer echte fouten dan al het bovenstaande:
+
+* **Bouwen de bijdragen de target weer op?** Bij een identity-link moeten ze precies optellen. Bij een
+  log-link niet, om een bekende reden.
+* **Is de baseline ooit negatief?** Blokkerende fout. Zie de skill over de baseline.
+* **Is een kanaal negatief?** Media-effecten horen dat niet te zijn.
+* **Pakt één kanaal >70% van het media-effect bij drie of meer kanalen?** Kenmerk van collineariteit.
+* **Zijn de afgeleide CPA's aannemelijk naast wat het bedrijf weet?** Een afgeleide CPA van een tiende
+  van de bekende gemengde CPA is ergens een schaalfout.
+* **Herkent het marketingteam het verhaal?** Niet doorslaggevend (het hele punt kan zijn een
+  overtuiging omver te werpen), maar een model dat alles tegenspreekt wat iedereen weet, is vaker
+  kapot dan revolutionair.
+
+---
+
+## 9. Een validatieplan naar verhouding van de beslissing
+
+| Beslissing die op het spel staat | Minimale validatie |
 |---|---|
-| Exploratory, directional | Convergence + in-sample fit + baseline sanity |
-| Tactical reallocation within a channel | + time-slice CV, parameter stability |
-| Annual budget setting | + specification sensitivity, refutation tests, refresh stability |
-| Board-level or contractual | + at least one calibrating experiment per major channel |
+| Verkennend, richtinggevend | Convergence + fit op de trainingsdata + controle van de baseline |
+| Tactische herverdeling binnen een kanaal | + time-slice CV, stabiliteit van de parameters |
+| Jaarlijks budget vaststellen | + gevoeligheid voor de opzet, weerleggingstests, stabiliteit tussen verversingen |
+| Op directieniveau of contractueel | + minstens één kalibrerend experiment per groot kanaal |
 
-Validation cost should scale with the size of the decision. A quarterly reallocation of
-5% of budget does not need simulation-based calibration; a three-year investment case
-does not deserve less than an experiment.
-
----
-
-## 10. Reporting validation honestly
-
-State what was validated and what was not:
-
-> *Time-slice CV over 4 folds: mean out-of-sample R² 0.71 against 0.84 in-sample (gap
-> 0.13). Adstock and saturation parameters were stable across folds for TV, Meta and
-> search; OOH's estimate moved by more than its interval between folds and should be read
-> as directional. Conclusions were checked against six alternative specifications: the
-> recommendation to shift budget from affiliate to prospecting held in all six; TV's ROAS
-> ranged from 1.6 to 2.4 across them. TV and Meta are calibrated to geo holdouts; no other
-> channel has been tested.*
-
-That paragraph is worth more than three pages of charts. It tells a decision-maker exactly
-how far to trust each number, which is the only thing they actually need from a validation
-section.
+De kosten van validatie horen mee te groeien met de grootte van de beslissing. Een kwartaalverschuiving
+van 5% van het budget heeft geen simulation-based calibration nodig; een investeringsplan van drie jaar
+verdient niet minder dan een experiment.
 
 ---
 
-## Related skills
+## 10. Eerlijk over validatie rapporteren
 
-`mmm-modelcontrole` for convergence and the automated checks;
-`mmm-testen-en-kalibreren` for level 5; `mmm-oorzaak-en-gevolg` for the assumptions
-refutation tests probe; `mmm-stapsgewijs-verbeteren` for the tournament that should be
-scored on CV, not fit.
+Zeg wat wel en wat niet is gevalideerd:
+
+> *Time-slice CV over 4 folds: gemiddelde R² op nieuwe data 0,71 tegenover 0,84 op de trainingsdata
+> (gat 0,13). De adstock- en saturation-parameters waren stabiel over de folds voor TV, Meta en search;
+> de schatting voor buitenreclame bewoog tussen folds meer dan zijn interval en moet als richting
+> worden gelezen. De conclusies zijn getoetst tegen zes andere opzetten: het advies om budget van
+> affiliate naar prospecting te verschuiven bleef in alle zes staan; de ROAS van TV liep daarover van
+> 1,6 tot 2,4. TV en Meta zijn gekalibreerd met geo-holdouts; geen ander kanaal is getest.*
+
+Die alinea is meer waard dan drie pagina's grafieken. Hij vertelt een beslisser precies hoeveel hij
+elk getal kan vertrouwen, en meer heeft hij van een validatiehoofdstuk niet nodig.
+
+---
+
+## Verwante skills
+
+`mmm-modelcontrole` voor convergence en de automatische controles;
+`mmm-testen-en-kalibreren` voor niveau 5; `mmm-oorzaak-en-gevolg` voor de aannames die
+weerleggingstests onderzoeken; `mmm-stapsgewijs-verbeteren` voor het toernooi, dat op CV moet worden
+gescoord, niet op de fit.

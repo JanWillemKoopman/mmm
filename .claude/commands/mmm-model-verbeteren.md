@@ -1,34 +1,36 @@
 ---
-description: Run the iterative improvement tournament — fits N model variants per round, scores them, and uses the winner's posterior to tighten priors for the next round. Persists leaderboard.
+description: "Draai het verbetertoernooi: fit per ronde N modelvarianten, geef ze een score, en gebruik de posterior van de winnaar om de priors voor de volgende ronde aan te scherpen. Bewaart een leaderboard."
 ---
 
-# MMM Iterative Improvement
+# MMM stap voor stap verbeteren
 
-Run the tournament + posterior-informed refinement loop.
+Draai de lus van toernooi plus verfijning met de posterior.
 
-## Steps
+## Stappen
 
-1. Check `./mmm-workspace/spec.yaml` and `./mmm-workspace/priors/model_config.json` exist.
+1. Controleer of `./mmm-workspace/spec.yaml` en `./mmm-workspace/priors/model_config.json` bestaan.
 
-2. Ask the user:
-   - "How many tournament rounds? (default: 3)"
-   - "How many variants per round? (default: 4)"
+2. Vraag de gebruiker:
+   - "Hoeveel toernooirondes? (standaard: 3)"
+   - "Hoeveel varianten per ronde? (standaard: 4)"
 
-3. Explain what will happen:
-   > I'll run [rounds × variants] model configurations, score each on CV R² × (1 − overfit gap) × convergence × plausibility, then use the best model's posterior to tighten priors for the next round.
+3. Leg uit wat er gaat gebeuren:
+   > Ik draai [rondes × varianten] modelinstellingen, geef elk een score op CV R² × (1 − overfit
+   > gap) × convergence × aannemelijkheid, en gebruik daarna de posterior van het beste model om
+   > de priors voor de volgende ronde aan te scherpen.
 
-   Give the time from the compute check, not a guess:
+   Noem de tijd uit de rekenkrachtcheck, geen gok:
    ```bash
    python3 -I lib/mmm_ai/rekenkracht.py check --profiel cv --runs ROUNDS_X_VARIANTS_X_FOLDS
    ```
-   `achtergrond` → run in the background and say how long; `modal` → stop and recommend
-   Modal as in `/mmm-model-doorrekenen` step 3b, or fewer rounds/variants.
+   `achtergrond` → op de achtergrond draaien en zeggen hoe lang; `modal` → stoppen en Modal
+   aanraden zoals in `/mmm-model-doorrekenen` stap 3b, of minder rondes/varianten.
 
-4. Run the tournament:
+4. Draai het toernooi:
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
    [ -x "$PY" ] || { echo "No MMM environment found. Run /mmm-omgeving-inrichten first."; exit 1; }
-   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
+   "$PY" -P - "$(git rev-parse --show-toplevel)" <<'PYEOF'
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
@@ -54,13 +56,14 @@ Run the tournament + posterior-informed refinement loop.
    print("\nTop 3 runs:")
    for i, entry in enumerate(result['leaderboard'][:3]):
        print(f"  {i+1}. {entry['run_id']} | score={entry['score']:.3f} | R²={entry.get('r2_insample', 'N/A')}")
-   EOF
+   PYEOF
    ```
-   Replace `MAX_ROUNDS` and `N_VARIANTS` with user choices.
+   Vervang `MAX_ROUNDS` en `N_VARIANTS` door de keuzes van de gebruiker.
 
-5. Display the leaderboard: `cat ./mmm-workspace/leaderboard.json | python3 -m json.tool | head -80`
+5. Laat het leaderboard zien: `cat ./mmm-workspace/leaderboard.json | python3 -m json.tool | head -80`
 
-6. Identify the best run and recommend it for reporting:
-   > Tournament complete. Best run: `<run-id>` (score: X.XXX)
+6. Wijs de beste run aan en raad hem aan voor de rapportage:
+   > Het toernooi is klaar. Beste run: `<run-id>` (score: X.XXX)
    >
-   > Run `/mmm-model-controleren` to get the full diagnostic report for the best run, then `/mmm-rapporten` to generate stakeholder reports.
+   > Draai `/mmm-model-controleren` voor het volledige diagnoserapport van de beste run, en daarna
+   > `/mmm-rapporten` voor de rapporten aan stakeholders.

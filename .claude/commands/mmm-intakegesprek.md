@@ -1,48 +1,58 @@
 ---
-description: Full MMM project intake questionnaire (~25 questions). Creates or updates ./mmm-workspace/spec.yaml. Covers company, target, channels, seasonality, controls, greenfield/brownfield, and multi-geo. Run /mmm-intake-kort for the 5-question fast version.
+description: Volledige intake voor een MMM-project (ongeveer 25 vragen). Maakt of werkt ./mmm-workspace/spec.yaml bij. Gaat over bedrijf, target, kanalen, seizoen, controls, greenfield/brownfield en meerdere regio's. Draai /mmm-intake-kort voor de snelle versie met 5 vragen.
 ---
 
-# MMM Full Intake Questionnaire
+# Volledig MMM-intakegesprek
 
-You are running the full MMM project intake. This covers all aspects of the project context needed to configure a high-quality Marketing Mix Model. Ask questions **one section at a time**. After each section, summarize what was recorded before moving to the next.
+Je doet de volledige intake voor een MMM-project. Die behandelt alles wat je over het project moet
+weten om een goed Marketing Mix Model in te stellen. Stel de vragen **één onderdeel tegelijk**.
+Vat na elk onderdeel samen wat is vastgelegd, voordat je naar het volgende gaat.
 
-## Pre-flight
+## Vooraf
 
-1. Check if `./mmm-workspace/spec.yaml` exists. If so:
-   - Load it and show a summary of what's already filled in.
-   - Tell the user: "I'll update the existing spec with your new answers. Press Enter to continue or type 'start fresh' to overwrite."
-   - If they say 'start fresh', proceed from scratch; otherwise merge new answers into the existing spec.
+1. Kijk of `./mmm-workspace/spec.yaml` bestaat. Zo ja:
+   - Laad hem en laat een samenvatting zien van wat al is ingevuld.
+   - Zeg tegen de gebruiker: "Ik werk de bestaande spec bij met je nieuwe antwoorden. Druk op
+     Enter om door te gaan, of typ 'opnieuw beginnen' om hem te overschrijven."
+   - Zegt de gebruiker 'opnieuw beginnen', begin dan vanaf nul; voeg anders de nieuwe antwoorden
+     samen met de bestaande spec.
 
-2. Create workspace: `mkdir -p ./mmm-workspace`
-
----
-
-## Section A: Company & Business Context
-
-Ask these questions one at a time:
-
-**A1**: "What is your company name?"
-
-**A2**: "What industry are you in? (Examples: insurance, retail, SaaS, automotive, FMCG/CPG, telecoms, financial services, utilities, healthcare, other)"
-
-**A3**: "What is your primary market or region? (e.g. Sweden, Scandinavia, UK, US, Germany, global)"
-
-**A4**: "Is this model for the entire business, a specific brand, a product line, or a market segment? Describe briefly."
-→ Record as `scope` in the spec.
-
-**A5 (context only — do not include verbatim in spec.yaml, but use for recommendations)**: "Does the business have strong seasonality? If yes, describe the pattern. (Examples: Q4 holiday spike, summer peak, school year cycle, no strong seasonality)"
-→ Extract named peaks (e.g. 'Christmas', 'Black Friday', 'Summer') and record them in `seasonality.expected_peaks`.
-
-After Section A, summarize:
-> ✓ Recorded: company=[name], industry=[industry], region=[region], scope=[scope]
+2. Maak de workspace: `mkdir -p ./mmm-workspace`
 
 ---
 
-## Section B: Target Variable & Sales
+## Onderdeel A: Bedrijf en zakelijke context
 
-**B1**: "What is the full path to your marketing data file? (CSV or Parquet)"
+Stel deze vragen één voor één:
 
-After receiving the path, try to read column names and row count by running:
+**A1**: "Hoe heet het bedrijf?"
+
+**A2**: "In welke branche zit het bedrijf? (Bijvoorbeeld: verzekeringen, retail, SaaS, auto's,
+FMCG, telecom, financiële diensten, energie, zorg, anders)"
+
+**A3**: "Wat is de belangrijkste markt of regio? (bijvoorbeeld Nederland, Benelux, Duitsland, VK,
+VS, wereldwijd)"
+
+**A4**: "Is dit model voor het hele bedrijf, een bepaald merk, een productlijn of een marktsegment?
+Beschrijf het kort."
+→ Leg vast als `scope` in de spec.
+
+**A5 (alleen als context: niet letterlijk in spec.yaml, wel gebruiken voor adviezen)**: "Heeft het
+bedrijf een sterk seizoenspatroon? Zo ja, beschrijf het. (Bijvoorbeeld: piek rond de feestdagen in
+Q4, zomerpiek, ritme van het schooljaar, geen sterk seizoen)"
+→ Haal de genoemde pieken eruit (bijvoorbeeld 'Kerst', 'Black Friday', 'Zomer') en leg ze vast in
+`seasonality.expected_peaks`.
+
+Vat na onderdeel A samen:
+> ✓ Vastgelegd: bedrijf=[name], branche=[industry], regio=[region], reikwijdte=[scope]
+
+---
+
+## Onderdeel B: Target en verkoop
+
+**B1**: "Wat is het volledige pad naar je marketingdatabestand? (CSV of Parquet)"
+
+Probeer na het pad de kolomnamen en het aantal rijen te lezen met:
 
 ```python
 import pandas as pd, sys
@@ -53,84 +63,110 @@ print('Rows:', len(df))
 print('First date:', df.iloc[0, 0], '| Last date:', df.iloc[-1, 0])
 ```
 
-Show the column list to the user. If the file cannot be read, continue anyway — the data audit will surface the error.
+Laat de gebruiker de lijst met kolommen zien. Lukt het lezen niet, ga dan toch door: de data-audit
+laat de fout later zien.
 
-**B2**: "Which column is your target / dependent variable (what the model will predict)? [Show detected options from column list]"
+**B2**: "Welke kolom is je target (wat het model gaat voorspellen)? [Laat de gevonden opties uit
+de kolomlijst zien]"
 → `target_column`
 
-**B3**: "What does 1 unit of your target represent? For example: '1 policy sold', '$1 in revenue', '1 SEK in revenue', '1 app install', '1 qualified lead'. Be specific — this affects how we calculate ROI."
-→ Infer:
-  - `target_unit.kind`: mentions '$', '€', '£', 'SEK', 'EUR', 'USD', 'GBP', 'revenue', 'dollars', 'kronor', 'euros' → `monetary`; mentions 'policy', 'subscription', 'signup', 'lead', 'install', 'registration', 'application' → `acquisition`; otherwise → `volume`
-  - `target_unit.label`: the key noun (e.g. 'policy', 'SEK', 'signup', 'unit')
-  - `target_unit.currency_code`: if monetary, infer ISO 4217 code (SEK, USD, EUR, GBP); otherwise null
+**B3**: "Wat betekent 1 eenheid van je target? Bijvoorbeeld: '1 verkochte polis', '€1 omzet',
+'1 app-installatie', '1 gekwalificeerde lead'. Wees precies: dit bepaalt hoe we het rendement
+berekenen."
+→ Leid af:
+  - `target_unit.kind`: noemt '€', '$', '£', 'EUR', 'USD', 'GBP', 'SEK', 'omzet', 'revenue',
+    'euro', 'dollar' → `monetary`; noemt 'polis', 'policy', 'abonnement', 'aanmelding', 'signup',
+    'lead', 'installatie', 'registratie', 'aanvraag' → `acquisition`; anders → `volume`
+  - `target_unit.label`: het belangrijkste zelfstandig naamwoord (bijvoorbeeld 'polis', 'EUR', 'lead', 'product')
+  - `target_unit.currency_code`: bij monetary de ISO 4217-code afleiden (EUR, USD, GBP, SEK); anders null
 
-**B4 (ask only if target_unit.kind is 'acquisition' or 'volume')**: "Optional: What is the approximate monetary value of 1 [label]? (e.g. 'average policy value is 2,500 SEK', 'average order value is $85'). Enter a number or press Enter to skip."
-→ `target_unit.value_per_unit` — extract the numeric value; set to null if skipped.
+**B4 (alleen vragen als target_unit.kind 'acquisition' of 'volume' is)**: "Optioneel: wat is
+ongeveer de waarde in geld van 1 [label]? (bijvoorbeeld 'een polis is gemiddeld € 250 waard',
+'een gemiddelde bestelling is € 85'). Geef een getal, of druk op Enter om over te slaan."
+→ `target_unit.value_per_unit`: haal het getal eruit; null als het is overgeslagen.
 
-**B5**: "What is your date column name? [show detected date-like columns]"
+**B5**: "Hoe heet je datumkolom? [laat de gevonden datumachtige kolommen zien]"
 → `date_column`
 
-After Section B, summarize detected data properties (rows, date range, target column, target unit).
+Vat na onderdeel B de gevonden eigenschappen van de data samen (rijen, periode, targetkolom,
+eenheid van de target).
 
 ---
 
-## Section C: Marketing Channels
+## Onderdeel C: Marketingkanalen
 
-Show the column list from B1 again, highlighting columns that contain 'spend', 'cost', 'budget', 'investment', or 'media' as likely channel candidates.
+Laat de kolomlijst uit B1 opnieuw zien, en markeer kolommen met 'spend', 'cost', 'kosten',
+'budget', 'investment' of 'media' als waarschijnlijke kanalen.
 
-**C1**: "Which columns are your marketing spend / investment channels? You can list column names or say 'all spend columns'. I've highlighted likely candidates above."
-→ Build the `channels` list from the confirmed columns.
+**C1**: "Welke kolommen zijn je marketingkanalen (spend of investering)? Noem de kolomnamen, of zeg
+'alle spendkolommen'. Ik heb de waarschijnlijke kandidaten hierboven gemarkeerd."
+→ Bouw de lijst `channels` uit de bevestigde kolommen.
 
-**C2**: "For each channel, what's a short human-readable label? (e.g. 'spend_sem' → 'Paid Search / SEM', 'spend_fb' → 'Meta / Facebook'). List them briefly or say 'use column names' to keep column names as labels."
-→ Set `channels[i].label` for each channel.
+**C2**: "Welke korte, leesbare naam wil je per kanaal? (bijvoorbeeld 'spend_sem' → 'Betaald zoeken
+/ SEM', 'spend_fb' → 'Meta / Facebook'). Noem ze kort, of zeg 'kolomnamen gebruiken'."
+→ Zet `channels[i].label` per kanaal.
 
-**C3**: "Are any of these channels correlated with each other or always activated together? (This affects model collinearity — e.g. Facebook + Instagram always run together.)"
-→ Append a note to the `notes` field; the data audit will flag VIF automatically.
+**C3**: "Hangen kanalen met elkaar samen, of staan ze altijd tegelijk aan? (Dat raakt de
+collinearity van het model: bijvoorbeeld Facebook en Instagram die altijd samen lopen.)"
+→ Voeg een notitie toe aan het veld `notes`; de data-audit meldt de VIF vanzelf.
 
-**C4**: "Any channels you want to EXCLUDE from this model run? (e.g. a channel that only started 2 months ago and has too few observations)"
-→ Set `is_active: false` for excluded channels.
+**C4**: "Zijn er kanalen die je UIT dit model wilt laten? (bijvoorbeeld een kanaal dat pas 2 maanden
+geleden is gestart en te weinig waarnemingen heeft)"
+→ Zet `is_active: false` voor uitgesloten kanalen.
 
-**C5**: "Does your data have multiple geographies (e.g. countries, regions) as separate rows? If yes, which column identifies the geography?"
-→ Set `geo.is_panel` (true/false), `geo.geo_column` (column name or null), `geo.geos` (list of unique geo values if readable from data, otherwise []).
+**C5**: "Bevat je data meerdere regio's (bijvoorbeeld landen of provincies) als aparte rijen? Zo ja,
+welke kolom geeft de regio aan?"
+→ Zet `geo.is_panel` (true/false), `geo.geo_column` (kolomnaam of null), `geo.geos` (lijst met
+unieke regio's als die uit de data te lezen is, anders []).
 
-After Section C, summarize the confirmed channel list and geo setup.
-
----
-
-## Section D: Seasonality & Events
-
-**D1**: "Do you have explicit indicator columns for holidays, promotions, or events already in your data? If yes, list the column names. If no, say 'none'."
-→ Set `seasonality.explicit_holiday_column` to the column name if exactly one is given; if multiple, record the first and add a note.
-
-**D2**: "What are the biggest seasonal peaks or dips in your business? (e.g. 'Black Friday / Cyber Monday', 'Christmas', 'Summer vacation', 'January slowdown', 'Back to school')"
-→ Add to `seasonality.expected_peaks` (merge with any peaks captured in A5).
-
-**D3**: "Were there any major structural events that affected your business during the data period? (e.g. COVID lockdowns, a major competitor entering the market, a product relaunch, a large brand campaign unlike others)"
-→ Append a descriptive note to the `notes` field. The controls engine will suggest dummy variables for these.
-
-After Section D, summarize seasonality configuration.
+Vat na onderdeel C de bevestigde kanalen en de regio-opzet samen.
 
 ---
 
-## Section E: Greenfield vs Brownfield
+## Onderdeel D: Seizoen en gebeurtenissen
 
-**E1**: "Is this a brand-new MMM (you haven't built one before for this dataset) or are you improving / replacing an existing model?"
-→ If new: `mmm_type: greenfield`, set `brownfield: null`.
-→ If improving: `mmm_type: brownfield`, proceed to E2–E3.
+**D1**: "Heb je al kolommen in je data die feestdagen, acties of gebeurtenissen aangeven? Zo ja,
+noem de kolomnamen. Zo nee, zeg 'geen'."
+→ Zet `seasonality.explicit_holiday_column` op de kolomnaam als er precies één is; zijn het er
+meer, leg dan de eerste vast en voeg een notitie toe.
 
-If brownfield:
+**D2**: "Wat zijn de grootste pieken of dalen per seizoen in je bedrijf? (bijvoorbeeld 'Black
+Friday / Cyber Monday', 'Kerst', 'Zomervakantie', 'Rustige januari', 'Terug naar school')"
+→ Voeg toe aan `seasonality.expected_peaks` (samen met de pieken uit A5).
 
-**E2**: "Do you have an existing fitted model artifact you'd like us to build on? (An InferenceData `.nc` file from a previous pymc-marketing run, or a model_config dict.) Enter the file path or say 'no'."
-→ `brownfield.idata_path` (null if 'no')
+**D3**: "Waren er grote gebeurtenissen die het bedrijf in de dataperiode hebben geraakt?
+(bijvoorbeeld COVID-lockdowns, een grote nieuwe concurrent, een herlancering van een product, een
+grote merkcampagne die anders was dan de rest)"
+→ Voeg een beschrijvende notitie toe aan het veld `notes`. De controls-engine stelt hier
+dummyvariabelen voor voor.
 
-**E3**: "Any known issues with the previous model? (e.g. 'ROAS for TV seems too high', 'model was overfitting', 'priors were too tight', 'attribution for digital was implausible')"
+Vat na onderdeel D de instellingen voor het seizoen samen.
+
+---
+
+## Onderdeel E: Greenfield of brownfield
+
+**E1**: "Is dit een helemaal nieuw MMM (je hebt er voor deze dataset nog nooit een gebouwd), of
+verbeter of vervang je een bestaand model?"
+→ Nieuw: `mmm_type: greenfield`, zet `brownfield: null`.
+→ Verbeteren: `mmm_type: brownfield`, ga door naar E2–E3.
+
+Bij brownfield:
+
+**E2**: "Heb je een bestaand gefit model waarop we kunnen voortbouwen? (Een InferenceData-bestand
+`.nc` uit een eerdere pymc-marketing-run, of een model_config-dict.) Geef het pad, of zeg 'nee'."
+→ `brownfield.idata_path` (null bij 'nee')
+
+**E3**: "Zijn er bekende problemen met het vorige model? (bijvoorbeeld 'de ROAS van tv lijkt te
+hoog', 'het model overfitte', 'de priors waren te smal', 'de toewijzing aan digitaal was niet
+aannemelijk')"
 → `brownfield.notes`
 
 ---
 
-## Section F: Review & Write
+## Onderdeel F: Controleren en wegschrijven
 
-Show the user a preview of the complete spec that will be written:
+Laat de gebruiker een voorbeeld zien van de volledige spec die wordt geschreven:
 
 ```
 Here is your MMM spec summary:
@@ -146,9 +182,12 @@ Here is your MMM spec summary:
   Type:      Greenfield / Brownfield
 ```
 
-Ask: "Does this look correct? Type 'yes' to save, or describe any corrections."
+Schrijf deze samenvatting voor de gebruiker in het Nederlands.
 
-Apply any corrections the user describes, then write `./mmm-workspace/spec.yaml` with the structure below:
+Vraag: "Klopt dit? Typ 'ja' om op te slaan, of beschrijf wat er anders moet."
+
+Verwerk de correcties van de gebruiker en schrijf daarna `./mmm-workspace/spec.yaml` met deze
+opbouw:
 
 ```yaml
 version: "1"
@@ -185,16 +224,16 @@ brownfield: <null, or object with idata_path and notes>
 notes: "<any structural event notes from D3 and collinearity notes from C3>"
 ```
 
-After writing:
+Na het schrijven:
 
-> ✅ Full spec written to `./mmm-workspace/spec.yaml`
+> ✅ De volledige spec staat in `./mmm-workspace/spec.yaml`
 >
-> **Recommended next steps in order:**
-> 1. `/mmm-data-analyseren` — automated data quality audit
-> 2. `/mmm-stuurvariabelen-voorstellen` — external factors & control variable suggestions
-> 3. `/mmm-priors-voorstellen` — Bayesian prior recommendations per channel
-> 4. `/mmm-model-bouwen` — generate the model configuration
-> 5. `/mmm-model-doorrekenen` — run prior predictive check and fit the model
-> 6. `/mmm-model-controleren` — validate convergence, overfit, and attribution plausibility
-> 7. `/mmm-model-verbeteren` — run the iterative improvement tournament
-> 8. `/mmm-rapporten cmo|cfo|mops|ds` — generate stakeholder reports
+> **Aanbevolen volgende stappen, op volgorde:**
+> 1. `/mmm-data-analyseren`: automatische controle van de datakwaliteit
+> 2. `/mmm-stuurvariabelen-voorstellen`: voorstellen voor externe factoren en controls
+> 3. `/mmm-priors-voorstellen`: voorstellen voor de Bayesiaanse priors per kanaal
+> 4. `/mmm-model-bouwen`: de instelling van het model maken
+> 5. `/mmm-model-doorrekenen`: prior predictive check en het model fitten
+> 6. `/mmm-model-controleren`: convergence, overfitting en aannemelijkheid van de toewijzing controleren
+> 7. `/mmm-model-verbeteren`: het verbetertoernooi draaien
+> 8. `/mmm-rapporten cmo|cfo|mops|ds`: rapporten voor stakeholders maken

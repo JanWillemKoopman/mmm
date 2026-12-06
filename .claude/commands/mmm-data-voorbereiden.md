@@ -1,22 +1,22 @@
 ---
-description: Clean and shape the raw dataset for MMM — aggregate to the modelling period, make the calendar dense, impute missing values with an explicit rule per column, and add calendar features. Writes a prepared dataset plus a record of every change.
+description: "Maak de ruwe dataset schoon en klaar voor een MMM: samenvoegen tot de modelperiode, de kalender sluitend maken, ontbrekende waarden invullen met een duidelijke regel per kolom, en kalenderkenmerken toevoegen. Schrijft een voorbereide dataset plus een verslag van elke wijziging."
 ---
 
-# MMM Prepare Data
+# MMM-data voorbereiden
 
-Turn a raw extract into a modelling dataset, with every transformation recorded.
+Maak van een ruwe export een dataset om mee te modelleren, met elke bewerking vastgelegd.
 
-The point of this command is that **every transformation is a claim about what happened**.
-`fillna(0)` claims no spend occurred. Averaging when aggregating claims a variable is a
-rate. Nothing here guesses on the user's behalf without saying so.
+Het punt van dit commando: **elke bewerking is een bewering over wat er is gebeurd.**
+`fillna(0)` beweert dat er geen spend was. Middelen bij het samenvoegen beweert dat een variabele
+een verhouding is. Niets hier gokt namens de gebruiker zonder dat te zeggen.
 
-## Steps
+## Stappen
 
-1. Check `./mmm-workspace/spec.yaml` exists. If not: "Run `/mmm-intakegesprek` first — the
-   preparation rules come from the roles declared in the spec."
+1. Controleer of `./mmm-workspace/spec.yaml` bestaat. Zo niet: "Draai eerst `/mmm-intakegesprek`:
+   de regels voor het voorbereiden komen uit de rollen in de spec."
 
-2. Show the proposed imputation strategy **before** applying it, and ask the user to
-   confirm or amend:
+2. Laat de voorgestelde manier van invullen zien **voordat** je die toepast, en vraag de gebruiker
+   die te bevestigen of aan te passen:
 
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
@@ -37,18 +37,18 @@ rate. Nothing here guesses on the user's behalf without saying so.
    EOF
    ```
 
-   Explain what each rule asserts:
+   Leg uit wat elke regel beweert:
 
-   | Rule | Claim | Right for |
+   | Regel | Bewering | Geschikt voor |
    |---|---|---|
-   | `zero` | No activity happened | Media spend, impressions |
-   | `ffill` | The last known state persisted | Price, distribution, store count |
-   | `interpolate` | The series moved smoothly through the gap | Slow macro series |
-   | `median` | This period was typical | Last resort — shrinks variance and biases the coefficient towards zero |
-   | `drop` | The period is unusable | A missing target. Never fill a target |
-   | `leave` | Let the framework decide | Rarely |
+   | `zero` | Er was geen activiteit | Mediaspend, impressies |
+   | `ffill` | De laatst bekende stand bleef gelden | Prijs, distributie, aantal winkels |
+   | `interpolate` | De reeks liep geleidelijk door het gat | Trage macro-economische reeksen |
+   | `median` | Deze periode was gewoon | Laatste redmiddel: verkleint de variatie en trekt de coëfficiënt naar nul |
+   | `drop` | De periode is onbruikbaar | Een ontbrekende target. Vul een target nooit in |
+   | `leave` | Laat het framework beslissen | Zelden |
 
-3. Run the pipeline with the confirmed strategies:
+3. Draai de pipeline met de bevestigde regels:
 
    ```bash
    PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
@@ -76,18 +76,20 @@ rate. Nothing here guesses on the user's behalf without saying so.
    EOF
    ```
 
-4. Read back **every** entry under "Judgement calls to confirm". These are the changes that
-   could alter what the data means; do not let them scroll past.
+4. Lees **elke** regel onder "Judgement calls to confirm" terug. Dat zijn de wijzigingen die
+   kunnen veranderen wat de data betekent; laat ze niet voorbij scrollen.
 
-5. Offer to point `spec.data_path` at the prepared file, then run `/mmm-data-analyseren` on it.
+5. Bied aan `spec.data_path` naar het voorbereide bestand te laten wijzen, en draai daarna
+   `/mmm-data-analyseren` erop.
 
-## What this does not do
+## Wat dit niet doet
 
-Deliberately conservative. It does **not** deflate for inflation, convert currency, drop
-outliers, or apply any transformation the user did not ask for. Those are available as
-`deflate`, `convert_currency` and `flag_outliers` in `mmm_ai.data_prep`, and each needs
-a decision the command cannot make.
+Het is bewust voorzichtig. Het corrigeert **niet** voor inflatie, rekent geen valuta om, laat
+geen uitschieters weg en past geen bewerking toe waar de gebruiker niet om vroeg. Die zijn
+beschikbaar als `deflate`, `convert_currency` en `flag_outliers` in `mmm_ai.data_prep`, en elk
+vraagt een beslissing die dit commando niet kan nemen.
 
-It also does not fix the problems that live upstream: spend dated by invoice rather than
-delivery, a taxonomy mapping that drops campaigns, or a target whose definition changed
-mid-window. `/mmm-data-analyseren` will find those; only a change at source fixes them.
+Het lost ook de problemen niet op die eerder in de keten zitten: spend gedateerd op factuur in
+plaats van uitzending, een kanaalindeling die campagnes laat vallen, of een target waarvan de
+definitie halverwege veranderde. `/mmm-data-analyseren` vindt die; alleen een wijziging bij de
+bron lost ze op.

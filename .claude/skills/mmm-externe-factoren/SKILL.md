@@ -1,79 +1,85 @@
 ---
 name: mmm-externe-factoren
 description: |
-  Catalog of external factors and control columns for MMM. Use when recommending controls for a new model, evaluating which external factors to include, or understanding why certain controls matter for a given industry or region.
+  Catalogus van externe factoren en controlekolommen (controls) voor een MMM. Gebruik bij het voorstellen van controls voor een nieuw model, het afwegen welke externe factoren erin moeten, of het begrijpen waarom bepaalde controls belangrijk zijn voor een branche of regio.
 ---
 
-# External Factors & Controls Catalog
+# Catalogus van externe factoren en controls
 
-## Control Categories
+## Soorten controls
 
-### Calendar Controls (Universal)
-| Control | Type | How to Create |
+### Kalendercontrols (altijd bruikbaar)
+| Control | Soort | Zo maak je hem |
 |---------|------|--------------|
-| `is_q4` | Seasonal | `date.dt.quarter == 4` |
-| `is_q1` | Seasonal | `date.dt.quarter == 1` |
-| `week_of_year` | Seasonality | `date.dt.isocalendar().week` (use Fourier instead if 52+ weeks) |
-| `is_holiday` | Event | `holidays` library for the target country |
-| `days_in_month` | Seasonal | `date.dt.days_in_month` — useful for monthly-adjacent patterns |
-| `black_friday_week` | Event | Flag the week containing the last Friday of November |
-| `christmas_week` | Event | Flag Dec 22–31 |
+| `is_q4` | Seizoen | `date.dt.quarter == 4` |
+| `is_q1` | Seizoen | `date.dt.quarter == 1` |
+| `week_of_year` | Seizoen | `date.dt.isocalendar().week` (gebruik liever Fourier bij 52+ weken) |
+| `is_holiday` | Gebeurtenis | Library `holidays` voor het land van de target |
+| `days_in_month` | Seizoen | `date.dt.days_in_month`: handig bij patronen rond maanden |
+| `black_friday_week` | Gebeurtenis | Markeer de week met de laatste vrijdag van november |
+| `christmas_week` | Gebeurtenis | Markeer 22 t/m 31 december |
 
-Use `yearly_seasonality=8` (8 Fourier modes) for weekly data — these capture smooth annual patterns. Add explicit indicator dummies for sharp drops/spikes the Fourier terms miss.
+Gebruik `yearly_seasonality=8` (8 Fourier-modes) voor weekdata: die vangen vloeiende patronen over
+het jaar. Voeg losse dummy's toe voor scherpe dalen of pieken die de Fourier-termen missen.
 
-### Macro Controls
-| Control | When to Include | Source |
+### Macro-economische controls
+| Control | Wanneer opnemen | Bron |
 |---------|----------------|--------|
-| Consumer confidence index | Insurance, automotive, high-ticket retail | National statistics office |
-| Interest rates | Insurance, mortgages, automotive | Central bank data |
-| Unemployment rate | Any consumer industry | Statistics office |
-| Fuel/energy prices | Automotive, logistics | Energy agency data |
-| Exchange rates | International campaigns | Central bank or FX API |
-| GDP growth | B2B, enterprise | Statistics office |
+| Consumentenvertrouwen | Verzekeringen, auto's, dure retail | Nationaal statistiekbureau (CBS) |
+| Rente | Verzekeringen, hypotheken, auto's | Gegevens van de centrale bank |
+| Werkloosheid | Elke consumentenbranche | Statistiekbureau |
+| Brandstof- en energieprijzen | Auto's, logistiek | Gegevens van een energieagentschap |
+| Wisselkoersen | Internationale campagnes | Centrale bank of een FX-API |
+| Economische groei (bbp) | B2B, grote zakelijke klanten | Statistiekbureau |
 
-### Search Interest (Google Trends)
-| Control | When to Include |
+### Zoekinteresse (Google Trends)
+| Control | Wanneer opnemen |
 |---------|----------------|
-| Brand search volume | Always — controls for organic demand that isn't media-driven |
-| Category search volume | When modeling SEM clicks (treat as proxy for addressable demand) |
-| Competitor brand search | When competitive dynamics are visible in data |
+| Zoekvolume op het merk | Altijd: corrigeert voor organische vraag die niet door media komt |
+| Zoekvolume op de categorie | Bij het modelleren van SEM-clicks (als maat voor de bereikbare vraag) |
+| Zoekvolume op concurrerende merken | Als concurrentie zichtbaar is in de data |
 
-**Key rule**: When modeling SEM clicks (Series C), include search volume as a control, not a channel. SEM responds to search demand — including SEM spend when modeling search volume would be circular.
+**Vaste regel**: modelleer je SEM-clicks (reeks C), neem zoekvolume dan op als control, niet als
+kanaal. SEM reageert op zoekvraag; SEM-spend opnemen bij het modelleren van zoekvolume is een
+cirkelredenering.
 
-### Industry-Specific Controls
+### Controls per branche
 
-**Insurance**
-- `new_reg_plates` — UK: March and September new registrations spike auto insurance demand
-- `annual_renewal_period` — month when policies renew (insurer-specific)
-- `flood_event` / `storm_event` — severe weather events spike home insurance quotes
-- `comparison_site_promotion` — aggregator promotions drive channel mix shifts
+**Verzekeringen**
+- `new_reg_plates`: VK: in maart en september pieken nieuwe registraties de vraag naar autoverzekeringen
+- `annual_renewal_period`: de maand waarin polissen worden verlengd (verschilt per verzekeraar)
+- `flood_event` / `storm_event`: zwaar weer laat offerteaanvragen voor woonverzekeringen pieken
+- `comparison_site_promotion`: acties van vergelijkingssites verschuiven de kanaalmix
 
-**Automotive**
-- `model_launch` — new model release weeks
-- `plate_change_period` — UK Mar/Sep, German Jan, French Jan-Feb
-- `fuel_price_spike` — correlated with EV/hybrid consideration
-- `scrappage_scheme` — government incentive windows
+**Auto's**
+- `model_launch`: weken met de introductie van een nieuw model
+- `plate_change_period`: VK maart/september, Duitsland januari, Frankrijk januari-februari
+- `fuel_price_spike`: hangt samen met interesse in elektrisch of hybride
+- `scrappage_scheme`: periodes met een sloopregeling van de overheid
 
 **Retail / D2C**
-- `prime_day` — mid-July (Amazon), affects cross-retailer competition
-- `back_to_school` — Aug–Sep
-- `valentine_week`, `mothers_day_week`, `fathers_day_week` — gifting spikes
+- `prime_day`: half juli (Amazon), raakt de concurrentie tussen winkels
+- `back_to_school`: augustus–september
+- `valentine_week`, `mothers_day_week`, `fathers_day_week`: pieken in cadeauaankopen
 
 **SaaS / Tech**
-- `fiscal_year_end` — enterprise buying spikes at customer FYE
-- `product_launch_week` — own product releases
-- `competitor_outage` — if visible in data (unusual acquisition spikes)
+- `fiscal_year_end`: zakelijke aankopen pieken aan het eind van het boekjaar van de klant
+- `product_launch_week`: eigen productlanceringen
+- `competitor_outage`: als het zichtbaar is in de data (ongewone pieken in nieuwe klanten)
 
-## Controls Engine
+## Controls-engine
 
-Use `mmm_ai.controls_engine.recommend_controls(spec, audit_findings, base)` to auto-generate control recommendations. The engine reads `references/controls_catalog.yaml` and filters by:
-1. Industry from `spec.industry`
-2. Region from `spec.region`
-3. Detected structural breaks from audit findings (adds break-point dummies automatically)
-4. Seasonal strength from STL decomposition (adds Fourier recommendation if seasonal_strength > 0.4)
+Gebruik `mmm_ai.controls_engine.recommend_controls(spec, audit_findings, base)` om automatisch
+voorstellen voor controls te maken. De engine leest `references/controls_catalog.yaml` en filtert op:
+1. Branche uit `spec.industry`
+2. Regio uit `spec.region`
+3. Gevonden trendbreuken uit de audit (voegt vanzelf dummy's voor het breekpunt toe)
+4. Sterkte van het seizoen uit een STL-decompositie (voegt een Fourier-advies toe als seasonal_strength > 0.4)
 
-Run via slash command: `/mmm-stuurvariabelen-voorstellen`
+Draai het met het slash-commando: `/mmm-stuurvariabelen-voorstellen`
 
-## Adding Custom Controls
+## Eigen controls toevoegen
 
-After running `/mmm-stuurvariabelen-voorstellen`, edit `mmm-workspace/controls/recommended.json` to add/remove controls, then re-run `/mmm-intakegesprek` to write accepted controls back to `spec.yaml`.
+Pas na `/mmm-stuurvariabelen-voorstellen` het bestand `mmm-workspace/controls/recommended.json` aan
+om controls toe te voegen of weg te halen, en draai daarna opnieuw `/mmm-intakegesprek` om de
+geaccepteerde controls in `spec.yaml` te zetten.

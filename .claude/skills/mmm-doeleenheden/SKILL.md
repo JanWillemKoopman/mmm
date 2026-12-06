@@ -1,21 +1,22 @@
 ---
 name: mmm-doeleenheden
 description: |
-  Target unit handling for MMM: monetary vs acquisition vs volume targets, CPA vs ROAS framing, and value-per-unit conversions. Use when the target variable is not a currency amount (e.g., policies sold, signups, app installs), when designing the spec.yaml target_unit field, or when a CFO report needs to show both CPA and revenue-equivalent ROAS.
+  Omgaan met de eenheid van de target in een MMM: targets in geld, aanwinsten of volume, CPA of ROAS als invalshoek, en omrekenen met een waarde per eenheid. Gebruik bij een target die geen geldbedrag is (bijvoorbeeld verkochte polissen, aanmeldingen, app-installaties), bij het ontwerpen van het veld target_unit in spec.yaml, of als een CFO-rapport zowel CPA als een ROAS in omzet moet laten zien.
 ---
 
-# MMM Target Units
+# Eenheden van de target in een MMM
 
-## The Core Problem
+## Het kernprobleem
 
-Standard MMM assumes the target is revenue in a currency. But many businesses:
-- Model policies sold (1 policy ≠ £X — policies have different values)
-- Model app installs, signups, leads, website sessions
-- Model physical units (cars sold, claims filed)
+Een standaard-MMM gaat ervan uit dat de target omzet in een valuta is. Maar veel bedrijven:
+- Modelleren verkochte polissen (1 polis ≠ €X: polissen verschillen in waarde)
+- Modelleren app-installaties, aanmeldingen, leads, websitesessies
+- Modelleren fysieke eenheden (verkochte auto's, ingediende claims)
 
-When the target is non-monetary, "ROAS" is meaningless without a value-per-unit conversion. Instead, use **CPA (cost per acquired unit)**.
+Is de target geen geld, dan betekent "ROAS" niets zonder omrekening met een waarde per eenheid.
+Gebruik dan **CPA (kosten per binnengehaalde eenheid)**.
 
-## Target Unit Classification
+## Indeling van de eenheid
 
 ```yaml
 target_unit:
@@ -24,9 +25,9 @@ target_unit:
   kind: "volume"      # CPA framing: spend / incremental_units (installs, sessions, etc.)
 ```
 
-## Value-Per-Unit Bridge
+## Brug met een waarde per eenheid
 
-Add `value_per_unit` to enable both CPA and revenue-equivalent ROAS in CFO reports:
+Voeg `value_per_unit` toe om in CFO-rapporten zowel CPA als een ROAS in omzet te laten zien:
 
 ```yaml
 target_unit:
@@ -35,11 +36,11 @@ target_unit:
   value_per_unit: 250.0  # average policy value in £
 ```
 
-With `value_per_unit`, the CFO report shows:
-- CPA: £42/policy (direct efficiency metric)
-- Revenue-equivalent ROAS: 5.9x (£250 × policies / spend)
+Met `value_per_unit` laat het CFO-rapport zien:
+- CPA: €42 per polis (directe maat voor efficiëntie)
+- ROAS in omzet: 5.9x (€250 × polissen / spend)
 
-## Library Functions
+## Functies in de library
 
 ```python
 from mmm_ai.target_units import is_monetary, spend_to_return_ratio, roas_label, cpa_label
@@ -56,19 +57,23 @@ result = spend_to_return_ratio(spend=10000, incremental_units=238, unit=spec.tar
 # roas is None if not monetary and no value_per_unit
 ```
 
-## Examples by Industry
+## Voorbeelden per branche
 
-| Industry | Target Column | kind | label | value_per_unit |
+| Branche | Targetkolom | kind | label | value_per_unit |
 |----------|--------------|------|-------|---------------|
-| Insurance | `policies_sold` | acquisition | policy | 250.0 (optional) |
-| SaaS | `trial_signups` | acquisition | signup | 120.0 (optional LTV) |
-| Automotive | `test_drives` | acquisition | test drive | null |
-| E-commerce | `revenue` | monetary | £ | null |
-| App | `installs` | volume | install | 4.99 (optional) |
-| Financial | `mortgage_applications` | acquisition | application | null |
+| Verzekeringen | `policies_sold` | acquisition | polis | 250.0 (optioneel) |
+| SaaS | `trial_signups` | acquisition | aanmelding | 120.0 (optioneel, LTV) |
+| Auto's | `test_drives` | acquisition | proefrit | null |
+| E-commerce | `revenue` | monetary | € | null |
+| App | `installs` | volume | installatie | 4.99 (optioneel) |
+| Financieel | `mortgage_applications` | acquisition | aanvraag | null |
 
-## Priors in Normalized Space
+## Priors in de genormaliseerde ruimte
 
-**Important**: All MMM priors operate on the normalized (MaxAbsScaler) target. The scaling is applied equally regardless of target unit. `sample_posterior_predictive()` returns [0,1] normalized values — multiply by `model.get_scales_as_xarray()["target_scale"]` to recover original scale, which is in the original target unit (policies, signups, etc.).
+**Belangrijk**: alle MMM-priors werken op de genormaliseerde target (MaxAbsScaler). Die schaling
+geldt hetzelfde, welke eenheid de target ook heeft. `sample_posterior_predictive()` geeft
+genormaliseerde waarden tussen 0 en 1: vermenigvuldig met
+`model.get_scales_as_xarray()["target_scale"]` om terug te gaan naar de oorspronkelijke schaal, in
+de oorspronkelijke eenheid (polissen, aanmeldingen enzovoort).
 
-ROAS and CPA calculations must happen in original scale, not normalized scale.
+ROAS en CPA moeten op de oorspronkelijke schaal worden berekend, niet op de genormaliseerde.

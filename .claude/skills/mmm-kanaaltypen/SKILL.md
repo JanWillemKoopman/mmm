@@ -1,254 +1,244 @@
 ---
 name: mmm-kanaaltypen
 description: |
-  How each type of marketing channel should be represented in an MMM — its role (paid media, reach-and-frequency, organic, non-media treatment, control), whether it is driven by spend or exposure, its carryover and saturation behaviour, and whether a ROAS is even defined for it. Use when deciding what a column means, choosing per-channel adstock/saturation, grouping or splitting channels, handling organic/owned/email/price/distribution variables, deciding what enters the budget optimiser, or diagnosing an implausible channel result.
+  Hoe elk soort marketingkanaal in een MMM hoort te staan: de rol (paid media, reach-and-frequency, organisch, niet-media-behandeling, control), of het door spend of door blootstelling wordt gestuurd, het gedrag van carryover en saturation, en of er überhaupt een ROAS voor bestaat. Gebruik bij de vraag wat een kolom betekent, het kiezen van adstock en saturation per kanaal, het samenvoegen of splitsen van kanalen, het omgaan met organische, eigen, e-mail-, prijs- of distributievariabelen, de keuze wat in de budgetoptimizer komt, of het onderzoeken van een onaannemelijke uitkomst voor een kanaal.
 ---
 
-# Channel Semantics: what each variable *is*, and how the model should treat it
+# Betekenis van kanalen: wat elke variabele *is*, en hoe het model hem moet behandelen
 
-Most MMM errors that survive review are not statistical. They are category errors: a
-price index modelled as a media channel, an email programme reported with a ROAS,
-brand search credited with the demand that TV created. The model cannot detect any of
-these, because each one is a perfectly well-formed regression.
+De meeste fouten in een MMM die een beoordeling overleven, zijn niet statistisch. Het zijn
+categoriefouten: een prijsindex gemodelleerd als mediakanaal, een e-mailprogramma gemeld met een ROAS,
+brand search die de eer krijgt voor vraag die TV maakte. Het model kan geen van deze opmerken, omdat
+elk ervan een volkomen nette regressie is.
 
-The decision below is upstream of every prior, transformation and report.
+De keuze hieronder ligt vóór elke prior, transformatie en elk rapport.
 
 ---
 
-## 1. Five roles, and what follows from each
+## 1. Vijf rollen, en wat er uit elke rol volgt
 
-| Role | Adstock | Saturation | Has spend | ROAS defined | In budget optimiser | Coefficient sign |
+| Rol | Adstock | Saturation | Heeft spend | ROAS bestaat | In budgetoptimizer | Teken van de coëfficiënt |
 |---|---|---|---|---|---|---|
-| **Paid media** | yes | yes | yes | yes | yes | non-negative |
-| **Paid reach & frequency** | yes | yes (on reach) | yes | yes | yes, plus frequency | non-negative |
-| **Organic media** | yes | yes | **no** | **no** | no | non-negative |
-| **Non-media treatment** | **no** | **no** | no | no | **no** | sign-constrained by theory |
-| **Control** | no | no | no | no | no | unconstrained |
+| **Paid media** | ja | ja | ja | ja | ja | niet negatief |
+| **Paid reach & frequency** | ja | ja (op reach) | ja | ja | ja, plus frequentie | niet negatief |
+| **Organische media** | ja | ja | **nee** | **nee** | nee | niet negatief |
+| **Niet-media-behandeling** | **nee** | **nee** | nee | nee | **nee** | teken volgens de theorie |
+| **Control** | nee | nee | nee | nee | nee | vrij |
 
-The role determines what the number *means*, and every framework has explicit slots for
-these: `role` in this plugin's spec, `organic_media` / `non_media_treatments` / `controls`
-in Meridian, `organic_vars` / `context_vars` in Robyn. In pymc-marketing organic media
-goes in `channel_columns` (it needs the transformations) while non-media treatments go in
-`control_columns` — with the consequence that you must remember not to quote a ROAS for
-the organic ones, because the library will happily compute one.
+De rol bepaalt wat het getal *betekent*, en elk framework heeft er expliciete plekken voor: `role` in de
+spec van deze repository, `organic_media` / `non_media_treatments` / `controls` in Meridian,
+`organic_vars` / `context_vars` in Robyn. In pymc-marketing gaan organische media in `channel_columns`
+(ze hebben de transformaties nodig) en niet-media-behandelingen in `control_columns`, met als gevolg dat
+je moet onthouden om voor de organische geen ROAS te noemen, want de library rekent er vrolijk een uit.
 
 ### Paid media
-Money buys exposure, exposure drives response, response decays. This is the only role for
-which "ROAS" is a well-posed question, and the only one that belongs in a budget optimiser.
+Geld koopt blootstelling, blootstelling drijft respons, respons vervalt. Dit is de enige rol waarvoor
+"ROAS" een goed gestelde vraag is, en de enige die in een budgetoptimizer hoort.
 
 ### Paid reach & frequency
-Video and TV are bought as reach × frequency, and the two do different things: reach adds
-new people, frequency adds repetition to people already reached. Frequency saturates far
-faster than reach and eventually turns negative through wear-out. Modelling only spend
-conflates a CPM change with a delivery change and makes optimal-frequency questions
-unanswerable. Meridian models RF natively (`reach`, `frequency`, `rf_spend`, and an
-`optimal_freq()` analysis); pymc-marketing has no RF likelihood — put reach in
-`channel_columns` and frequency in `control_columns`, and say in the report that the
-frequency recommendation is out of scope.
+Video en TV worden ingekocht als reach × frequentie, en de twee doen verschillende dingen: reach voegt
+nieuwe mensen toe, frequentie voegt herhaling toe bij mensen die al bereikt zijn. Frequentie verzadigt
+veel sneller dan reach en wordt uiteindelijk negatief door slijtage. Alleen spend modelleren haalt een
+CPM-wijziging en een leveringswijziging door elkaar, en maakt vragen over de optimale frequentie
+onbeantwoordbaar. Meridian modelleert RF ingebouwd (`reach`, `frequency`, `rf_spend`, en een analyse
+`optimal_freq()`); pymc-marketing heeft geen RF-likelihood: zet reach in `channel_columns` en frequentie
+in `control_columns`, en zeg in het rapport dat een advies over frequentie buiten de opzet valt.
 
-### Organic media
-Email, organic social, PR, SEO, owned content, app push. These have carryover and
-saturation like paid media, so they get the transformations — but no cost, so **ROAS is
-undefined**. Reporting "email ROAS = 40" is not an impressive result, it is a division by
-a number that does not exist. Report incremental units per thousand sends, or incremental
-units per post.
+### Organische media
+E-mail, organische social, PR, SEO, eigen content, app-pushberichten. Die hebben carryover en
+saturation zoals paid media, dus ze krijgen de transformaties, maar geen kosten, dus **ROAS bestaat
+niet**. "E-mail-ROAS = 40" melden is geen indrukwekkende uitkomst, het is delen door een getal dat niet
+bestaat. Meld extra eenheden per duizend verzonden mails, of extra eenheden per post.
 
-They also carry a specific trap: organic activity is often *caused by* paid activity.
-Organic search rises when TV runs. Modelling organic search as an independent channel lets
-the model pay twice for the same work — once to TV, once to the organic response TV
-produced. Prefer a mediator (a funnel model) or a control.
+Ze hebben ook een specifieke valkuil: organische activiteit wordt vaak *veroorzaakt door* betaalde
+activiteit. Organisch zoeken stijgt als TV loopt. Organisch zoeken als los kanaal modelleren laat het
+model twee keer betalen voor hetzelfde werk: één keer aan TV, één keer aan de organische respons die TV
+opleverde. Kies liever een mediator (een funnelmodel) of een control.
 
-### Non-media treatment
-Price, discount depth, promotion flags, distribution/ACV, store count, stock availability,
-product launches, new pack sizes. They move sales directly, they correlate with media
-plans, and they have no carryover in the media sense — a price cut does not "decay", it
-ends.
+### Niet-media-behandeling
+Prijs, kortingsdiepte, actievlaggen, distributie/ACV, aantal winkels, voorraad, productlanceringen,
+nieuwe verpakkingsgroottes. Ze bewegen de verkoop direct, ze hangen samen met mediaplannen, en ze
+hebben geen carryover in de mediazin: een prijsverlaging "vervalt" niet, ze stopt.
 
-Omitting price is the single most common cause of overstated media ROAS in retail and CPG.
-Promotions and media are planned together, so the promotion's effect goes to whatever ran
-alongside it. If you have exactly one hour to improve a retail MMM, add price.
+Prijs weglaten is de meest voorkomende oorzaak van een te hoge media-ROAS in retail en FMCG. Acties en
+media worden samen gepland, dus het effect van de actie gaat naar wat ernaast liep. Heb je precies één
+uur om een MMM voor retail te verbeteren, voeg dan prijs toe.
 
-Sign constraints matter here. Price should be negative (or an elasticity, in logs);
-distribution should be positive. Robyn has `context_signs`; Meridian's
-`non_media_treatments_prior_type="contribution"` puts the prior on the contribution;
-pymc-marketing needs a prior with the mass on the correct side.
+Tekenvoorwaarden tellen hier. Prijs hoort negatief te zijn (of een elasticiteit, in logs); distributie
+positief. Robyn heeft `context_signs`; Meridians `non_media_treatments_prior_type="contribution"` zet de
+prior op de bijdrage; pymc-marketing heeft een prior nodig met het gewicht aan de juiste kant.
 
 ### Control
-Weather, macro indicators, competitor spend, category volume, calendar. We adjust for
-them; we never attribute to them and never optimise them. A control's job is to stop its
-effect being credited to media, not to be interesting itself.
+Weer, macro-indicatoren, spend van concurrenten, categorievolume, kalender. We corrigeren ervoor; we
+schrijven er nooit iets aan toe en optimaliseren ze nooit. De taak van een control is voorkomen dat zijn
+effect aan media wordt toegeschreven, niet om zelf interessant te zijn.
 
 ---
 
-## 2. Spend or exposure: what should drive the transformation?
+## 2. Spend of blootstelling: wat stuurt de transformatie?
 
-| Model input | Right when | Cost of getting it wrong |
+| Invoer van het model | Goed als | Prijs van een fout |
 |---|---|---|
-| **Spend** | Cost per unit is stable; no exposure data | CPM inflation reads as more media; a price rise looks like a delivery increase |
-| **Impressions / GRPs / clicks** | Delivery is measured and cost varies | None, provided spend is kept alongside for ROAS |
-| **Reach** | Broad-reach video/TV with RF data | Frequency effects invisible |
+| **Spend** | De kosten per eenheid stabiel zijn; geen blootstellingsdata | CPM-inflatie lijkt meer media; een prijsstijging lijkt meer levering |
+| **Impressions / GRP's / clicks** | De levering wordt gemeten en de kosten wisselen | Geen, zolang spend ernaast blijft voor de ROAS |
+| **Reach** | Video/TV met breed bereik en RF-data | Frequentie-effecten onzichtbaar |
 
-Prefer exposure, keep spend. In pymc-marketing, pass exposure as the channel column and
-supply `cost_per_unit` so ROAS and the optimiser stay in currency. In Meridian, `media` is
-exposure and `media_spend` is cost — the split is built in.
+Kies blootstelling, houd spend. Geef in pymc-marketing de blootstelling mee als kanaalkolom en geef
+`cost_per_unit` op, zodat ROAS en de optimizer in geld blijven. In Meridian is `media` de blootstelling
+en `media_spend` de kosten: die splitsing zit erin.
 
-**Audit the implied cost.** Divide spend by exposure per period. Real auction prices move;
-they do not move tenfold between the 5th and 95th percentile. A wild CPM range means spend
-and delivery were joined on mismatched dates or a partially populated feed — a data bug
-that a model will faithfully convert into a channel effect.
+**Controleer de kosten die eruit volgen.** Deel spend door blootstelling per periode. Echte
+veilingprijzen bewegen; ze bewegen geen factor tien tussen het 5e en 95e percentiel. Een wild bereik in
+CPM betekent dat spend en levering op verkeerde datums zijn gekoppeld, of op een half gevulde feed: een
+datafout die een model trouw omzet in een kanaaleffect.
 
 ---
 
-## 3. Behaviour by channel type
+## 3. Gedrag per soort kanaal
 
-Half-lives are for weekly data; multiply by 7 for daily, divide by ~4.3 for monthly.
-`l_max` should keep ~95% of the impulse: `ceil(log(0.05)/log(alpha))` where
+Halfwaardetijden gelden voor weekdata; vermenigvuldig met 7 voor dagdata, deel door ~4,3 voor
+maanddata. `l_max` hoort ~95% van de impuls te houden: `ceil(log(0.05)/log(alpha))` met
 `alpha = 0.5**(1/halflife)`.
 
-| Channel | Half-life (wk) | Saturation | Adstock | The thing that actually matters |
+| Kanaal | Halfwaardetijd (wk) | Saturation | Adstock | Waar het echt om gaat |
 |---|---|---|---|---|
-| Brand search | 0.3 | very fast | geometric | Harvests demand others created. High measured ROAS, low incremental ROAS. Only a holdout settles it. |
-| Generic search | 0.5 | fast | geometric | Captures existing intent. Auction prices rise steeply with impression share. |
-| Shopping / PMax | 0.4 | fast | geometric | Feed- and price-driven. Control for price or the ROAS is a price effect. |
-| Retail media | 0.5 | fast | geometric | Sits next to the purchase; confounded with the retailer's own promotions. |
-| Social prospecting | 2.0 | medium | geometric | Genuinely incremental reach; longer tail than retargeting. |
-| Social retargeting | 0.4 | fast | geometric | Targets people who already engaged. Structurally over-credited. |
-| Meta (FB+IG) | 1.5 | medium | geometric | Combine FB and IG unless bought and flighted separately. |
-| TikTok | 1.5 | medium | geometric | Fast creative wear-out; widen priors if spend is flat. |
-| YouTube | 2.5 | slow | geometric | Reach-and-frequency channel; use reach if you have it. |
-| CTV / OLV | 3.0 | slow | geometric | TV-like carryover, digital-like targeting. |
-| Linear TV | 3.5 | slow | **delayed** | Longest tail, delayed peak. Prefer GRPs over spend. |
-| Cinema | 3.0 | slow | **delayed** | Low frequency, high attention. |
-| Display / programmatic | 1.5 | medium | geometric | Use viewable impressions; raw impressions include fraud and unviewed inventory. |
-| Native | 1.0 | medium | geometric | Click-driven, low intent. |
-| Digital audio / podcast | 2.0 | slow | geometric | Partial attention, repeated exposure. |
-| Radio | 2.5 | slow | **delayed** | High frequency, low per-exposure impact. |
-| OOH | 4.0 | slow | **delayed** | Two-week buying cycles create step-shaped spend easily confused with seasonality. |
-| Print | 3.0 | slow | **delayed** | Publication date ≠ readership date. |
-| Direct mail | 2.0 | medium | **delayed** | Delivery lags the send by days to weeks; the delayed peak is real. |
-| Affiliate | 0.3 | fast | geometric | Paid on last click. Largely cannibalised organic and brand search. |
-| Influencer | 1.5 | medium | geometric | Lumpy and often mis-dated — align to post dates, not invoice dates. |
-| Sponsorship | 4.0 | slow | **delayed** | Accrued spend is flat and unrelated to exposure. Model event dates or broadcast reach. |
-| Email / CRM | 0.5 | fast | geometric | Organic: sends, not spend. No ROAS. |
-| Organic social | 1.5 | medium | geometric | Organic; correlated with paid delivery on the same platform. |
-| Organic search / SEO | 2.0 | slow | geometric | Endogenous with paid search and brand strength. Usually a mediator. |
-| Price / promotion | — | — | **none** | Non-media treatment, negative sign (or positive for discount depth). |
-| Distribution / ACV | — | — | **none** | Non-media treatment, positive sign. |
+| Brand search | 0,3 | heel snel | geometric | Oogst vraag die anderen maakten. Hoge gemeten ROAS, lage extra ROAS. Alleen een holdout beslecht het. |
+| Generieke search | 0,5 | snel | geometric | Vangt bestaande intentie. Veilingprijzen stijgen hard met het aandeel in impressies. |
+| Shopping / PMax | 0,4 | snel | geometric | Gedreven door feed en prijs. Neem prijs als control op, anders is de ROAS een prijseffect. |
+| Retail media | 0,5 | snel | geometric | Staat naast de aankoop; verstrengeld met de eigen acties van de retailer. |
+| Social prospecting | 2,0 | gemiddeld | geometric | Echt extra bereik; langere staart dan retargeting. |
+| Social retargeting | 0,4 | snel | geometric | Richt zich op mensen die al betrokken waren. Krijgt in de opbouw te veel eer. |
+| Meta (FB+IG) | 1,5 | gemiddeld | geometric | Voeg FB en IG samen, tenzij ze apart worden ingekocht en ingezet. |
+| TikTok | 1,5 | gemiddeld | geometric | Creatie slijt snel; verbreed de priors als de spend vlak is. |
+| YouTube | 2,5 | traag | geometric | Reach-and-frequency-kanaal; gebruik reach als je die hebt. |
+| CTV / OLV | 3,0 | traag | geometric | Carryover zoals TV, targeting zoals digitaal. |
+| Lineaire TV | 3,5 | traag | **delayed** | Langste staart, uitgestelde piek. Kies GRP's boven spend. |
+| Bioscoop | 3,0 | traag | **delayed** | Lage frequentie, veel aandacht. |
+| Display / programmatic | 1,5 | gemiddeld | geometric | Gebruik zichtbare impressies; ruwe impressies bevatten fraude en ongeziene ruimte. |
+| Native | 1,0 | gemiddeld | geometric | Gedreven door klikken, lage intentie. |
+| Digitale audio / podcast | 2,0 | traag | geometric | Gedeeltelijke aandacht, herhaalde blootstelling. |
+| Radio | 2,5 | traag | **delayed** | Hoge frequentie, weinig impact per blootstelling. |
+| Buitenreclame (OOH) | 4,0 | traag | **delayed** | Inkoopcycli van twee weken geven trapvormige spend die je makkelijk met seizoen verwart. |
+| Print | 3,0 | traag | **delayed** | Verschijningsdatum ≠ leesdatum. |
+| Direct mail | 2,0 | gemiddeld | **delayed** | De bezorging loopt dagen tot weken achter op de verzending; de uitgestelde piek is echt. |
+| Affiliate | 0,3 | snel | geometric | Betaald op last click. Grotendeels weggekaapt van organisch en brand search. |
+| Influencer | 1,5 | gemiddeld | geometric | Grillig en vaak verkeerd gedateerd: gebruik de postdatum, niet de factuurdatum. |
+| Sponsoring | 4,0 | traag | **delayed** | Toegerekende spend is vlak en los van blootstelling. Modelleer datums van evenementen of het bereik van uitzendingen. |
+| E-mail / CRM | 0,5 | snel | geometric | Organisch: verzendingen, geen spend. Geen ROAS. |
+| Organische social | 1,5 | gemiddeld | geometric | Organisch; hangt samen met betaalde levering op hetzelfde platform. |
+| Organisch zoeken / SEO | 2,0 | traag | geometric | Verweven met betaald zoeken en merkkracht. Meestal een mediator. |
+| Prijs / actie | — | — | **geen** | Niet-media-behandeling, negatief teken (of positief voor kortingsdiepte). |
+| Distributie / ACV | — | — | **geen** | Niet-media-behandeling, positief teken. |
 
-Two patterns underlie the whole table:
+Twee patronen liggen onder de hele tabel:
 
-* **Carryover tracks how the ad is consumed.** A click converts now; a TV spot is
-  remembered. Anything bought for attention has a long tail; anything bought for intent
-  does not.
-* **Saturation tracks the size of the addressable audience.** Brand search saturates
-  almost immediately — there are only so many people typing your name. National video
-  barely saturates at all within realistic budgets.
-
----
-
-## 4. Splitting and grouping
-
-**Split when the halves behave differently and are flighted differently.**
-Brand vs generic search is the highest-value split in most accounts: they have opposite
-incrementality profiles, and blending them produces a number that describes neither.
-Prospecting vs retargeting is the second.
-
-**Group when the parts always move together.** If Facebook and Instagram spend correlate
-at 0.95, no model can separate them; whatever split it reports is the prior's opinion
-dressed as a finding. Group them and report one honest number instead of two fabricated
-ones.
-
-The test is not organisational, it is statistical: check the pairwise correlation and the
-VIF. Above r ≈ 0.8 or VIF ≈ 10, you are asking the model a question the data cannot answer.
-
-**Cost of splitting**: each channel adds ~3 parameters (decay, saturation steepness,
-scale) with no new observations. With 104 weeks and 10 channels you are at roughly 3
-observations per parameter, and the priors are doing most of the work. Count the budget
-before adding the eleventh channel.
+* **Carryover volgt hoe de reclame wordt bekeken.** Een klik converteert nu; een TV-spot wordt
+  onthouden. Alles wat voor aandacht wordt ingekocht heeft een lange staart; alles wat voor intentie
+  wordt ingekocht niet.
+* **Saturation volgt de grootte van het bereikbare publiek.** Brand search verzadigt bijna meteen: er
+  zijn maar zoveel mensen die je naam intikken. Landelijke video verzadigt binnen realistische budgetten
+  nauwelijks.
 
 ---
 
-## 5. Always-on channels
+## 4. Splitsen en samenvoegen
 
-A channel that never goes dark and never changes budget carries almost no information.
-Its coefficient is set by the prior, and the saturation curve near zero is pure
-extrapolation — yet that is exactly the region a budget optimiser will explore when it
-considers cutting the channel.
+**Splits als de helften zich anders gedragen en anders worden ingezet.**
+Brand tegenover generieke search is in de meeste accounts de waardevolste splitsing: ze hebben een
+tegengesteld profiel van incrementaliteit, en samengevoegd geven ze een getal dat geen van beide
+beschrijft. Prospecting tegenover retargeting is de tweede.
 
-What to do, in order of preference:
+**Voeg samen als de delen altijd samen bewegen.** Hangt de spend van Facebook en Instagram samen met
+0,95, dan kan geen model ze scheiden; elke verdeling die het meldt, is de mening van de prior vermomd
+als bevinding. Voeg ze samen en meld één eerlijk getal in plaats van twee verzonnen.
 
-1. Run a holdout test. It is the only way to create the variation the history lacks.
-2. Use geo variation — the same channel at different intensities across markets is
-   variation, even when the national total is flat.
-3. Widen the prior and say so in the report: this is an assumption, not an estimate.
-4. Refuse to quote marginal ROAS below the observed spend range.
+De toets is niet organisatorisch maar statistisch: kijk naar de onderlinge correlatie en de VIF. Boven
+r ≈ 0,8 of VIF ≈ 10 stel je het model een vraag die de data niet kan beantwoorden.
 
-Brand search, always-on generic search, and long-running affiliate programmes are the
-usual suspects.
-
----
-
-## 6. Funnel position and double counting
-
-Upper-funnel media creates demand; lower-funnel media captures it. When both are in the
-same model, the lower-funnel channel gets credit for the demand the upper-funnel channel
-created, because it is closer to the conversion in time.
-
-Symptoms: brand search with an implausibly high ROAS; TV with a suspiciously small effect;
-retargeting outperforming prospecting.
-
-Three treatments:
-
-* **Mediator/funnel model.** Model search volume or site visits as an intermediate
-  outcome, then model conversions given the intermediate. A channel's total effect is its
-  direct effect plus its effect through the mediator. pymc-marketing 1.x supports
-  funnel-aware structures; this is also what a DAG with `treatment_nodes` /
-  `outcome_node` encodes.
-* **Control, not channel.** Include search volume as a control in the conversion model so
-  brand search is credited only with what it adds beyond existing demand.
-* **Experiment.** A brand-search holdout measures the real number directly, and is
-  usually cheap because pausing brand search for two weeks in a few geos costs little.
-
-Never fix this by deleting the lower-funnel channel. That moves its effect somewhere else
-rather than to where it belongs.
+**Prijs van splitsen**: elk kanaal voegt ~3 parameters toe (verval, steilheid van de saturation,
+schaal) zonder nieuwe waarnemingen. Met 104 weken en 10 kanalen zit je op ruwweg 3 waarnemingen per
+parameter, en doen de priors het meeste werk. Tel het budget voordat je het elfde kanaal toevoegt.
 
 ---
 
-## 7. Deciding a column's role — the questions to ask
+## 5. Kanalen die altijd aan staan
 
-1. **Did we pay a media owner for it?** No → organic or non-media treatment.
-2. **Does more of it mean more exposure to advertising?** No → non-media treatment or
-   control.
-3. **Can we choose how much of it to buy next quarter?** No → control, and keep it out of
-   the optimiser.
-4. **Would its effect persist after we stopped?** No → no adstock.
-5. **Does it have diminishing returns within the observed range?** No → no saturation, or
-   a near-linear one.
-6. **Is it caused by the target, or by another channel?** Yes → it is a mediator or a
-   collider, not a channel. See the causal-design skill.
+Een kanaal dat nooit uit gaat en nooit van budget verandert, bevat bijna geen informatie. De
+coëfficiënt wordt door de prior bepaald, en de saturation-curve bij nul is pure extrapolatie, terwijl
+dat precies het gebied is dat een budgetoptimizer verkent als hij overweegt het kanaal te schrappen.
 
-Question 6 catches the worst cases: website sessions, app installs, and "leads" are
-usually consequences of marketing rather than inputs to it, and putting them on the
-right-hand side lets the model explain sales with sales.
+Wat je doet, op volgorde van voorkeur:
+
+1. Draai een holdout-test. Het is de enige manier om de variatie te maken die de historie mist.
+2. Gebruik verschillen tussen regio's: hetzelfde kanaal met verschillende intensiteit in verschillende
+   markten is variatie, ook als het landelijke totaal vlak is.
+3. Verbreed de prior en zeg het in het rapport: dit is een aanname, geen schatting.
+4. Weiger een marginale ROAS te noemen onder het waargenomen spendbereik.
+
+Brand search, generieke search die altijd aan staat, en langlopende affiliateprogramma's zijn de
+gebruikelijke verdachten.
 
 ---
 
-## 8. Red flags in fitted results, and what each usually means
+## 6. Plek in de funnel en dubbeltellen
 
-| Result | Usual cause |
+Media hoog in de funnel maken vraag; media laag in de funnel vangen die. Zitten beide in hetzelfde
+model, dan krijgt het kanaal onderin de eer voor de vraag die het kanaal bovenin maakte, omdat het in de
+tijd dichter bij de conversie zit.
+
+Symptomen: brand search met een onaannemelijk hoge ROAS; TV met een verdacht klein effect; retargeting
+die beter presteert dan prospecting.
+
+Drie behandelingen:
+
+* **Mediator- of funnelmodel.** Modelleer zoekvolume of sitebezoek als tussenuitkomst, en modelleer
+  daarna conversies gegeven die tussenuitkomst. Het totale effect van een kanaal is het directe effect
+  plus het effect via de mediator. pymc-marketing 1.x ondersteunt opbouwen die met de funnel rekening
+  houden; dit is ook wat een DAG met `treatment_nodes` / `outcome_node` vastlegt.
+* **Control, geen kanaal.** Neem zoekvolume op als control in het conversiemodel, zodat brand search
+  alleen de eer krijgt voor wat het toevoegt bovenop de bestaande vraag.
+* **Experiment.** Een brand-search-holdout meet het echte getal direct, en is meestal goedkoop omdat
+  brand search twee weken in een paar geo's pauzeren weinig kost.
+
+Los dit nooit op door het kanaal onderin te verwijderen. Dan verschuift het effect naar ergens anders in
+plaats van naar waar het hoort.
+
+---
+
+## 7. De rol van een kolom bepalen: de vragen
+
+1. **Hebben we een media-eigenaar ervoor betaald?** Nee → organisch of niet-media-behandeling.
+2. **Betekent meer ervan meer blootstelling aan reclame?** Nee → niet-media-behandeling of control.
+3. **Kunnen we kiezen hoeveel we er volgend kwartaal van inkopen?** Nee → control, en houd het buiten
+   de optimizer.
+4. **Zou het effect blijven nadat we stopten?** Nee → geen adstock.
+5. **Neemt de meeropbrengst af binnen het waargenomen bereik?** Nee → geen saturation, of een bijna
+   lineaire.
+6. **Wordt het veroorzaakt door de target, of door een ander kanaal?** Ja → het is een mediator of een
+   collider, geen kanaal. Zie de skill over oorzakelijk ontwerp.
+
+Vraag 6 vangt de ergste gevallen: websitebezoeken, app-installaties en "leads" zijn meestal gevolgen van
+marketing in plaats van invoer ervoor, en ze aan de verklarende kant zetten laat het model verkoop met
+verkoop verklaren.
+
+---
+
+## 8. Alarmsignalen in gefitte uitkomsten, en wat ze meestal betekenen
+
+| Uitkomst | Gebruikelijke oorzaak |
 |---|---|
-| Brand search ROAS is the highest in the model | Upper-funnel credit leaking downstream |
-| A channel has a negative contribution | Spend dated by invoice not delivery; or collinearity with an opposite-signed variable |
-| One channel takes >70% of media effect (with ≥3 channels) | Collinearity — check VIF and the spend correlation matrix |
-| Email or organic social has a "ROAS" | Category error: no spend, no ROAS |
-| Retargeting beats prospecting | Selection effect, not media effect. Validate with a holdout |
-| A long-carryover channel looks weak | `l_max` too short, or the optimisation window is narrower than the carryover |
-| An always-on channel has a tight, confident interval | The prior is confident; the data is not |
-| Media explains >60% of an established brand's sales | The baseline is being starved — check the intercept and missing drivers |
+| Brand search heeft de hoogste ROAS in het model | Eer van hogerop in de funnel lekt naar beneden |
+| Een kanaal heeft een negatieve bijdrage | Spend gedateerd op factuur in plaats van levering; of collineariteit met een variabele met tegengesteld teken |
+| Eén kanaal pakt >70% van het media-effect (bij ≥3 kanalen) | Collineariteit: controleer VIF en de correlatiematrix van de spend |
+| E-mail of organische social heeft een "ROAS" | Categoriefout: geen spend, geen ROAS |
+| Retargeting verslaat prospecting | Selectie-effect, geen media-effect. Valideer met een holdout |
+| Een kanaal met lange carryover lijkt zwak | `l_max` te kort, of het optimalisatievenster is smaller dan de carryover |
+| Een kanaal dat altijd aan staat heeft een smal, zeker interval | De prior is zeker; de data niet |
+| Media verklaren >60% van de verkoop van een gevestigd merk | De baseline wordt uitgehongerd: controleer de intercept en ontbrekende factoren |
 
 ---
 
-## Applying this in the spec
+## Toepassen in de spec
 
 ```yaml
 channels:
@@ -279,7 +269,6 @@ channels:
     expected_sign: negative
 ```
 
-`mmm_ai.utils.channel_classifier.classify_channel()` proposes a type from the column
-name; `get_channel_type()` returns its half-life, funnel stage and default role. It is a
-starting point — column names lie, and confirming each assignment with the client is part
-of intake.
+`mmm_ai.utils.channel_classifier.classify_channel()` stelt een soort voor op basis van de kolomnaam;
+`get_channel_type()` geeft de halfwaardetijd, plek in de funnel en standaardrol. Het is een startpunt:
+kolomnamen liegen, en elke indeling met de klant bevestigen hoort bij de intake.

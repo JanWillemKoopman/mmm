@@ -1,30 +1,30 @@
 ---
 name: mmm-testplanning
 description: |
-  Producing the experiment roadmap deliverable — which incrementality tests to run, in what order, what result each is expected to produce, how to execute it, and how it feeds back into the model. Use when asked what experiments to run, how to prioritise testing, whether a proposed test is adequately powered, how many geos or weeks are needed, or how much revenue a test puts at risk.
+  De roadmap van experimenten maken: welke incrementaliteitstests je draait, in welke volgorde, welke uitkomst je van elke test verwacht, hoe je hem uitvoert en hoe hij terugvloeit in het model. Gebruik bij de vraag welke experimenten je moet draaien, hoe je tests prioriteert, of een voorgestelde test genoeg power heeft, hoeveel geo's of weken er nodig zijn, of hoeveel omzet een test op het spel zet.
 ---
 
-# The Experiment Roadmap
+# De roadmap van experimenten
 
-An MMM without an experiment is an argument from correlation. The roadmap is how that gets
-fixed: a ranked, powered, costed sequence of tests, each with a pre-registered expectation
-and a path back into the model.
-
----
-
-## 1. The failure this prevents
-
-Most media tests that get run cannot detect the effect they are looking for. The test
-returns a null, the null is read as "the channel does nothing", and budget moves on
-evidence that was never there.
-
-This is knowable in advance, in an afternoon, from the number of geos and the noise in the
-outcome. **An underpowered test is worse than no test**, because it manufactures false
-confidence in the wrong direction. Say so, and say what would fix it.
+Een MMM zonder experiment is een redenering op basis van correlatie. De roadmap lost dat op: een
+gerangschikte reeks tests, met genoeg power en met bekende kosten, elk met een vooraf vastgelegde
+verwachting en een weg terug naar het model.
 
 ---
 
-## 2. Measure the noise before designing anything
+## 1. De fout die dit voorkomt
+
+De meeste mediatests die worden gedraaid, kunnen het effect waar ze naar zoeken niet zien. De test
+levert niets op, dat niets wordt gelezen als "het kanaal doet niets", en budget verschuift op bewijs
+dat er nooit was.
+
+Dat is vooraf te weten, in een middag, uit het aantal geo's en de ruis in de uitkomst. **Een test met
+te weinig power is erger dan geen test**, omdat hij valse zekerheid in de verkeerde richting maakt.
+Zeg dat, en zeg wat het zou oplossen.
+
+---
+
+## 2. Meet de ruis voordat je iets ontwerpt
 
 ```python
 from mmm_ai.experiments import (
@@ -36,15 +36,15 @@ rho = estimate_pre_period_correlation(panel, geo_column="geo",
                                       target_column="revenue", date_column="date")
 ```
 
-`rho` — the correlation between each geo's pre-period and test-period outcome — is the
-single most important input to geo-test power, and it is measurable from the panel you
-already have. Market sizes are persistent, so it is usually above 0.9.
+`rho`, de correlatie tussen de uitkomst van elke geo in de voorperiode en in de testperiode, is de
+belangrijkste invoer voor de power van een geo-test, en je kunt hem meten uit het panel dat je al
+hebt. Marktgroottes zijn stabiel, dus hij ligt meestal boven 0,9.
 
-**This is why the pre-period is not optional.** Adjusting for it (CUPED, or a
-difference-in-differences against a matched pre-period) shrinks the residual noise by
-`sqrt(1 - rho²)`. At rho = 0.9 that more than halves the detectable effect, for free, and
-it is usually worth far more than adding geos you do not have. It also cannot be
-reconstructed after the fact: the pre-period has to be recorded before the buy changes.
+**Daarom is de voorperiode niet optioneel.** Corrigeren voor de voorperiode (CUPED, of een
+difference-in-differences tegen een gematchte voorperiode) maakt de overgebleven ruis
+`sqrt(1 - rho²)` keer zo klein. Bij rho = 0,9 halveert dat het kleinste zichtbare effect ruim, gratis,
+en dat is meestal veel meer waard dan geo's toevoegen die je niet hebt. Achteraf is het ook niet te
+reconstrueren: de voorperiode moet zijn vastgelegd voordat de inkoop verandert.
 
 ---
 
@@ -57,27 +57,26 @@ mde = geo_lift_mde(n_treatment=20, n_control=20, cv=cv,
                    pre_period_correlation=rho, duration_periods=8)
 ```
 
-**Geo designs.** The detectable effect scales with `sqrt(1/n_t + 1/n_c)`, so doubling the
-geos buys about a 30% reduction — real, but expensive, and usually the least available
-lever.
+**Geo-ontwerpen.** Het kleinste zichtbare effect schaalt met `sqrt(1/n_t + 1/n_c)`, dus twee keer zo
+veel geo's levert ongeveer 30% op: echt, maar duur, en meestal de knop die het minst beschikbaar is.
 
-**Duration helps, but less than `1/sqrt(n)`.** Residuals are autocorrelated: a market
-running hot in week one tends to still be running hot in week two. Under AR(1)-like
-correlation the effective sample size is `n / (1 + (n-1)φ)`. At φ = 0.3, eight weeks buys
-a 38% noise reduction rather than the 65% an independence assumption would promise.
-Designing on independence produces a test quietly about half as powerful as its plan said.
+**Langer testen helpt, maar minder dan `1/sqrt(n)`.** De residuen hangen in de tijd samen: een markt
+die in week één warm loopt, loopt in week twee meestal nog steeds warm. Bij AR(1)-achtige samenhang is
+de effectieve steekproefgrootte `n / (1 + (n-1)φ)`. Bij φ = 0,3 levert acht weken 38% minder ruis op,
+niet de 65% die je bij onafhankelijkheid zou verwachten. Wie ontwerpt alsof de weken onafhankelijk
+zijn, krijgt stilletjes een test met ongeveer de helft van de power uit het plan.
 
-**One-sided is the default.** Media tests ask "did it help". Insisting on two-sided
-inflates the required effect by about 15% for no gain in what the business decides.
+**Eenzijdig is de standaard.** Mediatests vragen "hielp het". Tweezijdig toetsen maakt het benodigde
+effect ongeveer 15% groter, zonder dat het iets verandert aan wat het bedrijf beslist.
 
-**Time-based holdouts need a pre-period.** Without a comparison window nothing is estimable
-at any sample size — that is a design error, not an underpowered design. If the comparison
-is meant to come from unaffected markets or products, that is a synthetic control, which is
-a different and better design.
+**Holdouts in de tijd hebben een voorperiode nodig.** Zonder vergelijkingsvenster is niets te
+schatten, hoe groot de steekproef ook is: dat is een ontwerpfout, geen ontwerp met te weinig power.
+Moet de vergelijking komen uit markten of producten die niet zijn geraakt, dan is dat een synthetic
+control: een ander en beter ontwerp.
 
 ---
 
-## 4. The expected effect, and the carryover discount
+## 4. Het verwachte effect, en de korting voor carryover
 
 ```python
 from mmm_ai.experiments import expected_lift_from_share
@@ -85,39 +84,39 @@ from mmm_ai.experiments import expected_lift_from_share
 expected = expected_lift_from_share(contribution_share=0.12, holdout_fraction=1.0)
 ```
 
-If a channel is believed to drive 12% of sales and all of it is switched off, a perfect
-test would show a 12% drop — except that **carryover from before the test keeps working
-during it**, so a short window measures less than the steady-state effect. Ignoring this is
-a standard way to arrive at a test designed 15-30% underpowered.
+Denk je dat een kanaal 12% van de verkoop oplevert en zet je het helemaal uit, dan zou een perfecte
+test 12% daling laten zien. Maar **de carryover van vóór de test werkt tijdens de test door**, dus een
+kort venster meet minder dan het effect op lange termijn. Dit negeren is een gebruikelijke manier om
+een test te ontwerpen die 15 tot 30% te weinig power heeft.
 
-Compare the expected effect to the detectable effect. If expected < detectable, the test
-is blocked and the report must say what would unblock it: more geos, a longer window, a
-larger holdout share, or a better pre-period covariate.
-
----
-
-## 5. Prioritisation
-
-**Priority = money at risk × how little we know × how cleanly it can be tested.**
-
-* **Money at risk** — the channel's share of spend. Testing a 2% channel is rarely worth a
-  quarter of measurement capacity.
-* **How little we know** — the width of the posterior interval relative to the point
-  estimate. A channel already measured precisely is not worth testing however large it is;
-  a channel whose interval spans 0.5 to 5.0 has not been measured at all. Before a model
-  exists, always-on channels are the least identified by default.
-* **How cleanly it can be tested** — a channel that cannot be bought by geo is worth less
-  because only a much weaker design is available. A channel whose switch-off carries brand
-  risk gets blocked organisationally more often than it fails statistically.
-* **A prior experiment lowers priority.** A second test on an anchored channel buys less
-  than a first test on an unanchored one.
-
-This ranking often puts **brand search first**: large, always-on, almost never varied, and
-the channel where the model and reality most often disagree.
+Vergelijk het verwachte effect met het kleinste zichtbare effect. Is het verwachte kleiner, dan is de
+test geblokkeerd en moet het rapport zeggen wat hem zou deblokkeren: meer geo's, een langer venster,
+een groter deel in de holdout, of een betere covariaat uit de voorperiode.
 
 ---
 
-## 6. Building the roadmap
+## 5. Prioriteren
+
+**Prioriteit = geld op het spel × hoe weinig we weten × hoe zuiver het te testen is.**
+
+* **Geld op het spel**: het aandeel van het kanaal in de spend. Een kanaal van 2% testen is zelden
+  een kwartaal meetcapaciteit waard.
+* **Hoe weinig we weten**: de breedte van het posterior-interval ten opzichte van de puntschatting.
+  Een kanaal dat al precies gemeten is, is het testen niet waard, hoe groot het ook is; een kanaal
+  waarvan het interval van 0,5 tot 5,0 loopt, is helemaal niet gemeten. Zolang er nog geen model is,
+  zijn kanalen die altijd aan staan standaard het slechtst te onderscheiden.
+* **Hoe zuiver het te testen is**: een kanaal dat niet per geo in te kopen is, is minder waard omdat
+  alleen een veel zwakker ontwerp mogelijk is. Een kanaal waarvan uitzetten een risico voor het merk
+  is, wordt vaker binnen de organisatie tegengehouden dan dat het statistisch mislukt.
+* **Een eerder experiment verlaagt de prioriteit.** Een tweede test op een kanaal dat al een anker
+  heeft, levert minder op dan een eerste test op een kanaal zonder anker.
+
+Deze rangorde zet vaak **brand search bovenaan**: groot, altijd aan, bijna nooit gevarieerd, en het
+kanaal waar model en werkelijkheid het vaakst van elkaar verschillen.
+
+---
+
+## 6. De roadmap bouwen
 
 ```python
 from mmm_ai.experiments import ChannelTestCandidate, build_roadmap, render_roadmap
@@ -126,82 +125,82 @@ roadmap = build_roadmap(candidates, n_geos_available=40, geo_cv=cv,
                         pre_period_correlation=rho, duration_periods=8)
 ```
 
-**Sequence, do not parallelise.** Two geo tests running at once in overlapping markets
-contaminate each other's control arm. Raise `max_concurrent` only when the tests use
-disjoint geo sets.
+**Na elkaar, niet tegelijk.** Twee geo-tests die tegelijk in overlappende markten lopen, verstoren
+elkaars controlegroep. Verhoog `max_concurrent` alleen als de tests elk andere geo's gebruiken.
 
 ---
 
-## 7. What every plan must contain
+## 7. Wat elk plan moet bevatten
 
-**A pre-registered expectation.** What the current model predicts, written down *before*
-the test runs. A test with no prediction cannot be surprising, and therefore teaches
-nothing. If no model has been fitted, say so rather than inventing an expectation.
+**Een vooraf vastgelegde verwachting.** Wat het huidige model voorspelt, opgeschreven *voordat* de
+test loopt. Een test zonder voorspelling kan niet verrassen en leert dus niets. Is er nog geen model
+gefit, zeg dat dan in plaats van een verwachting te verzinnen.
 
-**What would change our mind, in both directions.** A result near zero says the channel is
-less incremental than the model believes. A result well above the expectation says the
-model is crediting some of this channel's effect elsewhere — usually to a channel it
-correlates with, or to the baseline.
+**Wat ons van mening zou doen veranderen, in beide richtingen.** Een uitkomst rond nul zegt dat het
+kanaal minder extra oplevert dan het model denkt. Een uitkomst ver boven de verwachting zegt dat het
+model een deel van het effect van dit kanaal ergens anders neerlegt: meestal bij een kanaal waarmee
+het samenhangt, of bij de baseline.
 
-**Execution detail specific enough to hand over.**
+**Uitvoering die precies genoeg is om over te dragen.**
 
-1. Stratify on outcome level *and* on the channel's own spend, then randomise within
-   strata. Hand-picking markets is how a test gets an answer somebody already wanted.
-2. Record the pre-period before touching the buy.
-3. Suppress the channel and **change nothing else** — no creative refresh, no promotion, no
-   budget shifted into other channels to "compensate". Compensating spend is the single
-   most common way a media test is destroyed.
-4. Verify suppression in flight: pull delivery by geo in week one. Partial suppression
-   looks exactly like a weak effect.
-5. Hold for the full window even if early numbers look bad. Stopping early on a noisy read
-   is how a test becomes a story.
-6. Analyse as difference-in-differences or CUPED against the pre-period. **Report the lift
-   with its standard error**, not a p-value alone — the MMM needs the uncertainty to
-   calibrate against, and a point estimate with no error bar cannot be used.
+1. Stratificeer op het niveau van de uitkomst *en* op de eigen spend van het kanaal, en loot daarna
+   binnen de strata. Markten met de hand kiezen is hoe een test het antwoord krijgt dat iemand al
+   wilde.
+2. Leg de voorperiode vast voordat je aan de inkoop komt.
+3. Zet het kanaal uit en **verander niets anders**: geen nieuwe creatie, geen actie, geen budget naar
+   andere kanalen om te "compenseren". Compenserende spend is de meest voorkomende manier waarop een
+   mediatest wordt verpest.
+4. Controleer tijdens de test dat het kanaal echt uit staat: haal in week één de levering per geo op.
+   Half uitgezet ziet er precies uit als een zwak effect.
+5. Houd het hele venster vol, ook als de eerste cijfers slecht lijken. Vroeg stoppen op een
+   ruisige meting is hoe een test een verhaaltje wordt.
+6. Analyseer met difference-in-differences of CUPED tegen de voorperiode. **Meld de lift met zijn
+   standaardfout**, niet alleen een p-waarde: het MMM heeft de onzekerheid nodig om tegen te
+   kalibreren, en een puntschatting zonder foutmarge is onbruikbaar.
 
-**Risks named.** Spillover into control markets from adjacent geography and national media;
-carryover inside the window; concurrent promotions or competitor action in one arm.
+**De risico's benoemd.** Overloop (spillover) naar controlemarkten uit aangrenzende gebieden en
+landelijke media; carryover binnen het venster; acties of concurrenten die maar in één groep spelen.
 
-**The calibration path.** `add_lift_test_measurements` in pymc-marketing, ROI priors in
-Meridian, `calibration_input` in Robyn. After refitting, check both that the channel moved
-towards the test *and* that the other channels did not quietly absorb the difference — the
-contributions have to add up, so constraining one channel pushes on all of them.
-
----
-
-## 8. Questions that shape the roadmap more than the statistics do
-
-* **What is the maximum revenue the business will accept putting at risk, and who signs it
-  off?** Every design trades revenue for information, and that trade is a business
-  decision.
-* **Which calendar periods are off-limits?** Peak trading, a launch, a seasonal spike. This
-  usually constrains the roadmap more than power does.
-* **Who owns execution, and can they actually suppress by geo?** Some buying platforms and
-  some agency contracts make it impossible.
-* **What decision will the result change?** A test whose result changes nothing should not
-  run, however clean the design.
+**De weg terug naar het model.** `add_lift_test_measurements` in pymc-marketing, ROI-priors in
+Meridian, `calibration_input` in Robyn. Controleer na het opnieuw fitten dat het kanaal richting de
+test is bewogen, *en* dat de andere kanalen het verschil niet stilletjes hebben opgevangen: de
+bijdragen moeten optellen, dus wie één kanaal vastzet, duwt tegen alle andere.
 
 ---
 
-## 9. When there is no geo panel
+## 8. Vragen die de roadmap meer bepalen dan de statistiek
 
-* **Matched market** — pick pairs of similar markets and treat one of each. Weaker, but
-  workable with as few as ten pairs.
-* **Switchback** — alternate on and off in time. Only for fast-response channels; useless
-  where carryover is long.
-* **Ghost ads / PSA control** — platform-native, clean, but only available on some
-  platforms and only for that platform's inventory.
-* **Synthetic control** — build a counterfactual from unaffected products, regions or
-  categories. Better than naive pre/post, and the right fallback for a national channel.
-* **A natural experiment already in the data** — an unplanned dark period, a budget freeze,
-  a stockout, a platform outage. These are free and routinely overlooked. Ask what went
-  wrong last year.
+* **Hoeveel omzet wil het bedrijf maximaal op het spel zetten, en wie tekent daarvoor?** Elk
+  ontwerp ruilt omzet in voor informatie, en die ruil is een zakelijke beslissing.
+* **Welke periodes in de kalender zijn taboe?** Piekverkoop, een lancering, een seizoenspiek. Dit
+  beperkt de roadmap meestal meer dan power.
+* **Wie voert het uit, en kan diegene echt per geo uitzetten?** Sommige inkoopplatforms en sommige
+  bureaucontracten maken dat onmogelijk.
+* **Welke beslissing verandert door de uitkomst?** Een test waarvan de uitkomst niets verandert,
+  moet niet draaien, hoe zuiver het ontwerp ook is.
 
 ---
 
-## Related skills
+## 9. Als er geen geo-panel is
 
-`mmm-testen-en-kalibreren` for design theory and per-framework calibration mechanics.
-`mmm-oorzaak-en-gevolg` for what a test actually identifies.
-`mmm-regiomodel` for the panel structure geo designs depend on.
-`mmm-validatie` for where experiments sit in the hierarchy of evidence.
+* **Matched market**: kies paren van vergelijkbare markten en behandel er één van elk paar. Zwakker,
+  maar werkbaar met al tien paren.
+* **Switchback**: wissel in de tijd af tussen aan en uit. Alleen voor kanalen met een snelle
+  reactie; nutteloos bij een lange carryover.
+* **Ghost ads / PSA-controle**: ingebouwd in het platform, zuiver, maar alleen beschikbaar op
+  sommige platforms en alleen voor de eigen ruimte van dat platform.
+* **Synthetic control**: bouw een tegenfeitelijk verloop uit producten, regio's of categorieën die
+  niet zijn geraakt. Beter dan een simpele voor/na-vergelijking, en de juiste uitwijk voor een
+  landelijk kanaal.
+* **Een natuurlijk experiment dat al in de data zit**: een onbedoelde stille periode, een
+  budgetstop, een voorraadtekort, een storing van een platform. Die zijn gratis en worden vaak over
+  het hoofd gezien. Vraag wat er vorig jaar misging.
+
+---
+
+## Verwante skills
+
+`mmm-testen-en-kalibreren` voor de theorie van het ontwerp en de kalibratie per framework.
+`mmm-oorzaak-en-gevolg` voor wat een test eigenlijk aantoont.
+`mmm-regiomodel` voor de panelstructuur waar geo-ontwerpen van afhangen.
+`mmm-validatie` voor de plaats van experimenten in de rangorde van bewijs.

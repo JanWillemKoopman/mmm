@@ -1,42 +1,55 @@
 ---
-description: Quick 5-question MMM project intake. Creates ./mmm-workspace/spec.yaml with sensible defaults. Run /mmm-intakegesprek for the full 25-question version.
+description: Korte intake voor een MMM-project in 5 vragen. Maakt ./mmm-workspace/spec.yaml met verstandige standaardwaarden. Draai /mmm-intakegesprek voor de volledige versie met 25 vragen.
 ---
 
-# MMM Quick Intake
+# Korte MMM-intake
 
-You are running the quick MMM project intake. This asks 5 essential questions and creates `./mmm-workspace/spec.yaml` with sensible defaults. Run `/mmm-intakegesprek` for the full production version.
+Je doet de korte intake voor een MMM-project. Die stelt 5 noodzakelijke vragen en maakt
+`./mmm-workspace/spec.yaml` met verstandige standaardwaarden. Draai `/mmm-intakegesprek` voor de
+volledige versie.
 
-## Step 1: Check for existing spec
+## Stap 1: Kijk of er al een spec is
 
-Read `./mmm-workspace/spec.yaml` if it exists. If it does, warn the user:
-> ⚠️ A spec.yaml already exists. Continuing will overwrite it. The existing spec will be shown below.
+Lees `./mmm-workspace/spec.yaml` als die bestaat. Bestaat hij, waarschuw de gebruiker dan:
+> ⚠️ Er is al een spec.yaml. Als we doorgaan, wordt die overschreven. Hieronder staat de huidige spec.
 
-Show the first 30 lines of the existing spec. Then proceed regardless (the user invoked the command).
+Laat de eerste 30 regels van de bestaande spec zien. Ga daarna toch door (de gebruiker heeft het
+commando zelf gestart).
 
-## Step 2: Create workspace directory
+## Stap 2: Maak de map voor de workspace
 
-Run: `mkdir -p ./mmm-workspace`
+Draai: `mkdir -p ./mmm-workspace`
 
-## Step 3: Ask 5 questions
+## Stap 3: Stel 5 vragen
 
-Ask the user the following questions **one at a time** (do not batch them):
+Stel de gebruiker de volgende vragen **één voor één** (niet allemaal tegelijk):
 
-**Q1**: "What is your company name?" — record as `company_name`
+**V1**: "Hoe heet het bedrijf?": leg vast als `company_name`
 
-**Q2**: "What is your industry? (e.g. insurance, retail, SaaS, automotive, FMCG, telecoms, finance, other)" — record as `industry`
+**V2**: "In welke branche zit het bedrijf? (bijvoorbeeld verzekeringen, retail, SaaS, auto's,
+FMCG, telecom, financiële diensten, anders)": leg vast als `industry`
 
-**Q3**: "What is the primary market/region? (e.g. Sweden, UK, US, Germany, global)" — record as `region`
+**V3**: "Wat is de belangrijkste markt of regio? (bijvoorbeeld Nederland, België, Duitsland, VK,
+VS, wereldwijd)": leg vast als `region`
 
-**Q4**: "What is the full path to your marketing data file? (CSV or Parquet, weekly aggregated, must contain a date column and a target/sales column)" — record as `data_path`
+**V4**: "Wat is het volledige pad naar je marketingdatabestand? (CSV of Parquet, per week, met een
+datumkolom en een kolom met de target of verkoop)": leg vast als `data_path`
 
-**Q5**: "What does '1 sale' mean in your data? For example: '1 policy sold', '1 new subscriber', '$1 in revenue', '1 SEK revenue', '1 unit sold'. This determines how we report marketing efficiency." — From the answer, infer:
-  - `target_unit.kind`: if the answer mentions '$', '€', '£', 'SEK', 'EUR', 'USD', 'GBP', 'revenue', 'dollars', 'kronor', 'euros' → `monetary`; if it mentions 'policy', 'subscription', 'signup', 'lead', 'install', 'registration', 'application' → `acquisition`; otherwise → `volume`
-  - `target_unit.label`: the key noun (e.g. 'policy', 'SEK', 'signup', 'unit')
-  - `target_unit.currency_code`: if monetary, try to infer ISO 4217 code (SEK, USD, EUR, GBP); otherwise null
+**V5**: "Wat betekent '1 verkoop' in je data? Bijvoorbeeld: '1 verkochte polis', '1 nieuwe
+abonnee', '€1 omzet', '1 lead', '1 verkocht product'. Dit bepaalt hoe we de efficiëntie van
+marketing rapporteren." Leid uit het antwoord af:
+  - `target_unit.kind`: noemt het antwoord '€', '$', '£', 'EUR', 'USD', 'GBP', 'SEK', 'omzet',
+    'revenue', 'euro', 'dollar' → `monetary`; noemt het 'polis', 'policy', 'abonnement',
+    'aanmelding', 'signup', 'lead', 'installatie', 'registratie', 'aanvraag' → `acquisition`;
+    anders → `volume`
+  - `target_unit.label`: het belangrijkste zelfstandig naamwoord (bijvoorbeeld 'polis', 'EUR', 'lead', 'product')
+  - `target_unit.currency_code`: bij monetary de ISO 4217-code als die af te leiden is (EUR, USD,
+    GBP, SEK); anders null
 
-## Step 4: Load and inspect the data file
+## Stap 4: Laad en bekijk het databestand
 
-Run the following Python snippet, substituting the actual `data_path` from Q4 for `PATH` and choosing `.read_csv` or `.read_parquet` based on the file extension:
+Draai het volgende stukje Python. Vervang `PATH` door het echte `data_path` uit V4 en kies
+`.read_csv` of `.read_parquet` op basis van de extensie:
 
 ```python
 import pandas as pd
@@ -47,16 +60,21 @@ print('rows:', len(df))
 print('sample date range:', df.iloc[0, 0], 'to', df.iloc[-1, 0])
 ```
 
-If the file doesn't exist or errors, note it and continue with `data_path` as provided — the audit step will catch issues later.
+Bestaat het bestand niet of gaat het fout, noteer dat dan en ga door met `data_path` zoals
+opgegeven: de audit vangt de problemen later op.
 
-From the column list, identify:
-- Columns containing 'spend', 'cost', 'budget', 'investment', 'media' → probable channel columns
-- A column that looks like a date (date, week, period, ds, time) → `date_column` (default: first date-like column, fallback: `'date'`)
-- A column that matches 'sales', 'revenue', 'conversions', 'orders', 'y', 'target', 'kpi' → `target_column` (default: `'y'`)
+Herken in de lijst met kolommen:
+- Kolommen met 'spend', 'cost', 'kosten', 'budget', 'investment', 'media' → waarschijnlijk kanaalkolommen
+- Een kolom die op een datum lijkt (date, datum, week, period, periode, ds, time) → `date_column`
+  (standaard: de eerste datumachtige kolom, anders `'date'`)
+- Een kolom die past bij 'sales', 'verkoop', 'revenue', 'omzet', 'conversions', 'orders', 'y',
+  'target', 'kpi' → `target_column` (standaard: `'y'`)
 
-## Step 5: Write spec.yaml
+## Stap 5: Schrijf spec.yaml
 
-Write `./mmm-workspace/spec.yaml` with this exact structure, filling in all discovered values. Use `null` (unquoted) for absent optional values and `""` for empty strings.
+Schrijf `./mmm-workspace/spec.yaml` met precies deze opbouw, met alle gevonden waarden ingevuld.
+Gebruik `null` (zonder aanhalingstekens) voor ontbrekende optionele waarden en `""` voor lege
+tekst.
 
 ```yaml
 version: "1"
@@ -92,18 +110,18 @@ brownfield: null
 notes: "Created by /mmm-intake-kort"
 ```
 
-If no channel columns were detected, write `channels: []`.
+Zijn er geen kanaalkolommen gevonden, schrijf dan `channels: []`.
 
-## Step 6: Confirm
+## Stap 6: Bevestigen
 
-Tell the user:
+Zeg tegen de gebruiker:
 
-> ✅ spec.yaml written to `./mmm-workspace/spec.yaml`
+> ✅ spec.yaml is geschreven naar `./mmm-workspace/spec.yaml`
 >
-> **Detected**: X channels, date column: `<col>`, target: `<col>` (`<label>`)
+> **Gevonden**: X kanalen, datumkolom: `<col>`, target: `<col>` (`<label>`)
 >
-> **Next steps:**
-> - Run `/mmm-data-analyseren` to audit your dataset
-> - Run `/mmm-stuurvariabelen-voorstellen` to get external-factor suggestions
-> - Run `/mmm-priors-voorstellen` to set up Bayesian priors
-> - Or run `/mmm-intakegesprek` to fill in additional details (seasonality, geo, brownfield context)
+> **Volgende stappen:**
+> - Draai `/mmm-data-analyseren` om je dataset te controleren
+> - Draai `/mmm-stuurvariabelen-voorstellen` voor voorstellen voor externe factoren
+> - Draai `/mmm-priors-voorstellen` om de Bayesiaanse priors in te stellen
+> - Of draai `/mmm-intakegesprek` om meer details in te vullen (seizoen, regio's, brownfield)

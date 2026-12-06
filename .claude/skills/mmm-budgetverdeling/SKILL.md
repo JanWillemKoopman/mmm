@@ -1,37 +1,37 @@
 ---
 name: mmm-budgetverdeling
 description: |
-  Budget allocation and scenario analysis from a fitted MMM. Use when optimising spend across channels, setting bounds and constraints, running sensitivity or what-if scenarios, comparing current versus optimal allocation, choosing between fixed-budget and target-return scenarios, or judging whether an optimiser's recommendation is safe to act on. Covers pymc-marketing 1.x mmm.budget_optimizer, Meridian's optimizer and Robyn's allocator.
+  Budgetverdeling en scenario-analyse vanuit een gefit MMM. Gebruik bij het optimaliseren van spend over kanalen, het zetten van grenzen (bounds) en beperkingen (constraints), het draaien van gevoeligheids- of what-if-scenario's, het vergelijken van de huidige met de optimale verdeling, de keuze tussen een vast budget en een doelrendement, of de vraag of het advies van een optimizer veilig is om op te handelen. Behandelt mmm.budget_optimizer in pymc-marketing 1.x, de optimizer van Meridian en de allocator van Robyn.
 ---
 
-# Budget Optimisation
+# Budget optimaliseren
 
-The optimiser is the sharpest instrument in the toolkit and the easiest to misuse. It will
-answer whatever question you pose, including questions the model has no information about
-— and it is most confident exactly where it knows least, because the extrapolated part of
-a saturation curve is smooth and well-behaved.
+De optimizer is het scherpste instrument in de gereedschapskist en het makkelijkst te misbruiken.
+Hij beantwoordt elke vraag die je stelt, ook vragen waarover het model geen informatie heeft, en hij
+is het zekerst precies waar hij het minst weet, omdat het geëxtrapoleerde deel van een
+saturation-curve glad en braaf verloopt.
 
-Everything below is about posing the question so the answer is usable.
+Alles hieronder gaat over de vraag zo stellen dat het antwoord bruikbaar is.
 
 ---
 
-## 1. The principle
+## 1. Het principe
 
-Optimal allocation **equalises marginal return across channels**, subject to constraints.
-It does not rank channels by average ROAS. On a concave curve, moving budget into a
-high-average-ROAS channel that is already saturated destroys value, and average ROAS
-cannot tell you that.
+Een optimale verdeling **maakt het marginale rendement gelijk over de kanalen**, binnen de
+beperkingen. Ze rangschikt kanalen niet op gemiddelde ROAS. Op een holle (concave) curve vernietigt
+het verschuiven van budget naar een kanaal met een hoge gemiddelde ROAS dat al verzadigd is waarde, en
+de gemiddelde ROAS kan je dat niet vertellen.
 
-Two questions, two scenarios:
+Twee vragen, twee scenario's:
 
-| Question | Scenario |
+| Vraag | Scenario |
 |---|---|
-| "Reallocate our existing £10m" | Fixed budget — maximise response |
-| "How much *should* we spend?" | Flexible budget to a target return |
+| "Verdeel onze bestaande € 10 mln opnieuw" | Vast budget: maximaliseer de respons |
+| "Hoeveel *zouden* we moeten uitgeven?" | Flexibel budget naar een doelrendement |
 
-The second is the more valuable question and the one most teams never ask. If marginal
-ROAS exceeds 1.0 at current spend across several channels, the answer is not "reallocate",
-it is "spend more".
+De tweede is de waardevollere vraag, en de vraag die de meeste teams nooit stellen. Ligt de
+marginale ROAS bij de huidige spend boven 1,0 in meerdere kanalen, dan is het antwoord niet
+"herverdelen" maar "meer uitgeven".
 
 ---
 
@@ -50,18 +50,18 @@ result = opt.allocate_budget(
 )   # -> BudgetOptimizationResult   (a tuple in earlier versions; changed in 1.1)
 ```
 
-`mmm.budget_optimizer(start, end)` is the recommended entry point: it builds the
-optimisation model, computes `num_periods`, and pulls `adstock_periods` from the fitted
-adstock so carry-in and carry-over are handled. Constructing `BudgetOptimizer` directly
-means getting those right yourself.
+`mmm.budget_optimizer(start, end)` is de aanbevolen ingang: hij bouwt het optimalisatiemodel,
+berekent `num_periods` en haalt `adstock_periods` uit de gefitte adstock, zodat het effect dat
+binnenkomt en doorloopt (carry-in en carry-over) goed gaat. Maak je `BudgetOptimizer` zelf aan, dan
+moet je dat zelf goed doen.
 
-**The window must be at least as long as the carryover.** Optimising a 13-week window for
-a channel with a 16-week effective carryover counts only the response landing inside the
-window, which systematically under-funds long-carryover media. `mmm.effective_carryover_lags()`
-returns `l_max` plus any additional carryover declared by registered effects.
+**Het venster moet minstens zo lang zijn als de carryover.** Optimaliseer je een venster van 13 weken
+voor een kanaal met een effectieve carryover van 16 weken, dan telt alleen de respons die binnen het
+venster valt. Daardoor krijgen media met een lange carryover stelselmatig te weinig budget.
+`mmm.effective_carryover_lags()` geeft `l_max` plus de extra carryover van geregistreerde effecten.
 
-For non-spend channels (impressions, GRPs), pass `cost_per_unit` so the optimiser works in
-money. Custom objectives go through `utility_function` and `set_constraints`.
+Voor kanalen die niet in geld zijn gemeten (impressions, GRP's) geef je `cost_per_unit` mee, zodat de
+optimizer in geld rekent. Eigen doelfuncties gaan via `utility_function` en `set_constraints`.
 
 ```python
 mmm.plot.budget_allocation()
@@ -83,9 +83,9 @@ flexible = opt.optimize(fixed_budget=False, target_roi=1.5)
 fixed.output_optimization_summary("optimization.html", ".")
 ```
 
-Meridian's constraints are relative (±30% of current spend by default), which is a
-sensible default for a plan people have to execute. `use_optimal_frequency=True` also
-optimises frequency for RF channels — a lever no other framework exposes.
+De beperkingen van Meridian zijn relatief (standaard ±30% van de huidige spend), een verstandige
+standaard voor een plan dat mensen moeten uitvoeren. `use_optimal_frequency=True` optimaliseert ook
+de frequentie voor RF-kanalen (reach and frequency), een knop die geen ander framework biedt.
 
 ## Robyn
 
@@ -100,73 +100,72 @@ AllocatorCollect <- robyn_allocator(
 )
 ```
 
-Robyn's allocator is fast and its plots are the best of the three for a marketing
-audience. `constr_mode = "ineq"` is worth using when the honest answer might be "spend
-less".
+De allocator van Robyn is snel en zijn grafieken zijn van de drie het best voor een
+marketingpubliek. `constr_mode = "ineq"` is het gebruiken waard als het eerlijke antwoord "minder
+uitgeven" zou kunnen zijn.
 
 ---
 
-## 3. Bounds are the most important input
+## 3. De grenzen zijn de belangrijkste invoer
 
-An unbounded optimiser will recommend zero for some channels and a tenfold increase for
-others, because nothing in the mathematics prevents it. Bounds encode what is executable
-and where the model has evidence.
+Een optimizer zonder grenzen adviseert nul voor sommige kanalen en een vertienvoudiging voor andere,
+omdat niets in de wiskunde dat tegenhoudt. Grenzen leggen vast wat uitvoerbaar is en waar het model
+bewijs heeft.
 
-**Set bounds from three considerations, and take the tightest:**
+**Zet grenzen vanuit drie overwegingen, en neem de strengste:**
 
-1. **Evidence.** Do not let the optimiser go beyond the observed spend range by more than
-   ~50%. Outside that range the curve is the prior's shape, not a finding.
-2. **Executability.** Media cannot triple overnight. Inventory is finite, contracts exist,
-   teams have capacity. TV upfronts are committed months ahead; OOH is bought in fixed
-   cycles.
-3. **Risk.** Cutting a channel to zero loses the option to learn about it, and often loses
-   rate cards and partnerships that are expensive to rebuild.
+1. **Bewijs.** Laat de optimizer niet meer dan ~50% buiten het waargenomen spendbereik gaan.
+   Daarbuiten is de curve de vorm van de prior, geen bevinding.
+2. **Uitvoerbaarheid.** Media kunnen niet van de ene op de andere dag verdrievoudigen. Ruimte is
+   beperkt, er zijn contracten, teams hebben beperkte capaciteit. TV-upfronts liggen maanden vooruit
+   vast; buitenreclame (OOH) wordt in vaste cycli ingekocht.
+3. **Risico.** Een kanaal naar nul brengen kost de mogelijkheid om erover te leren, en vaak ook
+   tarieven en partnerschappen die duur zijn om opnieuw op te bouwen.
 
-A practical default is ±30% of current spend, widened for channels with strong evidence
-and narrowed for channels with wide intervals.
+Een praktische standaard is ±30% van de huidige spend, ruimer voor kanalen met sterk bewijs en
+krapper voor kanalen met brede intervallen.
 
-**Never allow zero unless zero is genuinely on the table.** The saturation curve near the
-origin is almost always extrapolation, especially for always-on channels, and a
-recommendation to switch a channel off is the one most likely to be executed
-irreversibly.
-
----
-
-## 4. Constraints beyond bounds
-
-Real plans carry structure the optimiser needs to be told about:
-
-* **Minimum viable spend.** Below a threshold a channel cannot buy meaningful reach.
-* **Committed spend.** Upfronts, sponsorships, contracted OOH.
-* **Portfolio rules.** "At least 40% upper-funnel", "brand cannot fall below x".
-* **Group budgets.** Total digital, total offline.
-* **Frequency caps.** Meridian only.
-
-pymc-marketing: `opt.set_constraints([...])`. Meridian: per-channel spend constraints.
-Robyn: `channel_constr_low` / `channel_constr_up` per channel.
+**Sta nul nooit toe, tenzij nul echt een optie is.** De saturation-curve vlak bij nul is bijna altijd
+extrapolatie, zeker bij kanalen die altijd aan staan, en een advies om een kanaal uit te zetten is
+het advies dat het vaakst onomkeerbaar wordt uitgevoerd.
 
 ---
 
-## 5. Optimising with uncertainty
+## 4. Beperkingen naast de grenzen
 
-The optimiser typically works on the posterior mean response surface, which throws away
-exactly the information that should make you cautious. Two ways to put it back:
+Echte plannen hebben structuur die de optimizer moet weten:
 
-**Optimise per draw.** Run the allocation for a sample of posterior draws and look at the
-distribution of recommended allocations. A channel whose recommended budget ranges from
-£50k to £400k across draws has not been measured well enough to optimise.
+* **Minimale zinvolle spend.** Onder een drempel koopt een kanaal geen betekenisvol bereik.
+* **Vastgelegde spend.** Upfronts, sponsoring, gecontracteerde buitenreclame.
+* **Portefeuilleregels.** "Minstens 40% bovenin de funnel", "merk mag niet onder x".
+* **Groepsbudgetten.** Totaal digitaal, totaal offline.
+* **Frequentiegrenzen.** Alleen Meridian.
 
-**Evaluate the recommendation under uncertainty.** Take the optimal allocation and compute
-the posterior distribution of its response. Compare against the current allocation's
-distribution. If the intervals overlap substantially, the "12% uplift" headline is not
-distinguishable from noise, and the honest recommendation is a smaller move plus a test.
-
-Neither is built into the frameworks. Both are worth the effort before a plan that moves
-real money.
+pymc-marketing: `opt.set_constraints([...])`. Meridian: spendbeperkingen per kanaal.
+Robyn: `channel_constr_low` / `channel_constr_up` per kanaal.
 
 ---
 
-## 6. Sensitivity and scenarios
+## 5. Optimaliseren met onzekerheid
+
+De optimizer werkt meestal op het gemiddelde van de posterior, en gooit daarmee precies de informatie
+weg die je voorzichtig zou moeten maken. Twee manieren om die terug te brengen:
+
+**Optimaliseer per draw.** Draai de verdeling voor een steekproef van posterior-draws en kijk naar de
+spreiding van de geadviseerde verdelingen. Een kanaal waarvan het geadviseerde budget tussen de draws
+van € 50k tot € 400k loopt, is niet goed genoeg gemeten om te optimaliseren.
+
+**Beoordeel het advies onder onzekerheid.** Neem de optimale verdeling en bereken de posterior van de
+respons ervan. Vergelijk die met die van de huidige verdeling. Overlappen de intervallen sterk, dan is
+de kop "12% meer opbrengst" niet te onderscheiden van ruis, en is het eerlijke advies een kleinere
+stap plus een test.
+
+Geen van beide zit in de frameworks ingebouwd. Beide zijn de moeite waard vóór een plan dat echt geld
+verschuift.
+
+---
+
+## 6. Gevoeligheid en scenario's
 
 ```python
 mmm.sensitivity.run_sweep(
@@ -176,72 +175,72 @@ mmm.sensitivity.run_sweep(
 mmm.plot.sensitivity_analysis()
 ```
 
-Scenarios that earn their place in a readout:
+Scenario's die hun plek in een terugkoppeling verdienen:
 
-* **Current plan** — the baseline everything is compared to.
-* **Optimal, unconstrained within evidence** — the ceiling.
-* **Optimal, constrained to executable moves** — the realistic recommendation.
-* **±20% total budget** — answers "what if finance cuts us?" before it is asked.
-* **Channel off** — for any channel under scrutiny.
-* **Marginal ROAS by channel at plan** — shows *why* the recommendation is what it is.
+* **Huidig plan**: de basis waarmee alles wordt vergeleken.
+* **Optimaal, onbeperkt binnen het bewijs**: het plafond.
+* **Optimaal, beperkt tot uitvoerbare stappen**: het realistische advies.
+* **±20% totaalbudget**: beantwoordt "wat als finance ons kort?" voordat het wordt gevraagd.
+* **Kanaal uit**: voor elk kanaal dat onder vuur ligt.
+* **Marginale ROAS per kanaal bij het plan**: laat zien *waarom* het advies is wat het is.
 
-The last one is the most persuasive artefact in a budget conversation: a chart of marginal
-return at current spend explains the whole recommendation without anyone needing to trust
-the optimiser.
-
----
-
-## 7. Before acting on an optimiser's output
-
-- [ ] The model passed its diagnostics — convergence, baseline, CV gap.
-- [ ] The baseline is plausible and never negative.
-- [ ] Bounds keep every channel inside, or near, its observed spend range.
-- [ ] The optimisation window is at least as long as the effective carryover.
-- [ ] The recommendation was checked under posterior uncertainty, not just at the mean.
-- [ ] Channels with wide intervals are not receiving large moves.
-- [ ] The recommendation is executable — inventory, contracts, lead times.
-- [ ] Someone who knows the media market has sanity-checked it.
-- [ ] The plan is staged, with a measurement point before the next stage.
-
-**Stage the change.** Moving 30% of a budget on a model's say-so is a bet on a model.
-Moving 10%, measuring, and then moving again is a measurement programme — and the first
-move creates exactly the spend variation the next model needs.
+Het laatste is het overtuigendste stuk in een budgetgesprek: een grafiek van het marginale rendement
+bij de huidige spend verklaart het hele advies, zonder dat iemand de optimizer hoeft te vertrouwen.
 
 ---
 
-## 8. Failure modes
+## 7. Voordat je op het advies van een optimizer handelt
 
-| Symptom | Cause |
+- [ ] Het model is door zijn diagnose gekomen: convergence, baseline, CV-gat.
+- [ ] De baseline is aannemelijk en nooit negatief.
+- [ ] De grenzen houden elk kanaal binnen, of vlak bij, zijn waargenomen spendbereik.
+- [ ] Het optimalisatievenster is minstens zo lang als de effectieve carryover.
+- [ ] Het advies is gecontroleerd onder de onzekerheid van de posterior, niet alleen bij het
+      gemiddelde.
+- [ ] Kanalen met brede intervallen krijgen geen grote verschuivingen.
+- [ ] Het advies is uitvoerbaar: ruimte, contracten, doorlooptijden.
+- [ ] Iemand die de mediamarkt kent, heeft het nagekeken.
+- [ ] Het plan gaat in stappen, met een meetmoment vóór de volgende stap.
+
+**Doe de verandering in stappen.** 30% van een budget verschuiven op gezag van een model is een
+gok op een model. 10% verschuiven, meten en dan weer verschuiven is een meetprogramma, en de eerste
+stap levert precies de variatie in spend op die het volgende model nodig heeft.
+
+---
+
+## 8. Wat er misgaat
+
+| Symptoom | Oorzaak |
 |---|---|
-| Recommends zero for a channel | Unbounded optimiser extrapolating below observed spend |
-| Recommends a tenfold increase | Same, in the other direction; the curve is flat there and the model does not know it |
-| Long-carryover channels are under-funded | Window shorter than `effective_carryover_lags()` |
-| Uplift looks implausibly large | Extrapolation, or a saturated channel modelled as linear |
-| Allocation swings between refreshes | The underlying model is not identified |
-| Optimiser fails to converge | Infeasible constraints, or bounds that do not admit the total budget |
-| Recommendation contradicts the media team | Sometimes the finding; more often a missing constraint they know about and the model does not |
+| Adviseert nul voor een kanaal | Optimizer zonder grenzen extrapoleert onder de waargenomen spend |
+| Adviseert een vertienvoudiging | Hetzelfde, de andere kant op; de curve is daar vlak en het model weet dat niet |
+| Kanalen met lange carryover krijgen te weinig | Venster korter dan `effective_carryover_lags()` |
+| Extra opbrengst lijkt onaannemelijk groot | Extrapolatie, of een verzadigd kanaal dat lineair is gemodelleerd |
+| Verdeling slingert tussen verversingen | Het onderliggende model is niet identificeerbaar |
+| Optimizer komt niet tot een oplossing | Onmogelijke beperkingen, of grenzen die het totaalbudget niet toelaten |
+| Advies spreekt het mediateam tegen | Soms is dat de bevinding; vaker een beperking die zij kennen en het model niet |
 
 ---
 
-## 9. Presenting the result
+## 9. De uitkomst presenteren
 
-Three things, in this order:
+Drie dingen, in deze volgorde:
 
-1. **The marginal return chart.** Why the recommendation exists.
-2. **The move.** Current vs recommended per channel, in money, with the constraint that
-   bound each one.
-3. **The expected gain, with its interval**, and what would falsify it.
+1. **De grafiek van het marginale rendement.** Waarom het advies er is.
+2. **De verschuiving.** Huidig tegenover geadviseerd per kanaal, in geld, met de beperking die elk
+   kanaal begrensde.
+3. **De verwachte winst, met zijn interval**, en wat die zou weerleggen.
 
-And one sentence that keeps the conversation honest:
+En één zin die het gesprek eerlijk houdt:
 
-> *This is the best allocation given what the model can see. The channels with the widest
-> ranges are the ones we have never tested; a geo holdout on [channel] would narrow the
-> single largest source of uncertainty in this plan.*
+> *Dit is de beste verdeling met wat het model kan zien. De kanalen met de breedste marges zijn de
+> kanalen die we nooit hebben getest; een geo-holdout op [kanaal] zou de grootste bron van
+> onzekerheid in dit plan kleiner maken.*
 
 ---
 
-## Related skills
+## Verwante skills
 
-`mmm-bijdrage-en-rendement` for marginal vs average return; `mmm-validatie` for whether the model
-is fit to optimise on; `mmm-testen-en-kalibreren` for closing the loop;
-`mmm-pymc-marketing-naslag` §9 for exact signatures.
+`mmm-bijdrage-en-rendement` voor marginaal tegenover gemiddeld rendement; `mmm-validatie` voor de
+vraag of het model goed genoeg is om op te optimaliseren; `mmm-testen-en-kalibreren` om de cirkel
+rond te maken; `mmm-pymc-marketing-naslag` §9 voor de exacte signaturen.

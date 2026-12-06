@@ -1,70 +1,72 @@
 ---
 name: mmm-rapporteren
 description: |
-  Stakeholder-specific MMM reporting templates and content guidance. Use when generating or reviewing CMO, CFO, Marketing Ops, or Data Science reports, or when explaining what each report should contain and how to frame results for each audience.
+  Sjablonen en inhoudelijke richtlijnen voor MMM-rapporten per doelgroep. Gebruik bij het maken of beoordelen van rapporten voor CMO, CFO, Marketing Ops of Data Science, of bij het uitleggen wat elk rapport moet bevatten en hoe je de uitkomsten per doelgroep inkadert.
 ---
 
-# MMM Stakeholder Reporting
+# MMM-rapporten voor stakeholders
 
-## Before any framing decision
+## Vóór elke keuze over de inkadering
 
-Seven things hold regardless of audience. They are the difference between a report that
-survives scrutiny and one that gets picked apart in the room.
+Zeven dingen gelden voor elke doelgroep. Ze maken het verschil tussen een rapport dat kritiek
+overleeft en een rapport dat in de zaal uit elkaar wordt gehaald.
 
-1. **Read the baseline first.** Negative, below ~30%, or above ~95% of the target means the
-   decomposition is broken and no channel number is reportable. Say that rather than
-   reporting them anyway.
-2. **Use counterfactual incrementality** (`mmm.incrementality.contribution_over_spend`),
-   not contribution ÷ spend. It respects the link function and counts carryover outside the
-   window.
-3. **Organic channels have no ROAS.** No spend, no denominator. Report incremental units
-   per thousand sends.
-4. **Average ROAS is not marginal ROAS.** Every budget recommendation is a marginal
-   question, and marginal is always lower on a concave curve.
-5. **Every figure carries a range.** `P(ROAS > 1)` is often more useful than a point
-   estimate, because it answers the decision directly.
-6. **Separate measured from inferred.** Calibrated channels deserve more confidence in the
-   deck than channels the model inferred from historical variation.
-7. **MMM ROAS is incremental** and is not comparable to a platform's last-click ROAS. Say
-   why before someone else asks.
+1. **Lees eerst de baseline.** Negatief, onder ongeveer 30% of boven ongeveer 95% van de target
+   betekent dat de decompositie stuk is en geen enkel kanaalgetal te melden is. Zeg dat, in plaats
+   van ze toch te melden.
+2. **Gebruik incrementaliteit via een tegenfeitelijk scenario**
+   (`mmm.incrementality.contribution_over_spend`), niet bijdrage ÷ spend. Dat respecteert de link
+   function en telt carryover buiten de periode mee.
+3. **Organische kanalen hebben geen ROAS.** Geen spend, geen noemer. Meld extra eenheden per
+   duizend verzendingen.
+4. **Gemiddelde ROAS is geen marginale ROAS.** Elk budgetadvies is een marginale vraag, en op een
+   holle curve ligt marginaal altijd lager.
+5. **Elk getal heeft een marge.** `P(ROAS > 1)` is vaak nuttiger dan een puntschatting, omdat het
+   de beslissing direct beantwoordt.
+6. **Houd gemeten en afgeleid uit elkaar.** Gekalibreerde kanalen verdienen in het deck meer
+   vertrouwen dan kanalen die het model afleidde uit variatie in het verleden.
+7. **De ROAS uit een MMM is incrementeel** en niet te vergelijken met de last-click-ROAS van een
+   platform. Zeg waarom, voordat iemand anders het vraagt.
 
 
-## Report Philosophy
+## Uitgangspunt van de rapporten
 
-Each audience needs different content at different abstraction levels. The same underlying model produces four different documents.
+Elke doelgroep heeft andere inhoud nodig, op een ander niveau. Hetzelfde onderliggende model levert
+vier verschillende documenten.
 
-**Rule**: Never report posterior means alone. Always show credible intervals (80% or 90% HDI). Uncertainty is a feature, not a bug — it prevents overconfident budget decisions.
+**Regel**: meld nooit alleen posterior-gemiddelden. Laat altijd credible intervals zien (80% of 90%
+HDI). Onzekerheid is geen fout maar een eigenschap: ze voorkomt te zelfverzekerde budgetbeslissingen.
 
-## CMO Report
+## CMO-rapport
 
-**Audience**: Chief Marketing Officer, VP Marketing  
-**Goal**: Answer "Is our marketing working and where should we focus?"  
-**Tone**: Plain English, minimal statistics  
+**Voor wie**: Chief Marketing Officer, VP Marketing  
+**Doel**: antwoord op "Werkt onze marketing, en waar moeten we ons op richten?"  
+**Toon**: gewone taal, zo min mogelijk statistiek  
 
-**Content**:
-1. Executive summary (3 sentences: what worked, what didn't, top recommendation)
-2. Channel contribution table (% of incremental target attributable to each channel)
-3. Top 3 channels to increase investment (near saturation ceiling? efficiency above median?)
-4. Bottom 3 channels to review (over-saturated? low ROAS/CPA?)
-5. Confidence note (high/medium/low based on convergence + CV R²)
+**Inhoud**:
+1. Samenvatting voor de directie (3 zinnen: wat werkte, wat niet, het belangrijkste advies)
+2. Tabel met de bijdrage per kanaal (% van de extra target dat aan elk kanaal toe te schrijven is)
+3. Top 3 kanalen om meer in te investeren (nog ruimte tot het plafond? efficiënter dan de mediaan?)
+4. Onderste 3 kanalen om te herzien (oververzadigd? lage ROAS of hoge CPA?)
+5. Opmerking over de zekerheid (hoog/gemiddeld/laag, op basis van convergence en CV R²)
 
-**Key metric framing**:
-- Monetary target: "Channel X drove £Ym in incremental revenue (80% CI: £Xm–£Zm)"
-- Acquisition target: "Channel X drove N incremental policies (80% CI: N1–N2)"
+**Hoe je de belangrijkste maat formuleert**:
+- Target in geld: "Kanaal X leverde €Y mln extra omzet op (80%-interval: €X mln–€Z mln)"
+- Target in aanwinsten: "Kanaal X leverde N extra polissen op (80%-interval: N1–N2)"
 
-## CFO Report
+## CFO-rapport
 
-**Audience**: Chief Financial Officer, Finance Director  
-**Goal**: Answer "What's the financial return on our marketing investment?"  
-**Tone**: Numbers-first, uncertainty quantified  
+**Voor wie**: Chief Financial Officer, financieel directeur  
+**Doel**: antwoord op "Wat levert onze investering in marketing financieel op?"  
+**Toon**: getallen eerst, onzekerheid uitgedrukt in getallen  
 
-**Content**:
-1. Total spend vs total incremental return (with 80% credible interval)
-2. Per-channel CPA or ROAS table (varies by `target_unit.kind`)
-3. Efficiency ranking (best to worst ROAS/CPA)
-4. Sensitivity: "If we cut Channel X by 20%, incremental units would fall by ~N"
+**Inhoud**:
+1. Totale spend tegenover totale extra opbrengst (met 80% credible interval)
+2. Tabel met CPA of ROAS per kanaal (hangt af van `target_unit.kind`)
+3. Rangorde op efficiëntie (beste tot slechtste ROAS/CPA)
+4. Gevoeligheid: "Als we kanaal X met 20% verlagen, dalen de extra eenheden met ongeveer N"
 
-**Target-unit-aware framing**:
+**Inkadering naar de eenheid van de target**:
 ```
 Monetary target (kind=monetary):
   → ROAS = incremental_revenue / spend
@@ -79,40 +81,40 @@ Acquisition target WITH value_per_unit=250:
   → "Channel X: CPA £42/policy, implying ROAS 5.9x at £250/policy value"
 ```
 
-## Marketing Ops Report
+## Rapport voor Marketing Ops
 
-**Audience**: Marketing Operations Manager, Channel Leads  
-**Goal**: Answer "Where exactly are we over/under-spending and by how much?"  
-**Tone**: Actionable, channel-by-channel  
+**Voor wie**: manager Marketing Operations, kanaalverantwoordelijken  
+**Doel**: antwoord op "Waar geven we precies te veel of te weinig uit, en hoeveel?"  
+**Toon**: direct bruikbaar, kanaal voor kanaal  
 
-**Content**:
-1. Per-channel saturation status (below/near/above saturation point)
-2. Current spend vs estimated optimal spend per channel
-3. Estimated units gained from reallocation
-4. Response curve inflection points (where is the knee of the curve?)
-5. Adstock profiles (how long does each channel's effect last?)
+**Inhoud**:
+1. Saturation per kanaal (onder, bij of boven het verzadigingspunt)
+2. Huidige spend tegenover de geschatte optimale spend per kanaal
+3. Geschatte winst in eenheden door herverdelen
+4. Buigpunten van de responscurve (waar zit de knik?)
+5. Adstock-profielen (hoe lang houdt het effect van elk kanaal aan?)
 
-**Saturation interpretation**:
-- Below 30% saturation → significant headroom, efficient to increase spend
-- 30–70% saturation → approaching diminishing returns, moderate efficiency
-- Above 70% saturation → strong diminishing returns, consider reallocation
+**Hoe je saturation leest**:
+- Onder 30% saturation → veel ruimte, efficiënt om de spend te verhogen
+- 30–70% saturation → de meeropbrengst begint af te nemen, gemiddelde efficiëntie
+- Boven 70% saturation → sterk afnemende meeropbrengst, overweeg herverdelen
 
-## Data Science Report
+## Data Science-rapport
 
-**Audience**: Data Scientists, Analytics Engineers, Model Reviewers  
-**Goal**: Answer "Is this model trustworthy and reproducible?"  
-**Tone**: Technical, complete, no sugarcoating  
+**Voor wie**: data scientists, analytics engineers, beoordelaars van het model  
+**Doel**: antwoord op "Is dit model te vertrouwen en te herhalen?"  
+**Toon**: technisch, volledig, niets mooier maken dan het is  
 
-**Content**:
-1. Model specification (adstock type + l_max, saturation type, Fourier modes, controls list)
-2. Sampler configuration (draws, tune, chains, target_accept)
-3. Convergence summary (rhat max, ESS min, divergences)
-4. Fit metrics (in-sample R², MAPE, CV R², overfit gap)
-5. Prior audit (were any parameters pulled to prior bounds? indicates too-tight priors)
-6. Attribution plausibility flags (any channel > 60% contribution? any negative ROAS?)
-7. Reproducibility block (run ID, timestamp, pymc-marketing version, random seed if set)
+**Inhoud**:
+1. Specificatie van het model (soort adstock + l_max, soort saturation, Fourier-modes, lijst met controls)
+2. Instelling van de sampler (draws, tune, chains, target_accept)
+3. Samenvatting van de convergence (hoogste rhat, laagste ESS, divergences)
+4. Fit-metrics (R² in-sample, MAPE, CV R², overfit gap)
+5. Audit van de priors (zijn parameters naar de grenzen van de prior getrokken? Dat wijst op te smalle priors)
+6. Signalen over de aannemelijkheid van de toewijzing (een kanaal > 60% bijdrage? een negatieve ROAS?)
+7. Gegevens om te herhalen (run-ID, tijdstip, versie van pymc-marketing, random seed als die is gezet)
 
-## Library Integration
+## Koppeling met de library
 
 ```python
 from mmm_ai.reports.cmo import generate_cmo_report
@@ -124,4 +126,4 @@ from mmm_ai.reports.ds import generate_ds_report
 report_md = generate_cmo_report(spec, run_id, metrics, diagnostics, channel_contributions, base=".")
 ```
 
-Run via slash command: `/mmm-rapporten` (generates all four reports)
+Draai het met het slash-commando: `/mmm-rapporten` (maakt alle vier de rapporten)

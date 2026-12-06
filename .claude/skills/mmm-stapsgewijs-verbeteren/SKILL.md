@@ -1,34 +1,36 @@
 ---
 name: mmm-stapsgewijs-verbeteren
 description: |
-  MMM iterative improvement mechanics: tournament-based model selection and posterior-informed prior tightening. Use when designing or running the improvement loop, understanding tournament scoring, debugging why improvement stalled, or explaining the refinement strategy to stakeholders.
+  Hoe het stapsgewijs verbeteren van een MMM werkt: modelkeuze via een toernooi en priors aanscherpen met de posterior. Gebruik bij het ontwerpen of draaien van de verbeterlus, het begrijpen van de toernooiscore, uitzoeken waarom het verbeteren vastliep, of het uitleggen van de verfijningsaanpak aan stakeholders.
 ---
 
-# Iterative MMM Improvement
+# Een MMM stap voor stap verbeteren
 
-## Architecture
+## Opbouw
 
-The improvement loop has two phases:
+De verbeterlus heeft twee fases:
 
-### Phase 1: Tournament
-Run N variants of the model simultaneously (different hyperparameter configurations), score each, select the winner.
+### Fase 1: Toernooi
+Draai N varianten van het model tegelijk (verschillende instellingen van de hyperparameters), geef
+elk een score en kies de winnaar.
 
-### Phase 2: Posterior-Informed Refinement
-Use the winner's posterior distribution to tighten priors, then re-run the tournament from the better starting point. Repeat until score plateaus.
+### Fase 2: Verfijnen met de posterior
+Gebruik de posterior van de winnaar om de priors aan te scherpen, en draai het toernooi opnieuw
+vanaf dat betere startpunt. Herhaal tot de score niet meer stijgt.
 
-## Variant Generation
+## Varianten maken
 
-Each tournament round generates variants by grid-searching:
+Elke toernooironde maakt varianten door een rooster af te zoeken:
 
-| Axis | Values Tried |
+| As | Geprobeerde waarden |
 |------|-------------|
-| `l_max` (adstock window) | e.g., 4, 8, 12 |
-| Fourier modes | e.g., 6, 8, 12 |
-| Prior width multiplier | e.g., 0.7, 1.0, 1.5 (scale sigma) |
+| `l_max` (adstock-venster) | bijvoorbeeld 4, 8, 12 |
+| Fourier-modes | bijvoorbeeld 6, 8, 12 |
+| Vermenigvuldiger voor de breedte van de priors | bijvoorbeeld 0.7, 1.0, 1.5 (schaalt sigma) |
 
-6 variants per round is a good default for weekly data with moderate compute.
+6 varianten per ronde is een goede standaard voor weekdata met gemiddelde rekenkracht.
 
-## Composite Scoring Function
+## Samengestelde scorefunctie
 
 ```python
 score = cv_r2 * overfit_penalty * convergence_factor * plausibility_factor
@@ -40,17 +42,18 @@ convergence_factor = 1.0 if converged else 0.5  # binary penalty for non-converg
 plausibility_factor = 1.0 if plausible else 0.8  # soft penalty for implausible attribution
 ```
 
-Higher score = better. Score of 1.0 is perfect (CV R²=1, no overfit, converged, plausible).
+Hogere score = beter. Een score van 1.0 is perfect (CV R²=1, geen overfit, geconvergeerd,
+aannemelijk).
 
-## Plateau Detection
+## Herkennen dat de score niet meer stijgt
 
-The loop stops early if:
-- Score improves by < 0.01 for `patience` consecutive rounds (default patience=2)
-- `max_rounds` is reached (default 3)
+De lus stopt eerder als:
+- De score `patience` rondes achter elkaar minder dan 0.01 stijgt (standaard patience=2)
+- `max_rounds` is bereikt (standaard 3)
 
-## Posterior-Informed Prior Tightening
+## Priors aanscherpen met de posterior
 
-After selecting the round winner, extract posterior statistics and tighten priors:
+Haal na het kiezen van de winnaar van de ronde de posterior-statistieken op en scherp de priors aan:
 
 ```python
 # For each channel parameter (adstock_alpha, saturation_lam):
@@ -62,11 +65,12 @@ new_sigma = posterior_std * tighten_factor  # default 0.7
 # saturation_lam: Gamma(alpha, beta) via gamma_moment_match(new_mu, new_sigma)
 ```
 
-**Safety check**: If tightened sigma would be < 0.01, floor it at 0.01 to avoid degenerate distributions.
+**Veiligheidscontrole**: zou de aangescherpte sigma kleiner worden dan 0.01, zet hem dan op 0.01,
+om ontaarde verdelingen te voorkomen.
 
 ## Leaderboard
 
-All runs are tracked in `mmm-workspace/leaderboard.json`:
+Alle runs worden bijgehouden in `mmm-workspace/leaderboard.json`:
 ```json
 {
   "runs": [
@@ -86,11 +90,13 @@ All runs are tracked in `mmm-workspace/leaderboard.json`:
 }
 ```
 
-## Brownfield Improvement
+## Een bestaand model verbeteren (brownfield)
 
-For brownfield projects, the first tournament round starts with tightened priors from the existing `model.nc`. This is equivalent to a posterior-informed refinement step from the existing model. Subsequent rounds continue the normal tournament logic.
+Bij brownfield-projecten begint de eerste toernooironde met priors die zijn aangescherpt uit de
+bestaande `model.nc`. Dat komt neer op een verfijningsstap met de posterior van het bestaande model.
+De rondes daarna volgen de gewone toernooiaanpak.
 
-## Running the Loop
+## De lus draaien
 
 ```python
 from mmm_ai.iter_loop import run_tournament
@@ -105,4 +111,4 @@ run_tournament(
 )
 ```
 
-Run via slash command: `/mmm-model-verbeteren`
+Draai het met het slash-commando: `/mmm-model-verbeteren`
