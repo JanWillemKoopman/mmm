@@ -1,6 +1,6 @@
 # Voorbeeldrapport Van den Udenhout (fictieve proefdata)
 
-Eindresultaat van een volledige `/mmm-run` op de **fictieve** proefdata in `data/udenhout/`.
+Eindresultaat van een volledige `/mmm-starten` op de **fictieve** proefdata in `data/udenhout/`.
 De cijfers laten zien hoe de werkwijze werkt; het zijn geen echte cijfers van Van den Udenhout.
 
 | Bestand | Voor wie | Inhoud |

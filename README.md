@@ -7,7 +7,7 @@ Deze repository bevat twee dingen:
 
 ## mmm_ai starten
 
-Open deze repository in Claude Code (op het web of lokaal) en typ `/mmm-run`.
+Open deze repository in Claude Code (op het web of lokaal) en typ `/mmm-starten`.
 De spelregels staan in `CLAUDE.md`, de herkomst van de overgenomen onderdelen in `THIRD_PARTY.md` en de planning in `docs/backlog-mmm.md`.
 
 Python-omgeving (eenmalig per sessie):

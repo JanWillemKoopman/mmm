@@ -52,7 +52,7 @@ def launch(
     base = Path(base).resolve()
     py = python or os.environ.get("MMM_MERIDIAN_PYTHON") or str(base / MERIDIAN_VENV_PYTHON)
     if not Path(py).exists():
-        raise FileNotFoundError(f"No Meridian environment at {py}. Run /mmm-setup with profile 'meridian'.")
+        raise FileNotFoundError(f"No Meridian environment at {py}. Run /mmm-omgeving-inrichten with profile 'meridian'.")
     argv = [
         py, "-P", str(Path(__file__).resolve()),
         "--spec", spec_path, "--run-id", run_id, "--base", str(base), "--holdout", str(holdout),

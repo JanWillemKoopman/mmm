@@ -2,6 +2,8 @@
 
 Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhankelijk is van plugins of updates van anderen.
 
+**Namen (2026-12-06):** alle overgenomen skills, agents en commando's hebben een Nederlandse naam gekregen; mappen, bestanden, `name:`-velden en alle verwijzingen (ook in `lib/agent_mmm/project_scan.py` en de tests) zijn aangepast. De vertaaltabel staat in `docs/namen.md`. Wie later een nieuwe versie van de bron overneemt, moet de namen opnieuw omzetten.
+
 ## agent-mmm
 
 - **Bron:** https://github.com/Yakoub-ai/agent-mmm, commit `3b596ac5dcaa7eb3f179974e3273f38b57dd5fb1`, map `plugins/agent-mmm` (versie 0.4.0)

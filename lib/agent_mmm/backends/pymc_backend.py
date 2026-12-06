@@ -349,7 +349,7 @@ class PyMCMarketingBackend:
 
         if priors and priors.get("model_config"):
             lines += [
-                "# Priors from /mmm-recommend-priors. Regenerate rather than hand-editing:",
+                "# Priors from /mmm-priors-voorstellen. Regenerate rather than hand-editing:",
                 "# the audit report explains why each one is what it is.",
                 "import json",
                 "from agent_mmm.backends.pymc_backend import build_model_config_priors",

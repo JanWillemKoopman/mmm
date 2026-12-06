@@ -230,7 +230,7 @@
   {
    "kind": "identification",
    "finding": "The models disagree on ['social'].",
-   "action": "The data cannot pin these channels down. Do not move large budgets on them; test them first (/mmm-experiment-plan)."
+   "action": "The data cannot pin these channels down. Do not move large budgets on them; test them first (/mmm-testplan)."
   },
   {
    "kind": "robust",

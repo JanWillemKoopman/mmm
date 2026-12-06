@@ -726,7 +726,7 @@ kans op uit de bocht vliegen, trager). De CV-folds draaiden met 1.500 opwarmstap
 <li>Fictieve proefdata.</li>
 </ul>
 <p class="muted">Opnieuw maken: <code>scripts/prepare_udenhout.py</code> → <code>scripts/priors_udenhout.py</code> →
-fit (<code>/mmm-fit</code>) → <code>scripts/cv_time_slice.py</code> → <code>scripts/rapport_pdf_udenhout.py</code>.</p>
+fit (<code>/mmm-model-doorrekenen</code>) → <code>scripts/cv_time_slice.py</code> → <code>scripts/rapport_pdf_udenhout.py</code>.</p>
 </body></html>"""
     (OUT / "rapport_data_analisten.html").write_text(html, encoding="utf-8")
 

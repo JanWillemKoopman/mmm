@@ -67,7 +67,7 @@
       "title": "No incrementality experiments",
       "evidence": "spec.experiments is empty.",
       "why": "Without one, several very different attributions fit the data equally well.",
-      "now": "Present results as ranges; use /mmm-experiment-plan to pick the first test.",
+      "now": "Present results as ranges; use /mmm-testplan to pick the first test.",
       "future": "Keep an experiment register: channel, design, dates, geos, lift, standard error, spend during test.",
       "priority_label": "high"
     },

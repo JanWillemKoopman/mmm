@@ -144,7 +144,7 @@ def _findings(c: dict) -> list[dict[str, str]]:
     for m in c["models"]:
         if not m["converged"]:
             add("trust", f"{m['label']} did not converge ({'; '.join(m['convergence_issues'])}).",
-                "Do not use its numbers. Refit with more draws or fix identifiability (see /mmm-diagnose).")
+                "Do not use its numbers. Refit with more draws or fix identifiability (see /mmm-model-controleren).")
     mapes = [(m["fit"].get("mape_holdout"), m["label"]) for m in c["models"] if m["fit"].get("mape_holdout") is not None]
     if len(mapes) >= 2:
         mapes.sort()
@@ -161,7 +161,7 @@ def _findings(c: dict) -> list[dict[str, str]]:
     if dis:
         add("identification", f"The models disagree on {dis}.",
             "The data cannot pin these channels down. Do not move large budgets on them; test them first "
-            "(/mmm-experiment-plan).")
+            "(/mmm-testplan).")
     if prec:
         add("robust", f"The models agree, with reasonably tight intervals, on {prec}.",
             "These are the most decision-ready numbers.")

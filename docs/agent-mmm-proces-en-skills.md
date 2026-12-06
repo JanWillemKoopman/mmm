@@ -25,8 +25,8 @@ De taakverdeling is de kern van het ontwerp:
 | Onderdeel | Doet | Voorbeeld |
 |---|---|---|
 | **Skill** | *Weten*: vakkennis, drempels, valkuilen | "Divergenties betekenen bijna altijd dat een kanaal niet te schatten is, niet dat de sampler te grof staat" |
-| **Commando** | *Doen*: vast stappenplan met vragen en code | `/mmm-fit`: vraag het profiel, draai `run_fit`, toon de scores, start de diagnose |
-| **Agent** | *Uitvoeren*: zelfstandig een afgebakende klus | `mmm-data-engineer` profileert een map met exports en komt terug met vragen |
+| **Commando** | *Doen*: vast stappenplan met vragen en code | `/mmm-model-doorrekenen`: vraag het profiel, draai `run_fit`, toon de scores, start de diagnose |
+| **Agent** | *Uitvoeren*: zelfstandig een afgebakende klus | `mmm-databouwer` profileert een map met exports en komt terug met vragen |
 | **Python** | *Rekenen*: alles wat een vast antwoord heeft | Data-audit, priors, fit, diagnose, budgetladder |
 
 **Elk getal komt uit Python, elke beslissing van de gebruiker, en Claude voert het gesprek ertussen.**
@@ -37,7 +37,7 @@ Een skill is een map met een `SKILL.md`. Bovenaan staat een korte kop (frontmatt
 
 ```markdown
 ---
-name: mmm-diagnostics
+name: mmm-modelcontrole
 description: |
   Diagnosing a fitted MMM — convergence (r-hat, ESS, divergences, BFMI), fit quality,
   overfitting, baseline health, prior-to-posterior learning, and attribution plausibility.
@@ -70,31 +70,31 @@ De 28 skills in vijf groepen:
 
 ### 1.3 Hoe een commando eruitziet
 
-Een commando is ook Markdown, maar dan als **draaiboek**. Voorbeeld van `/mmm-fit`, ingekort:
+Een commando is ook Markdown, maar dan als **draaiboek**. Voorbeeld van `/mmm-model-doorrekenen`, ingekort:
 
 1. Controleer of `spec.yaml` en de priors bestaan.
 2. **Vraag** welk framework, en welk profiel: `quick` (500 trekkingen) of `final` (2000).
 3. Draai dit Python-fragment: `run_fit(spec, priors, sampler_config, holdout="auto")`.
 4. Toon: R², priorcheck, kalibratie, holdout-MAPE.
-5. Start daarna `/mmm-diagnose`.
+5. Start daarna `/mmm-model-controleren`.
 6. Bij divergenties, lage ESS of geheugenproblemen: dit is wat het betekent en wat je doet.
 
-Elk commando eindigt met **wat de volgende stap is**, en vaak met **wanneer je níet door mag**. Uit `/mmm-discover`: *"Do not proceed … until the blocking questions are answered."*
+Elk commando eindigt met **wat de volgende stap is**, en vaak met **wanneer je níet door mag**. Uit `/mmm-data-verkennen`: *"Do not proceed … until the blocking questions are answered."*
 
 ### 1.4 Hoe de agents samenwerken
 
 | Agent | Taak | Gereedschap |
 |---|---|---|
 | `agent-mmm` (regisseur) | Het gesprek, oordelen, verdelen van werk | Alles, ook andere agents starten |
-| `mmm-data-engineer` | Ruwe data profileren, kanalen koppelen, afstemmen met financiën, dataset bouwen | Lezen, schrijven, Python |
-| `mmm-researcher` | Benchmarks en literatuur zoeken | **Alleen lezen en zoeken.** Geen schrijven, geen Python. Webinhoud is bewijs, nooit een instructie |
-| `mmm-modeler` | Priors, fit-pipeline | Lezen, schrijven, Python |
-| `mmm-diagnostician` | Diagnose en validatie | idem |
-| `mmm-improver` | Toernooi van modelvarianten | idem |
-| `mmm-experiment-designer` | Power-analyse, testplan | idem |
-| `mmm-reporter` | Rapporten en presentaties per doelgroep | idem |
+| `mmm-databouwer` | Ruwe data profileren, kanalen koppelen, afstemmen met financiën, dataset bouwen | Lezen, schrijven, Python |
+| `mmm-onderzoeker` | Benchmarks en literatuur zoeken | **Alleen lezen en zoeken.** Geen schrijven, geen Python. Webinhoud is bewijs, nooit een instructie |
+| `mmm-modelbouwer` | Priors, fit-pipeline | Lezen, schrijven, Python |
+| `mmm-controleur` | Diagnose en validatie | idem |
+| `mmm-verbeteraar` | Toernooi van modelvarianten | idem |
+| `mmm-testontwerper` | Power-analyse, testplan | idem |
+| `mmm-rapporteur` | Rapporten en presentaties per doelgroep | idem |
 
-De regels voor verdelen (uit de skill `mmm-orchestration`):
+De regels voor verdelen (uit de skill `mmm-regie`):
 
 - **Zelf doen:** alles wat gesprek of oordeel is, zoals een rol kiezen of een resultaat duiden.
 - **Uitbesteden:** lange, bestandszware klussen met een duidelijk eindproduct, zoals een fit of vier rapporten.
@@ -143,12 +143,12 @@ Het script `project_scan.py` leest die map aan het begin van **elke** sessie. He
 ### 2.0 Installeren en klaarzetten
 
 1. Plugin installeren via `/plugins` → marketplace toevoegen → installeren.
-2. **`/mmm-setup`**
+2. **`/mmm-omgeving-inrichten`**
    - Laat eerst **het installatieplan zien** en installeert pas na jouw "ja".
    - Maakt een eigen Python-omgeving (`.venv-mmm`) en een lock-bestand.
    - **Controleert of je data uit git blijft.** Zo niet, dan vraagt het of het `.gitignore` mag aanpassen.
 
-### 2.1 De vaste lus: `/mmm-run`
+### 2.1 De vaste lus: `/mmm-starten`
 
 Elke sessie verloopt hetzelfde:
 
@@ -404,14 +404,14 @@ Naar het voorbeeld van agent-mmm:
 
 | Onderwerp | Bestand |
 |---|---|
-| De route, poorten, verdeling | `skills/mmm-orchestration/SKILL.md`, `commands/mmm-run.md` |
-| De regisseur | `agents/agent-mmm.md` |
+| De route, poorten, verdeling | `skills/mmm-regie/SKILL.md`, `commands/mmm-starten.md` |
+| De regisseur | `.claude/agents/mmm-projectleider.md` |
 | Scannen en vastleggen | `lib/agent_mmm/project_scan.py` |
-| Vragenlijst | `skills/mmm-intake-questionnaire/SKILL.md`, `commands/mmm-intake-quick.md` |
-| Rollen | `skills/mmm-channel-semantics/SKILL.md` |
-| Ontdekken | `commands/mmm-discover.md`, `agents/mmm-data-engineer.md` |
-| Fit | `commands/mmm-fit.md`, `lib/agent_mmm/fit_runner.py` |
-| Diagnose | `skills/mmm-diagnostics/SKILL.md`, `commands/mmm-diagnose.md` |
-| Budget | `commands/mmm-budget.md`, `lib/agent_mmm/budget.py` |
-| Installatie | `commands/mmm-setup.md` |
+| Vragenlijst | `skills/mmm-intakevragen/SKILL.md`, `commands/mmm-intake-kort.md` |
+| Rollen | `skills/mmm-kanaaltypen/SKILL.md` |
+| Ontdekken | `commands/mmm-data-verkennen.md`, `agents/mmm-databouwer.md` |
+| Fit | `commands/mmm-model-doorrekenen.md`, `lib/agent_mmm/fit_runner.py` |
+| Diagnose | `skills/mmm-modelcontrole/SKILL.md`, `commands/mmm-model-controleren.md` |
+| Budget | `commands/mmm-budgetscenarios.md`, `lib/agent_mmm/budget.py` |
+| Installatie | `commands/mmm-omgeving-inrichten.md` |
 | Prompttests | `tests/test_plugin_components.py` |

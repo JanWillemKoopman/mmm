@@ -1,6 +1,6 @@
 """Project scan: what is here, what has been done, what comes next.
 
-``/mmm-run`` starts here. The scan reads the project folder and answers:
+``/mmm-starten`` starts here. The scan reads the project folder and answers:
 
 * **What kind of project is this?** Greenfield (nothing yet) or brownfield
   (existing MMM code, fitted models, Robyn outputs, a previous spec).
@@ -68,7 +68,7 @@ _DATE = re.compile(r"^(date|week|day|month|period|ds|time)", re.I)
 
 
 # --------------------------------------------------------------------------- #
-# Pipeline stages, mirroring .claude/commands/mmm-run.md
+# Pipeline stages, mirroring .claude/commands/mmm-starten.md
 # --------------------------------------------------------------------------- #
 @dataclass(frozen=True)
 class Stage:
@@ -81,22 +81,22 @@ class Stage:
 
 STAGES: tuple[Stage, ...] = (
     Stage(0, "Frame the decision", "(conversation)", ()),
-    Stage(1, "Discover", "/mmm-discover", ("discovery/discovery.json", "discovery/answers.md")),
-    Stage(2, "Intake and spec", "/mmm-intake", ("spec.yaml",)),
-    Stage(3, "Build the dataset", "/mmm-map-channels, /mmm-reconcile, /mmm-prepare-data",
+    Stage(1, "Discover", "/mmm-data-verkennen", ("discovery/discovery.json", "discovery/answers.md")),
+    Stage(2, "Intake and spec", "/mmm-intakegesprek", ("spec.yaml",)),
+    Stage(3, "Build the dataset", "/mmm-kanalen-indelen, /mmm-bestedingen-afstemmen, /mmm-data-voorbereiden",
           ("prepared/dataset.csv", "discovery/reconciliation.md")),
-    Stage(4, "Audit and improvement plan", "/mmm-analyze-data",
+    Stage(4, "Audit and improvement plan", "/mmm-data-analyseren",
           ("audit/audit.json", "audit/data_quality_tips.json")),
-    Stage(5, "Research", "/mmm-research", ("research/*",), optional=True),
-    Stage(6, "Causal specification", "/mmm-recommend-controls", ("controls/*",)),
-    Stage(7, "Priors", "/mmm-recommend-priors", ("priors/model_config.json",)),
-    Stage(8, "Fit", "/mmm-fit", ("runs/*/metrics.json",)),
-    Stage(9, "Diagnose", "/mmm-diagnose", ("runs/*/diagnostics_report.md",)),
-    Stage(10, "Validate and compare", "/mmm-compare", ("comparison/comparison.md",)),
-    Stage(11, "Improve", "/mmm-improve", ("leaderboard.json",)),
-    Stage(12, "Interpret and budget scenarios", "/mmm-budget", ("budget/*/scenarios.json",)),
-    Stage(13, "Experiment roadmap", "/mmm-experiment-plan", ("experiments/roadmap.md",)),
-    Stage(14, "Deliver", "/mmm-report, /mmm-present", ("reports/*.md", "reports/mmm_report.html")),
+    Stage(5, "Research", "/mmm-onderzoek", ("research/*",), optional=True),
+    Stage(6, "Causal specification", "/mmm-stuurvariabelen-voorstellen", ("controls/*",)),
+    Stage(7, "Priors", "/mmm-priors-voorstellen", ("priors/model_config.json",)),
+    Stage(8, "Fit", "/mmm-model-doorrekenen", ("runs/*/metrics.json",)),
+    Stage(9, "Diagnose", "/mmm-model-controleren", ("runs/*/diagnostics_report.md",)),
+    Stage(10, "Validate and compare", "/mmm-modellen-vergelijken", ("comparison/comparison.md",)),
+    Stage(11, "Improve", "/mmm-model-verbeteren", ("leaderboard.json",)),
+    Stage(12, "Interpret and budget scenarios", "/mmm-budgetscenarios", ("budget/*/scenarios.json",)),
+    Stage(13, "Experiment roadmap", "/mmm-testplan", ("experiments/roadmap.md",)),
+    Stage(14, "Deliver", "/mmm-rapporten, /mmm-presentatie", ("reports/*.md", "reports/mmm_report.html")),
 )
 
 # (output glob, input globs): output is stale if any input is newer.
@@ -242,7 +242,7 @@ def scan(project_dir: Path) -> ScanResult:
     res = ScanResult(project_dir=str(project_dir))
     ws = project_dir / WS
 
-    # Environments: existence only. The full health check is /mmm-setup's job.
+    # Environments: existence only. The full health check is /mmm-omgeving-inrichten's job.
     for name, prof in (("pymc", env_setup.PROFILES["pymc"]), ("meridian", env_setup.PROFILES["meridian"])):
         res.environments[name] = (project_dir / prof.venv / "pyvenv.cfg").exists()
     res.environments["MMM_PYTHON"] = os.environ.get("MMM_PYTHON") or None
@@ -336,7 +336,7 @@ def _questions(res: ScanResult, progress: dict, spec_text: str) -> list[dict]:
             "if the answer came back differently?",
             "It sets the precision needed, the channel granularity, and whether an MMM is the right tool.")
     if not any(res.environments.get(k) for k in ("pymc", "meridian", "MMM_PYTHON")):
-        ask("environment", "No project environment yet. Set one up now with /mmm-setup "
+        ask("environment", "No project environment yet. Set one up now with /mmm-omgeving-inrichten "
             "(profile: core, pymc or meridian)?",
             "Every command after this runs inside it.")
     git = res.git or {}

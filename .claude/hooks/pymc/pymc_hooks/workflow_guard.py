@@ -102,13 +102,13 @@ def run_stop_guard(
         reason = (
             f"[pymc-plugin workflow-guard] Sampling output included a diagnostic warning ({divergence_signal!r}). "
             "Before presenting posterior conclusions, inspect divergences by chain, rank R-hat, bulk/tail ESS, "
-            "and MCSE (using `arviz-diagnostics`), or explicitly label the fit exploratory/unresolved."
+            "and MCSE (using `pymc-rekencontroles`), or explicitly label the fit exploratory/unresolved."
         )
     else:
         reason = (
             "[pymc-plugin workflow-guard] An MCMC/model fit ran without observed diagnostic checks. "
             "Before concluding, inspect divergences, rank-normalized R-hat, bulk/tail ESS, and MCSE "
-            '(from `idata["sample_stats"]` and `idata["posterior"]`, per `arviz-diagnostics`), '
+            '(from `idata["sample_stats"]` and `idata["posterior"]`, per `pymc-rekencontroles`), '
             "or explicitly state that the run is exploratory."
         )
 

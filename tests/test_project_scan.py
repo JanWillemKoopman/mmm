@@ -34,7 +34,7 @@ def test_module_is_stdlib_only():
 
 
 def test_stages_match_the_run_command():
-    run = (PLUGIN_ROOT / ".claude" / "commands" / "mmm-run.md").read_text()
+    run = (PLUGIN_ROOT / ".claude" / "commands" / "mmm-starten.md").read_text()
     documented = [int(n) for n in re.findall(r"^\*\*(\d+) — ", run, re.M)]
     assert documented == [s.num for s in ps.STAGES]
 

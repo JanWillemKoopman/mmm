@@ -49,7 +49,7 @@ Audit verdict: **WARN** · 104 periods · weekly · greenfield
 
 - **Evidence:** spec.experiments is empty.
 - **Why it matters:** Without one, several very different attributions fit the data equally well.
-- **Now (this model):** Present results as ranges; use /mmm-experiment-plan to pick the first test.
+- **Now (this model):** Present results as ranges; use /mmm-testplan to pick the first test.
 - **Going forward (data collection):** Keep an experiment register: channel, design, dates, geos, lift, standard error, spend during test.
 
 ### 6. Unexplained shifts and spikes in the target — *high*

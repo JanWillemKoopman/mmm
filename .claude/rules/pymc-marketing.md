@@ -2,8 +2,8 @@
 
 Route Bayesian marketing analytics tasks to the matching domain skill:
 
-- Media Mix Modeling (standard & multidimensional MMM), adstock/saturation, lift tests, `BudgetOptimizer`: `pymc-marketing-mmm`
-- Marketing causal DAGs, `TBFPC` causal discovery, confounders/mediators/colliders, endogeneity: `pymc-marketing-causal`
+- Media Mix Modeling (standard & multidimensional MMM), adstock/saturation, lift tests, `BudgetOptimizer`: `pymc-mmm`
+- Marketing causal DAGs, `TBFPC` causal discovery, confounders/mediators/colliders, endogeneity: `pymc-oorzakenschema`
 
 ## Hard Invariants
 

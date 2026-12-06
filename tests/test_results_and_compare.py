@@ -166,7 +166,7 @@ def test_render_and_write(tmp_path):
 # Meridian launcher (no Meridian needed)
 # --------------------------------------------------------------------------- #
 def test_launch_requires_meridian_env(tmp_path):
-    with pytest.raises(FileNotFoundError, match="mmm-setup"):
+    with pytest.raises(FileNotFoundError, match="mmm-omgeving-inrichten"):
         meridian_runner.launch("mmm-workspace/spec.yaml", "r1", base=tmp_path)
 
 

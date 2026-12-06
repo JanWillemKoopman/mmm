@@ -217,7 +217,7 @@ We hebben gesimuleerd hoe gevoelig een regiotest met 3 testvestigingen tegen 3 c
 .venv-mmm/bin/python scripts/prepare_udenhout.py        # data
 .venv-mmm/bin/python scripts/priors_udenhout.py         # aannames
 .venv-mmm/bin/python scripts/prior_predictive_check.py  # controle vooraf
-# fit via /mmm-fit (profiel final), daarna /mmm-diagnose en scripts/cv_time_slice.py
+# fit via /mmm-model-doorrekenen (profiel final), daarna /mmm-model-controleren en scripts/cv_time_slice.py
 ```
 
 - **Spec:** `data/udenhout/spec.yaml`

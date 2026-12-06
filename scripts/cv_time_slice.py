@@ -1,6 +1,6 @@
 """Time-slice cross-validation for an agent-mmm spec (rolling origin).
 
-Each fold fits the SAME model as /mmm-fit (agent_mmm.fit_runner.run_fit) on the
+Each fold fits the SAME model as /mmm-model-doorrekenen (agent_mmm.fit_runner.run_fit) on the
 first n_train periods, forecasts the next `horizon` periods, and records the
 out-of-sample error plus the channel ROAS estimated in that fold. Stable ROAS
 across folds and a small train-vs-test gap are what make a model trustworthy.

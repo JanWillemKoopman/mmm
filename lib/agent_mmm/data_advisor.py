@@ -357,7 +357,7 @@ def _experiments(spec: MMMSpec, checks: dict, rep: AdvisorReport) -> None:
                 "No incrementality experiments",
                 "spec.experiments is empty.",
                 "Without one, several very different attributions fit the data equally well.",
-                "Present results as ranges; use /mmm-experiment-plan to pick the first test.",
+                "Present results as ranges; use /mmm-testplan to pick the first test.",
                 "Keep an experiment register: channel, design, dates, geos, lift, standard error, spend during test.")
         return
     exp = checks.get("experiments") or {}

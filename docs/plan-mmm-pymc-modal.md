@@ -29,7 +29,7 @@ agent-mmm is een **plugin voor Claude Code**, geen webapp. Een AI-agent begeleid
 | Onderdeel | Omvang | Wat het doet |
 |---|---|---|
 | `agents/` | 8 agents | Eén regisseur (`agent-mmm`) en 7 specialisten: data-engineer, onderzoeker, modelbouwer, diagnosticus, verbeteraar, experimentontwerper, rapporteur |
-| `commands/` | 22 commando's | `/mmm-run` is de enige ingang die de gebruiker nodig heeft; de rest zijn losse stappen |
+| `commands/` | 22 commando's | `/mmm-starten` is de enige ingang die de gebruiker nodig heeft; de rest zijn losse stappen |
 | `skills/` | 28 kennisdocumenten | Vakkennis: kanaalrollen, baseline, priors, validatie, budget, rapportage |
 | `lib/agent_mmm/` | ~14.000 regels Python | Spec, data-audit, priors, modelbouw, fit, diagnose, budget, grafieken, rapporten |
 | `references/` | 3 YAML-catalogi | Standaard-priors per kanaaltype, controlevariabelen, onderzoeksbronnen |
@@ -39,7 +39,7 @@ Het ondersteunt drie frameworks: pymc-marketing (echt uitvoerbaar), Google Merid
 
 ### 1.2 De route: 15 stappen met poorten
 
-`/mmm-run` draait steeds dezelfde lus:
+`/mmm-starten` draait steeds dezelfde lus:
 
 1. **Scannen.** Wat is er al, wat is gedaan, wat is verouderd?
 2. **Samenvatten** in een paar regels.
@@ -81,7 +81,7 @@ Als een stap mislukt, ga je **terug**, niet door:
 
 | # | Principe in agent-mmm | Zo doen wij het in de webapp |
 |---|---|---|
-| 1 | **Eén ingang** (`/mmm-run`) | Een projectpagina met een *stappenbalk*. De knop "Verder" brengt je altijd naar de juiste volgende stap |
+| 1 | **Eén ingang** (`/mmm-starten`) | Een projectpagina met een *stappenbalk*. De knop "Verder" brengt je altijd naar de juiste volgende stap |
 | 2 | **Verder waar je was**, via `progress.json` | De status per stap staat in Supabase (`website_mmm_stappen`) |
 | 3 | **Verouderd**: een poort gaat weer open als de invoer verandert | Elke stap bewaart een vingerafdruk van zijn invoer. Upload je nieuwe data, dan krijgen de stappen erna het label "verouderd" |
 | 4 | **Nooit gokken** wat alleen de gebruiker weet | Het systeem stelt een voorstel op, de gebruiker bevestigt. Openstaande blokkerende vragen houden de poort dicht |
@@ -554,9 +554,9 @@ Naar het voorbeeld van agent-mmm: **snel testen zonder MCMC, en één trage test
 
 | Onderwerp | Bestand |
 |---|---|
-| De route en poorten | `plugins/agent-mmm/commands/mmm-run.md` |
-| Snelle intake | `plugins/agent-mmm/commands/mmm-intake-quick.md` |
-| Volledige vragenlijst (39 vragen) | `plugins/agent-mmm/skills/mmm-intake-questionnaire/SKILL.md` |
+| De route en poorten | `.claude/commands/mmm-starten.md` |
+| Snelle intake | `.claude/commands/mmm-intake-kort.md` |
+| Volledige vragenlijst (39 vragen) | `.claude/skills/mmm-intakevragen/SKILL.md` |
 | Spec en rollen | `plugins/agent-mmm/lib/agent_mmm/spec.py` |
 | PyMC-modelbouw | `plugins/agent-mmm/lib/agent_mmm/backends/pymc_backend.py` |
 | Fit-volgorde en sampler-profielen | `plugins/agent-mmm/lib/agent_mmm/fit_runner.py` |

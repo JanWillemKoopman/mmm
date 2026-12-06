@@ -7,7 +7,7 @@ Training 2022-01-03 → 2023-09-25 (91 periods); holdout 2023-10-02 → 2023-12-
 ## Findings
 
 - **forecast** — Holdout error is a tie (best 1.0%, next 1.3%). *Forecast accuracy does not separate the models; decide on agreement and plausibility instead.*
-- **identification** — The models disagree on ['social']. *The data cannot pin these channels down. Do not move large budgets on them; test them first (/mmm-experiment-plan).*
+- **identification** — The models disagree on ['social']. *The data cannot pin these channels down. Do not move large budgets on them; test them first (/mmm-testplan).*
 - **robust** — The models agree, with reasonably tight intervals, on ['paid_search', 'email']. *These are the most decision-ready numbers.*
 - **baseline** — At least one model attributes more than 80% of the outcome to media. *That is rarely plausible; review priors and missing controls.*
 

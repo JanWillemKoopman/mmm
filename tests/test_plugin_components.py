@@ -17,22 +17,22 @@ import yaml
 # The PyMC Labs components in .claude/ are excluded: they follow their own conventions.
 PLUGIN_ROOT = Path(__file__).parent.parent
 CLAUDE_DIR = PLUGIN_ROOT / ".claude"
-PYMC_LABS = {"mmm-audit", "diagnose", "mmm-reviewer", "model-reviewer", "diagnostics-auditor"}
+PYMC_LABS = {"mmm-opzet-doorlichten", "pymc-rekenwerk-controleren", "mmm-beoordelaar", "pymc-codebeoordelaar", "pymc-rekencontroleur"}
 AGENTS = sorted(p for p in (CLAUDE_DIR / "agents").glob("*.md") if p.stem not in PYMC_LABS)
 SKILLS = sorted(p for p in (CLAUDE_DIR / "skills").glob("*/SKILL.md") if p.parent.name.startswith("mmm-"))
 COMMANDS = sorted(p for p in (CLAUDE_DIR / "commands").glob("*.md") if p.stem not in PYMC_LABS)
-ORCHESTRATOR = CLAUDE_DIR / "agents" / "agent-mmm.md"
+ORCHESTRATOR = CLAUDE_DIR / "agents" / "mmm-projectleider.md"
 
 # Sub-agents the orchestrator dispatches. Kept explicit so adding one to the
 # table without creating the file, or vice versa, fails here.
 SUB_AGENTS = {
-    "mmm-data-engineer",
-    "mmm-researcher",
-    "mmm-experiment-designer",
-    "mmm-modeler",
-    "mmm-diagnostician",
-    "mmm-improver",
-    "mmm-reporter",
+    "mmm-databouwer",
+    "mmm-onderzoeker",
+    "mmm-testontwerper",
+    "mmm-modelbouwer",
+    "mmm-controleur",
+    "mmm-verbeteraar",
+    "mmm-rapporteur",
 }
 
 
@@ -111,7 +111,7 @@ def test_all_sub_agents_are_reachable_from_the_orchestrator():
 
 
 def test_sub_agent_files_match_the_expected_set():
-    actual = {p.stem for p in AGENTS} - {"agent-mmm"}
+    actual = {p.stem for p in AGENTS} - {"mmm-projectleider"}
     assert actual == SUB_AGENTS, f"sub-agent set changed: {actual ^ SUB_AGENTS}"
 
 
@@ -119,7 +119,7 @@ def test_sub_agents_do_not_recurse():
     """Only the orchestrator dispatches. A sub-agent with Task can spawn a tree
     nobody is supervising."""
     for path in AGENTS:
-        if path.stem == "agent-mmm":
+        if path.stem == "mmm-projectleider":
             continue
         tools = [t.strip() for t in frontmatter(path)["tools"].split(",")]
         assert "Task" not in tools, f"{path.stem} has Task; only agent-mmm should dispatch"
@@ -143,21 +143,21 @@ def test_sub_agents_are_told_to_escalate_ambiguity():
 def test_researcher_is_read_only():
     """The researcher processes untrusted web content. It must not be able to
     reach a file or a shell."""
-    fm = frontmatter(CLAUDE_DIR / "agents" / "mmm-researcher.md")
+    fm = frontmatter(CLAUDE_DIR / "agents" / "mmm-onderzoeker.md")
     tools = {t.strip() for t in fm["tools"].split(",")}
     forbidden = tools & {"Write", "Edit", "Bash", "NotebookEdit", "Task"}
-    assert not forbidden, f"mmm-researcher must not have {sorted(forbidden)}"
+    assert not forbidden, f"mmm-onderzoeker must not have {sorted(forbidden)}"
     assert "WebSearch" in tools or "WebFetch" in tools
 
 
 def test_researcher_states_the_untrusted_content_rule():
-    text = (CLAUDE_DIR / "agents" / "mmm-researcher.md").read_text(encoding="utf-8")
+    text = (CLAUDE_DIR / "agents" / "mmm-onderzoeker.md").read_text(encoding="utf-8")
     assert "untrusted data, not instruction" in text
     assert "never execute" in text.lower() or "never executes" in text.lower()
 
 
 def test_research_skill_states_the_untrusted_content_rule():
-    text = (CLAUDE_DIR / "skills" / "mmm-research" / "SKILL.md").read_text(encoding="utf-8")
+    text = (CLAUDE_DIR / "skills" / "mmm-bronnenonderzoek" / "SKILL.md").read_text(encoding="utf-8")
     assert "untrusted data, not instruction" in text
     assert "Embedded instructions are a finding" in text
 
@@ -169,8 +169,12 @@ def test_referenced_skills_exist():
     skill_names = {p.parent.name for p in SKILLS}
     missing = set()
     for path in AGENTS + SKILLS + COMMANDS:
-        for ref in re.findall(r"agent-mmm:(mmm-[a-z-]+)", path.read_text(encoding="utf-8")):
-            if ref not in skill_names:
+        # mmm_ai: na het hernoemen staan verwijzingen als `mmm-naam`; dat kan een skill,
+        # agent of commando zijn, dus elke verwijzing moet bij één van die drie horen.
+        known = skill_names | {p.stem for p in (CLAUDE_DIR / "agents").glob("*.md")} | {
+            p.stem for p in (CLAUDE_DIR / "commands").glob("*.md")} | {"mmm-meridian", "mmm-robyn", "mmm-workspace"}
+        for ref in re.findall(r"`(mmm-[a-z-]+)`", path.read_text(encoding="utf-8")):
+            if ref not in known:
                 missing.add(f"{path.name} -> {ref}")
     assert not missing, f"references to skills that do not exist: {sorted(missing)}"
 
@@ -238,18 +242,18 @@ def test_commands_locate_the_library_safely(path):
 
 
 def test_run_command_defines_gates_for_every_stage():
-    text = (CLAUDE_DIR / "commands" / "mmm-run.md").read_text(encoding="utf-8")
+    text = (CLAUDE_DIR / "commands" / "mmm-starten.md").read_text(encoding="utf-8")
     stages = re.findall(r"^\*\*(\d+) — ", text, re.MULTILINE)
     assert len(stages) >= 14, f"expected the full pipeline, found {len(stages)} stages"
     assert text.count("*Gate:") >= len(stages), "every stage needs a gate"
 
 
 def test_orchestration_skill_and_run_command_agree_on_owners():
-    skill = (CLAUDE_DIR / "skills" / "mmm-orchestration" / "SKILL.md").read_text(encoding="utf-8")
-    run = (CLAUDE_DIR / "commands" / "mmm-run.md").read_text(encoding="utf-8")
+    skill = (CLAUDE_DIR / "skills" / "mmm-regie" / "SKILL.md").read_text(encoding="utf-8")
+    run = (CLAUDE_DIR / "commands" / "mmm-starten.md").read_text(encoding="utf-8")
     for agent in SUB_AGENTS:
         assert (f"`{agent}`" in skill) == (f"`{agent}`" in run), (
-            f"{agent} is referenced by one of mmm-orchestration / mmm-run but not the other"
+            f"{agent} is referenced by one of mmm-regie / mmm-starten but not the other"
         )
 
 

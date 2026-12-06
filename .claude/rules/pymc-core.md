@@ -2,10 +2,10 @@
 
 Route Bayesian modeling tasks to the most specific skill in this plugin:
 
-- Model specification, likelihoods, hierarchies, GPs, time series, sampling, SBC: `pymc-modeling`
-- Marginalization, Pathfinder/Laplace/DADVI/INLA, state-space/ETS, `Prior`/`ModelBuilder`, specialized distributions: `pymc-extras`
-- Expert quantiles, PreliZ, prior predictive checks, prior sensitivity, shrinkage: `prior-elicitation`
-- Posterior diagnostics (divergences, rank R-hat, ESS, MCSE), PPCs, LOO/ELPD, stacking: `arviz-diagnostics`
+- Model specification, likelihoods, hierarchies, GPs, time series, sampling, SBC: `pymc-modelleren`
+- Marginalization, Pathfinder/Laplace/DADVI/INLA, state-space/ETS, `Prior`/`ModelBuilder`, specialized distributions: `pymc-uitbreidingen`
+- Expert quantiles, PreliZ, prior predictive checks, prior sensitivity, shrinkage: `pymc-priors-kiezen`
+- Posterior diagnostics (divergences, rank R-hat, ESS, MCSE), PPCs, LOO/ELPD, stacking: `pymc-rekencontroles`
 
 ## Hard Invariants
 

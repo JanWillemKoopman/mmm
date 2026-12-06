@@ -121,7 +121,7 @@ def generate_mops_report(
         lines.append("")
     else:
         lines += [
-            "*Budget optimization requires running `/mmm-improve` or the BudgetOptimizer.*",
+            "*Budget optimization requires running `/mmm-model-verbeteren` or the BudgetOptimizer.*",
             "*Use `MultiDimensionalBudgetOptimizerWrapper` with the fitted model.*",
             "",
         ]
