@@ -110,4 +110,6 @@ Generate reports for one or all stakeholder personas.
 
 6. Display each generated report or offer to open them.
 
+**In deze repository (CLAUDE.md, regel 11):** het eindproduct is altijd een Claude-artifact (presentatie: artifacttype Slides; rapport: document- of dashboard-artifact), in ontwerpsysteem Meridian tenzij de gebruiker anders kiest. Geef de link in het antwoord.
+
 7. Explain key findings to the user in plain language tailored to the requested persona.

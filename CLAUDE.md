@@ -64,6 +64,12 @@ Alles is gekopieerd, er worden geen plugins gebruikt. Wijzigingen ten opzichte v
 8. **Opslag:** samenvattingen gaan naar Supabase-project GEO, in tabellen met het voorvoegsel `website_mmm_` en herkenbare kolomnamen. Raak andere tabellen in GEO niet aan.
 9. **Demodata als toets:** de bekende ROAS is paid_search 2,0, social 3,5 en email 6,0. Een nieuwe opzet moet die waarden binnen de intervallen terugvinden.
 10. **Geen geheimen in de repository.** Modal-tokens en Supabase-sleutels horen alleen in de omgevingsinstellingen of in Modal Secrets.
+11. **Resultaten en presentaties altijd als artifact.** Een resultatenrapport of presentatie voor anderen maak je altijd als Claude-artifact, niet alleen als Markdown- of PowerPoint-bestand.
+   - Een presentatie maak je met het artifacttype Slides. Een rapport of resultatenoverzicht maak je als document- of dashboard-artifact.
+   - Gebruik het ontwerpsysteem Meridian, tenzij de gebruiker iets anders kiest.
+   - Een artifact is eerst alleen zichtbaar voor de gebruiker; delen doet de gebruiker zelf.
+   - Zet bovenaan of op de titeldia of het fictieve proefdata of echte data is.
+   - De Markdown-versie in `examples/` of `mmm-workspace/reports/` mag blijven als bron, maar het artifact is het eindproduct. Noem de link in het antwoord.
 
 ## PyMC Labs-richtlijnen
 

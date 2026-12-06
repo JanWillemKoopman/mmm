@@ -69,6 +69,8 @@ be argued with before anyone spends time on styling.
    plan*, *we are contractually committed*, *why has this changed since last time*, *the
    platform says 8x ROAS*.
 
+**In deze repository (CLAUDE.md, regel 11):** het eindproduct is altijd een Claude-artifact (presentatie: artifacttype Slides; rapport: document- of dashboard-artifact), in ontwerpsysteem Meridian tenzij de gebruiker anders kiest. Geef de link in het antwoord.
+
 6. Render only once the argument is agreed. The deck spec is Markdown and converts cleanly
    to HTML, PowerPoint or Slides; keep the spec as the source of truth so the next refresh
    edits an argument rather than a slide file.
