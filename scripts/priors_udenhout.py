@@ -47,14 +47,23 @@ NOISE_SIGMA = 0.1
 
 
 def main() -> int:
-    spec = load_spec(ROOT / "mmm-workspace" / "spec.yaml")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--spec", default="mmm-workspace/spec.yaml")
+    ap.add_argument("--out", default="mmm-workspace/priors/model_config.json",
+                    help="Variant: eigen pad. De prior-engine schrijft altijd eerst naar de standaardplek; "
+                         "draai bij varianten daarna het hoofdmodel opnieuw.")
+    args = ap.parse_args()
+    spec = load_spec(ROOT / args.spec)
     result = recommend_priors(spec, base=str(ROOT))
-    path = ROOT / "mmm-workspace" / "priors" / "model_config.json"
-    cfg = json.loads(path.read_text())
+    default = ROOT / "mmm-workspace" / "priors" / "model_config.json"
+    cfg = json.loads(default.read_text())
+    path = ROOT / args.out
+    path.parent.mkdir(parents=True, exist_ok=True)
     mc = cfg["model_config"]
 
     controls = spec.control_columns()
-    missing = set(controls) ^ set(CONTROL_SIGMA)
+    missing = set(controls) - set(CONTROL_SIGMA)
     if missing:
         print("FOUT: CONTROL_SIGMA past niet bij de controls in de spec:", missing)
         return 1
