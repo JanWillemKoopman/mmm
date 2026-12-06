@@ -1,0 +1,18 @@
+# Python
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Modelbestanden zijn groot: die horen op een Modal Volume
+*.nc
+*.zarr/
+
+# Nooit echte klantdata in deze (openbare) repository
+data/*
+!data/demo/
+
+# Geheimen
+.env
+.env.*

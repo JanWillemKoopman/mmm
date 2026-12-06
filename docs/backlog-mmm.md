@@ -1,6 +1,6 @@
 # Backlog: MMM-omgeving Van den Udenhout
 
-Plan: Claude Code (web), met eigen kopieën van agent-mmm en de PyMC Labs-skills in een privérepository, dus zonder plugins. Het rekenwerk draait op Modal, de uitkomsten gaan naar Supabase (GEO, tabellen `website_mmm_*`).
+Plan: Claude Code (web), met eigen kopieën van agent-mmm en de PyMC Labs-skills in deze repository, dus zonder plugins. Voorlopig werken we met demodata. Het rekenwerk draait op Modal, de uitkomsten gaan naar Supabase (GEO, tabellen `website_mmm_*`).
 Er gaat geen klantdata in deze openbare repository.
 
 Status: `[ ]` open · `[~]` bezig · `[x]` klaar
@@ -8,23 +8,23 @@ Status: `[ ]` open · `[~]` bezig · `[x]` klaar
 ## Fase 1: basis met PyMC (nu)
 
 - [ ] Modal-token aanmaken en `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` in de omgevingsinstellingen zetten (dit doet de gebruiker zelf)
-- [ ] Privérepository `mmm-van-den-udenhout` aanmaken, met de datamap in `.gitignore`
-- [ ] Alles kopiëren naar de privérepository, zonder plugins of externe afhankelijkheden (besluit 2026-12-06):
+- [x] Locatie: deze repository (`website`) in plaats van een aparte repository `mmm_ai`, omdat GitHub het aanmaken van een nieuwe repository vanuit de sessie weigerde. Voorlopig alleen demodata, dus de repository mag openbaar blijven.
+- [x] Alles kopiëren naar de repository, zonder plugins of externe afhankelijkheden (besluit 2026-12-06):
   - agent-mmm (de gebruiker heeft toestemming): skills, commands, agents, `lib/`, `references/`, tests; de bron-commit en de toestemming vastleggen in `THIRD_PARTY.md`
   - PyMC Labs `pymc-core` en `pymc-marketing` (MIT / Apache-2.0): skills, agents, commands en hooks, met de licentiebestanden erbij
   - alles op een plek zetten waar Claude Code het automatisch laadt (`.claude/skills`, `.claude/commands`, `.claude/agents`)
   - verwijzingen naar `${CLAUDE_PLUGIN_ROOT}` vervangen door paden binnen de repository, en ervoor zorgen dat `references/` gevonden wordt
   - weghalen wat niet nodig is (voor later bewaren: Meridian en Robyn)
 - [ ] Testje met `modal run` om te zien of Modal vanuit de cloudsessie werkt
-- [ ] Versies vastzetten: de tests van agent-mmm draaien op pymc-marketing 1.2; als die falen, 1.1 gebruiken
+- [x] Versies vastzetten: pymc-marketing 1.5.0, PyMC 6.4.0 en ArviZ 1.3.0 (`requirements-lock.txt`). Alle 578 tests slagen.
 - [ ] `modal_fit.py` schrijven (opgezet zoals `mmm_sampler.py` in decision-lab)
 - [ ] Supabase-tabellen aanmaken: `website_mmm_stappen`, `_specs`, `_runs`, `_kanaalresultaten`, `_budgetplannen`
-- [ ] `CLAUDE.md` met spelregels schrijven:
+- [x] `CLAUDE.md` met spelregels schrijven:
   - stop bij elke stap;
   - reken altijd via Modal;
   - het eindmodel gebruikt alle data, de betrouwbaarheid toetsen we met time-slice cross-validation;
   - noem getallen alleen met bandbreedte
-- [ ] Proefrun op de voorbeelddata van decision-lab (104 weken, ROAS 2,0 / 3,5 / 6,0) en controleren of het model die waarden terugvindt
+- [ ] Proefrun op `data/demo/example_dataset.csv` (van decision-lab) (104 weken, ROAS 2,0 / 3,5 / 6,0) en controleren of het model die waarden terugvindt
 - [ ] Bekijken of Windsor.ai de bestedingen van Van den Udenhout (Meta, Google enzovoort) kan aanleveren
 
 ## Fase 2: Meridian (Google) als tweede model
