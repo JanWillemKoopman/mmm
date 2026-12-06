@@ -16,3 +16,7 @@ data/*
 # Geheimen
 .env
 .env.*
+
+# Werkmap van de gebruiker (spec, audit, runs, rapporten): bevat bedrijfsgegevens, hoort niet in git.
+# De demo-uitvoer staat bewust in examples/demo-uitvoer/.
+mmm-workspace/

@@ -108,6 +108,16 @@ Generate reports for one or all stakeholder personas.
    The HTML file is self-contained (no internet needed, nothing loaded from outside) and safe to
    email. If matplotlib or plotly is missing, re-run `/mmm-setup` (they are in the `report` extra).
 
+5b. **Maak het Nederlandse rapport (dit is het rapport dat je aan de gebruiker laat zien).** Alle tekst en
+   getallen komen uit de resultaten van de run; er staat geen vaste tekst over een specifiek bedrijf in.
+   ```bash
+   PY="${MMM_PYTHON:-.venv-mmm/bin/python}"
+   "$PY" -I scripts/maak_rapport_nl.py            # nieuwste run op alle data; of: --run RUN_ID
+   ```
+   Het schrijft `mmm-workspace/reports/rapport_nl.html`. Controleer de uitkomst met de regels uit
+   `CLAUDE.md` (Communicatie) en vat de aandachtspunten uit sectie 6 samen voor de gebruiker. De Engelse
+   rapporten uit stap 4 en 5 zijn technisch; verwijs ernaar voor wie de details wil.
+
 6. Display each generated report or offer to open them.
 
 7. Explain key findings to the user in plain language tailored to the requested persona.

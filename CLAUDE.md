@@ -46,6 +46,9 @@ Inhoudelijke regels, zoals stoppen bij poorten en diagnostiek controleren, blijv
 | `third_party/` | Licenties en het Modal-voorbeeld | zie `THIRD_PARTY.md` |
 | `docs/begrippen.md` | Begrippenlijst in gewone taal | eigen |
 | `scripts/cv_time_slice.py` | Time-slice cross-validation | eigen |
+| `scripts/maak_rapport_nl.py` | Nederlands rapport, volledig uit de resultaten gegenereerd | eigen |
+| `examples/demo-uitvoer/` | Complete uitvoer van de demo (spec, audit, runs, budget, experimenten, rapporten) | eigen |
+| `mmm-workspace/` | Jouw eigen werkmap (staat in `.gitignore`, bevat bedrijfsgegevens, hoort niet in git) | wordt aangemaakt |
 
 Alles is gekopieerd, er worden geen plugins gebruikt. Wijzigingen ten opzichte van de bron staan in `THIRD_PARTY.md`.
 

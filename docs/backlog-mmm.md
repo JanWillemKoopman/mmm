@@ -68,3 +68,39 @@ Doelgroep: data-analisten zonder ervaring met MMM of diepgaande statistiekkennis
 - [ ] De rapporten die de Python-code maakt (`audit_report.md`, `diagnostics_report.md`, `prior_audit_report.md`, `cv_report.md`, rapporten voor directie en marketing) uitbreiden met een Nederlandse samenvatting in gewone taal bovenaan; de technische details blijven eronder staan
 - [ ] Een commando `/mmm-uitleg <begrip of bestand>` dat een term of rapport in gewone taal uitlegt
 - [ ] Na de eerste echte sessies: controleren of de antwoorden begrijpelijk zijn, en de regels en de begrippenlijst aanscherpen op basis van wat onduidelijk bleef
+
+## Template voor anderen (besluit 2026-12-06)
+
+Doel: junior data-analisten kunnen met deze repository een MMM van begin tot eind uitvoeren, stap voor stap, met een leesbaar rapport als eindresultaat. Keuzes: privé delen, alleen Nederlands, Claude Code is vereist, elke gebruiker maakt een eigen Supabase-project.
+
+### Fase 1: delen voorbereiden
+- [x] `mmm-workspace/` in `.gitignore`; de demo-uitvoer staat in `examples/demo-uitvoer/`
+- [x] README als startgids voor een junior (wat heb je nodig, hoe start je, wat krijg je, privacy, grenzen)
+- [ ] Aparte repository met een eigen naam (nu `website`, met testpagina en Vercel); `CLAUDE.md` noemt zich nog `mmm_ai`
+- [ ] Schriftelijke bevestiging van de maker van agent-mmm (geen LICENSE in de bron, alleen mondelinge toestemming). Bij privé delen is dit minder dringend, maar leg het vast
+- [ ] Eigen LICENSE-bestand voor de eigen onderdelen (keuze nog open)
+
+### Fase 2: rapport volledig uit de resultaten
+- [x] `scripts/maak_rapport_nl.py` genereert alle tekst en oordelen uit de uitvoer (rood / oranje / groen, aandachtspunten, budget, experimentplan). Geen demo-specifieke tekst meer; `bekende_roas.json` is optioneel
+- [x] Test (`tests/test_rapport_nl.py`) die het rapport uit de demo-uitvoer maakt
+- [x] `/mmm-report` roept het script aan
+- [ ] Het script opnemen in de Python-bibliotheek (`lib/agent_mmm/reports/`) in plaats van `scripts/`
+- [ ] Nederlandse samenvatting bovenaan de Engelse code-rapporten (audit, diagnose, cv)
+- [ ] `/mmm-uitleg <begrip of bestand>`
+
+### Fase 3: Supabase-laag
+- [ ] `supabase/migrations/` met de tabellen (`mmm_*`, voorvoegsel instelbaar), beveiliging per rij (RLS) aan
+- [ ] Data uploaden (CSV naar tabel) en de pijplijn laten lezen uit Supabase in plaats van uit een CSV-bestand
+- [ ] Runs, resultaten en rapporten opslaan in Supabase (zodat niets verloren gaat als de cloudsessie stopt)
+- [ ] Beschrijving: eigen Supabase-project aanmaken, sleutels in omgevingsvariabelen
+
+### Fase 4: ervaring voor een junior
+- [ ] Eén startpunt: alleen `/mmm-run` zichtbaar, de rest als "geavanceerd"; bovenaan elke stap "stap x van 9"
+- [ ] Sjabloon-CSV en kolomgids; voorcontrole van data in gewone taal (genoeg weken, genoeg kanalen)
+- [ ] Controlepoort voor een ervaren collega voordat het rapport "klaar" is (checklist)
+- [ ] Twee of drie echte junioren de route laten doorlopen en opschrijven waar ze vastlopen
+
+### Fase 5: gemak en vertrouwen
+- [ ] CI (GitHub Actions) voor de tests en de demo-toets (bekende ROAS terugvinden)
+- [ ] Codespaces of devcontainer, en één commando voor opzet en demo
+- [ ] Meridian en Robyn als "experimenteel" markeren; PyMC is de standaard (Meridian overschat media op de demodata)
