@@ -39,7 +39,7 @@ frameworks:
     limits:
       - Slowest of the three to fit
       - No native reach/frequency model; reach enters as the channel input
-    see_also_skill: mmm-api-reference
+    see_also_skill: mmm-pymc-marketing-naslag
 
   meridian:
     current_major: "1.8+"
