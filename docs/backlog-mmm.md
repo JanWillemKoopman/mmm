@@ -102,6 +102,11 @@ Doel: junior data-analisten kunnen met deze repository een MMM van begin tot ein
 
 ### Fase 4: ervaring voor een junior
 - [ ] Eén startpunt: alleen `/mmm-run` zichtbaar, de rest als "geavanceerd"; bovenaan elke stap "stap x van 9"
+- [ ] **Meerdere losse bestanden in de chat tot één modelbestand samenvoegen.** De gebruiker plaatst los van elkaar bijvoorbeeld een export per advertentieplatform, een financieel overzicht en een bestand met acties of prijzen, in verschillende formaten (CSV, Excel, meerdere bladen), met verschillende datumnotaties, periodes (dag of week) en kolomnamen. Claude moet dat zelf klaarzetten tot één tabel (een rij per week, een kolom per kanaal) die het model kan gebruiken.
+  - Wat er al is: `/mmm-discover` bekijkt alle bestanden en doet voorstellen voor de koppeling (`propose_joins`), `/mmm-map-channels` zet campagnes om naar kanalen, `/mmm-reconcile` legt bestedingen naast de boekhouding, `/mmm-prepare-data` vult gaten.
+  - Wat ontbreekt: een stap die het samenvoegen echt **uitvoert** (nu bestaat alleen het voorstel), met een duidelijk overzicht van wat er is gekoppeld, wat niet past en wat is weggevallen; omgaan met dagen versus weken en met verschillende valuta's; en een eindcontrole dat er niets dubbel is geteld.
+  - Te doen: (1) een functie in `lib/agent_mmm/` die de bestanden samenvoegt volgens de bevestigde regels en een rapport maakt; (2) `/mmm-data-uploaden` uitbreiden voor meerdere bestanden in één gesprek (bestanden verzamelen, samen onderzoeken, één poort voor het koppelplan); (3) een test met een nepmap van 3 tot 4 verschillende bestanden die samen de demodata opleveren; (4) uitproberen met echte bestanden van een junior.
+  - Succescriterium: uit 3 verschillende bestanden komt dezelfde tabel als `data/demo/example_dataset.csv`, en het model vindt dezelfde ROAS terug.
 - [ ] Sjabloon-CSV en kolomgids; voorcontrole van data in gewone taal (genoeg weken, genoeg kanalen)
 - [ ] Controlepoort voor een ervaren collega voordat het rapport "klaar" is (checklist)
 - [ ] Twee of drie echte junioren de route laten doorlopen en opschrijven waar ze vastlopen
