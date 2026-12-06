@@ -1,0 +1,2012 @@
+{
+ "run_id": "2026-12-06_final_alldata",
+ "framework": "pymc-marketing",
+ "target_label": "EUR",
+ "kpi_kind": "revenue",
+ "period_note": "Amounts cover the training window (104 periods, 2022-01-03 \u2192 2023-12-25).",
+ "current_total": 2586522.465707802,
+ "channels": [
+  "paid_search",
+  "social",
+  "email"
+ ],
+ "disputed": [],
+ "locked": {},
+ "guardrails": [
+  {
+   "key": "small",
+   "label": "Small adjustments (\u00b110%)",
+   "lo": 0.9,
+   "hi": 1.1,
+   "extrapolates": false
+  },
+  {
+   "key": "moderate",
+   "label": "Moderate (\u00b125%)",
+   "lo": 0.75,
+   "hi": 1.25,
+   "extrapolates": false
+  },
+  {
+   "key": "large",
+   "label": "Large (\u00b150%)",
+   "lo": 0.5,
+   "hi": 1.5,
+   "extrapolates": false
+  },
+  {
+   "key": "aggressive",
+   "label": "Aggressive (0\u20132\u00d7, extrapolates)",
+   "lo": 0.0,
+   "hi": 2.0,
+   "extrapolates": true
+  }
+ ],
+ "scenarios": [
+  {
+   "budget_factor": 0.8,
+   "guardrail": "small",
+   "guardrail_label": "Small adjustments (\u00b110%)",
+   "total_requested": 2069217.9725662419,
+   "total_allocated": 2069217.9725662419,
+   "feasible": false,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1268047.3670091166,
+     "change_pct": -0.20000015424397544,
+     "marginal_return": {
+      "mean": 1.7490275511515088,
+      "p05": 1.5977059757908436,
+      "p95": 1.8732800456249574
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 625430.9905248849,
+     "change_pct": -0.19999964393260106,
+     "marginal_return": {
+      "mean": 3.344137696282616,
+      "p05": 3.2574575600433358,
+      "p95": 3.4505342530172323
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 175739.6150322406,
+     "change_pct": -0.20000015424397533,
+     "marginal_return": {
+      "mean": 5.3112342097726355,
+      "p05": 4.476455678609718,
+      "p95": 6.305603117782
+     }
+    }
+   },
+   "gain": {
+    "mean": -1269853.9844277399,
+    "p05": -1320869.6006108588,
+    "p95": -1221945.0919257973
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.12309948541922522,
+    "p05": -0.1280449328308949,
+    "p95": -0.11845520341017846
+   },
+   "prob_better": 0.0,
+   "gain_vs_mix": {
+    "mean": 0.3233298390521668,
+    "p05": 0.27618926947470757,
+    "p95": 0.38047111857449634
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 2.454751507600465,
+    "p05": 2.362138949354558,
+    "p95": 2.5533696654929354
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 0.8,
+   "guardrail": "moderate",
+   "guardrail_label": "Moderate (\u00b125%)",
+   "total_requested": 2069217.9725662419,
+   "total_allocated": 2069217.9725662405,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1188794.63577656,
+     "change_pct": -0.25,
+     "marginal_return": {
+      "mean": 1.7490275511515154,
+      "p05": 1.597705975790865,
+      "p95": 1.8732800456249719
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 703610.0,
+     "change_pct": -0.0999994258995931,
+     "marginal_return": {
+      "mean": 3.2837860564810946,
+      "p05": 3.201806253472697,
+      "p95": 3.385211216113828
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 176813.33678968035,
+     "change_pct": -0.19511237046125163,
+     "marginal_return": {
+      "mean": 5.311234209772684,
+      "p05": 4.476455678609788,
+      "p95": 6.3056031177820655
+     }
+    }
+   },
+   "gain": {
+    "mean": -1141325.061571154,
+    "p05": -1198288.3720154564,
+    "p95": -1091740.9328072618
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.11063990781490475,
+    "p05": -0.11616192395964221,
+    "p95": -0.1058332286134795
+   },
+   "prob_better": 0.0,
+   "gain_vs_mix": {
+    "mean": 128529.24618642796,
+    "p05": 114002.56672622828,
+    "p95": 144070.640483225
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 2.2062925737218126,
+    "p05": 2.1104416205186607,
+    "p95": 2.3164082042634444
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 0.8,
+   "guardrail": "large",
+   "guardrail_label": "Large (\u00b150%)",
+   "total_requested": 2069217.9725662419,
+   "total_allocated": 2069217.9725662344,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 880545.5347981841,
+     "change_pct": -0.4444716259446806,
+     "marginal_return": {
+      "mean": 1.9337867350365066,
+      "p05": 1.7053745687274082,
+      "p95": 2.182759201184748
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 859953.8154982164,
+     "change_pct": 0.09998284226806065,
+     "marginal_return": {
+      "mean": 3.16194869942429,
+      "p05": 3.073295586637103,
+      "p95": 3.2525525547165093
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 328718.62226983404,
+     "change_pct": 0.4963891155944302,
+     "marginal_return": {
+      "mean": 1.8375211789397108,
+      "p05": 1.0367983902832427,
+      "p95": 2.65034109859851
+     }
+    }
+   },
+   "gain": {
+    "mean": -674735.2792212783,
+    "p05": -809693.8350620028,
+    "p95": -536558.913089146
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.06540875304160851,
+    "p05": -0.07849161845814043,
+    "p95": -0.05201395350043979
+   },
+   "prob_better": 0.0,
+   "gain_vs_mix": {
+    "mean": 595119.0285363193,
+    "p05": 465897.3343002236,
+    "p95": 732037.714489589
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 1.3043290521673998,
+    "p05": 1.0372206702297266,
+    "p95": 1.5652170932148048
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 0.8,
+   "guardrail": "aggressive",
+   "guardrail_label": "Aggressive (0\u20132\u00d7, extrapolates)",
+   "total_requested": 2069217.9725662419,
+   "total_allocated": 2069217.9725662358,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 880817.1423052221,
+     "change_pct": -0.4443002711756161,
+     "marginal_return": {
+      "mean": 1.9337867350365103,
+      "p05": 1.7053745687274011,
+      "p95": 2.1827592011847408
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 857240.8969137003,
+     "change_pct": 0.09651269789326178,
+     "marginal_return": {
+      "mean": 3.1839849744139683,
+      "p05": 3.0962924515135675,
+      "p95": 3.2735741919823544
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 331159.93334731343,
+     "change_pct": 0.5075024236841725,
+     "marginal_return": {
+      "mean": 1.5897417226944497,
+      "p05": 0.8165903419494446,
+      "p95": 2.470924349259863
+     }
+    }
+   },
+   "gain": {
+    "mean": -678281.21268783,
+    "p05": -814176.922960187,
+    "p95": -538190.5027996217
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.06575249538554423,
+    "p05": -0.07892620843472291,
+    "p95": -0.05217211960161194
+   },
+   "prob_better": 0.0,
+   "gain_vs_mix": {
+    "mean": 591573.0950697638,
+    "p05": 462780.2906993544,
+    "p95": 730822.1401226366
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 1.3111836871330065,
+    "p05": 1.0403746921493287,
+    "p95": 1.5738833390286793
+   },
+   "extrapolated": [
+    "email"
+   ],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 0.9,
+   "guardrail": "small",
+   "guardrail_label": "Small adjustments (\u00b110%)",
+   "total_requested": 2327870.2191370223,
+   "total_allocated": 2327870.2191370223,
+   "feasible": false,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1426553.287885256,
+     "change_pct": -0.10000017352447232,
+     "marginal_return": {
+      "mean": 1.6254660912436742,
+      "p05": 1.5087099911325665,
+      "p95": 1.7313702082564684
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 703609.8643404957,
+     "change_pct": -0.09999959942417602,
+     "marginal_return": {
+      "mean": 3.2837860564811634,
+      "p05": 3.2018062534728,
+      "p95": 3.3852112161139334
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 197707.0669112707,
+     "change_pct": -0.10000017352447221,
+     "marginal_return": {
+      "mean": 4.558561070031911,
+      "p05": 3.9300485939716703,
+      "p95": 5.344821651784961
+     }
+    }
+   },
+   "gain": {
+    "mean": -614507.5797936372,
+    "p05": -639408.6031023941,
+    "p95": -592713.9009107724
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.059570287439701115,
+    "p05": -0.06198418950506456,
+    "p95": -0.05745761095187524
+   },
+   "prob_better": 0.0,
+   "gain_vs_mix": {
+    "mean": 0.344846015003277,
+    "p05": 0.28772663268027826,
+    "p95": 0.40776301532750947
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 2.3758060791692284,
+    "p05": 2.2915474687306716,
+    "p95": 2.472078288820973
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 0.9,
+   "guardrail": "moderate",
+   "guardrail_label": "Moderate (\u00b125%)",
+   "total_requested": 2327870.2191370223,
+   "total_allocated": 2327870.2191370255,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1193532.0548703447,
+     "change_pct": -0.24701120427918355,
+     "marginal_return": {
+      "mean": 1.7490275511515048,
+      "p05": 1.5977059757908678,
+      "p95": 1.8732800456249914
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 859944.8300948932,
+     "change_pct": 0.09997134887235926,
+     "marginal_return": {
+      "mean": 3.1620214558391564,
+      "p05": 3.073371514598721,
+      "p95": 3.252619495617007
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 274393.33417178754,
+     "change_pct": 0.2490901665719476,
+     "marginal_return": {
+      "mean": 2.674524753747063,
+      "p05": 1.7945316746812738,
+      "p95": 3.3555274995578324
+     }
+    }
+   },
+   "gain": {
+    "mean": -212695.1678540382,
+    "p05": -273889.13627892686,
+    "p95": -145048.17874796558
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.02061864280072095,
+    "p05": -0.026550778397601275,
+    "p95": -0.014060952191221325
+   },
+   "prob_better": 0.0,
+   "gain_vs_mix": {
+    "mean": 401812.75678560644,
+    "p05": 335873.9506535467,
+    "p95": 463928.1327796622
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 0.8223209760362047,
+    "p05": 0.5607845308556989,
+    "p95": 1.0589087854838362
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 0.9,
+   "guardrail": "large",
+   "guardrail_label": "Large (\u00b150%)",
+   "total_requested": 2327870.2191370223,
+   "total_allocated": 2327870.219137014,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1140843.2172003759,
+     "change_pct": -0.28025212500950214,
+     "marginal_return": {
+      "mean": 1.9337867350365006,
+      "p05": 1.705374568727441,
+      "p95": 2.182759201184728
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 858817.0339967653,
+     "change_pct": 0.09852876400889321,
+     "marginal_return": {
+      "mean": 3.171165509803824,
+      "p05": 3.0829141697682947,
+      "p95": 3.261032653531637
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 328209.9679398727,
+     "change_pct": 0.49407362522854137,
+     "marginal_return": {
+      "mean": 1.9970407407647437,
+      "p05": 1.205114545263776,
+      "p95": 2.7658489848142276
+     }
+    }
+   },
+   "gain": {
+    "mean": -176379.47723032412,
+    "p05": -269650.66198006703,
+    "p95": -82271.40782690875
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.01709820432256191,
+    "p05": -0.026139901232548803,
+    "p95": -0.007975379919583176
+   },
+   "prob_better": 0.01,
+   "gain_vs_mix": {
+    "mean": 438128.4474093496,
+    "p05": 333254.3747685951,
+    "p95": 534324.0187155124
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 0.6819174376745739,
+    "p05": 0.3180772984486434,
+    "p95": 1.0425220177094756
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 0.9,
+   "guardrail": "aggressive",
+   "guardrail_label": "Aggressive (0\u20132\u00d7, extrapolates)",
+   "total_requested": 2327870.2191370223,
+   "total_allocated": 2327870.2191370297,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1141042.8039437637,
+     "change_pct": -0.2801262075019395,
+     "marginal_return": {
+      "mean": 1.9337867350365112,
+      "p05": 1.705374568727397,
+      "p95": 2.182759201184721
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 857914.7208180192,
+     "change_pct": 0.09737459852106656,
+     "marginal_return": {
+      "mean": 3.1784986833527373,
+      "p05": 3.0905670058896026,
+      "p95": 3.267779677042305
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 328912.6943752469,
+     "change_pct": 0.4972725683911565,
+     "marginal_return": {
+      "mean": 1.7767880787258077,
+      "p05": 0.9825311952405007,
+      "p95": 2.6063643477299188
+     }
+    }
+   },
+   "gain": {
+    "mean": -177070.5869445159,
+    "p05": -270505.1539603098,
+    "p95": -82872.74646272925
+   },
+   "gain_pct_of_outcome": {
+    "mean": -0.01716520041126858,
+    "p05": -0.02622273557756221,
+    "p95": -0.008033673611251641
+   },
+   "prob_better": 0.01,
+   "gain_vs_mix": {
+    "mean": 437437.3376951191,
+    "p05": 331861.0476792025,
+    "p95": 534454.4594765827
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 0.6845894025361413,
+    "p05": 0.32040219082363,
+    "p95": 1.0458256502569911
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.0,
+   "guardrail": "small",
+   "guardrail_label": "Small adjustments (\u00b110%)",
+   "total_requested": 2586522.465707802,
+   "total_allocated": 2586522.465707804,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1486043.4764133943,
+     "change_pct": -0.062468340814815226,
+     "marginal_return": {
+      "mean": 1.6254637088709591,
+      "p05": 1.5087080711362002,
+      "p95": 1.7313678162616084
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 859447.708141814,
+     "change_pct": 0.09933547098095752,
+     "marginal_return": {
+      "mean": 3.1660491114332476,
+      "p05": 3.0775747409384917,
+      "p95": 3.2563252154946443
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 241031.281152596,
+     "change_pct": 0.09721981414992165,
+     "marginal_return": {
+      "mean": 3.564940630541494,
+      "p05": 2.897840783896174,
+      "p95": 4.178370947453639
+     }
+    }
+   },
+   "gain": {
+    "mean": 175749.9617673442,
+    "p05": 155094.22634247068,
+    "p95": 193685.9604397074
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.01703717917281512,
+    "p05": 0.015034814780578736,
+    "p95": 0.018775892626585005
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": 175749.96176733996,
+    "p05": 155094.22634246649,
+    "p95": 193685.9604397032
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": null,
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.0,
+   "guardrail": "moderate",
+   "guardrail_label": "Moderate (\u00b125%)",
+   "total_requested": 2586522.465707802,
+   "total_allocated": 2586522.465707799,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1453475.5903129366,
+     "change_pct": -0.08301513152218365,
+     "marginal_return": {
+      "mean": 1.6254637088709512,
+      "p05": 1.5087080711362215,
+      "p95": 1.7313678162615893
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 859771.7631764621,
+     "change_pct": 0.09974997577370281,
+     "marginal_return": {
+      "mean": 3.163423106304385,
+      "p05": 3.0748342648307228,
+      "p95": 3.2539091103492255
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 273275.1122184002,
+     "change_pct": 0.2439998095112088,
+     "marginal_return": {
+      "mean": 3.0003561499388036,
+      "p05": 2.1689928339777573,
+      "p95": 3.6549228672437404
+     }
+    }
+   },
+   "gain": {
+    "mean": 234251.71775556248,
+    "p05": 193979.632418236,
+    "p95": 269585.7251003717
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.022708332034942106,
+    "p05": 0.01880436115122031,
+    "p95": 0.02613360625960447
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": 234251.71775556973,
+    "p05": 193979.63241824345,
+    "p95": 269585.72510037915
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": null,
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.0,
+   "guardrail": "large",
+   "guardrail_label": "Large (\u00b150%)",
+   "total_requested": 2586522.465707802,
+   "total_allocated": 2586522.4657078157,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1400467.9225140698,
+     "change_pct": -0.11645719935518684,
+     "marginal_return": {
+      "mean": 1.7490275511515105,
+      "p05": 1.5977059757908645,
+      "p95": 1.8732800456249614
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 858045.904902302,
+     "change_pct": 0.09754239851135549,
+     "marginal_return": {
+      "mean": 3.1774315813434613,
+      "p05": 3.0894533875158636,
+      "p95": 3.2667978698755786
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 328008.6382914438,
+     "change_pct": 0.4931571347283221,
+     "marginal_return": {
+      "mean": 2.060316587311424,
+      "p05": 1.27302998761786,
+      "p95": 2.8116669346600327
+     }
+    }
+   },
+   "gain": {
+    "mean": 283552.077170234,
+    "p05": 209165.2484341843,
+    "p95": 356068.80421900225
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.027487502671370713,
+    "p05": 0.020276452856456476,
+    "p95": 0.03451726506410174
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": 283552.07717020327,
+    "p05": 209165.2484341534,
+    "p95": 356068.804218971
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": null,
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.0,
+   "guardrail": "aggressive",
+   "guardrail_label": "Aggressive (0\u20132\u00d7, extrapolates)",
+   "total_requested": 2586522.465707802,
+   "total_allocated": 2586522.4657078013,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1398062.505788041,
+     "change_pct": -0.11797475544959435,
+     "marginal_return": {
+      "mean": 1.749027551151496,
+      "p05": 1.5977059757908487,
+      "p95": 1.8732800456249434
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 858950.278420895,
+     "change_pct": 0.0986991994180153,
+     "marginal_return": {
+      "mean": 3.170083926929655,
+      "p05": 3.08178543928998,
+      "p95": 3.260037522974319
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 329509.6814988653,
+     "change_pct": 0.49999016628008697,
+     "marginal_return": {
+      "mean": 1.5904148941199545,
+      "p05": 0.8171854400139326,
+      "p95": 2.471411791724796
+     }
+    }
+   },
+   "gain": {
+    "mean": 286194.9722386031,
+    "p05": 210742.29604069417,
+    "p95": 359882.4028410063
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.027743704586648286,
+    "p05": 0.02042933165293517,
+    "p95": 0.034886954834517134
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": 286194.9722386054,
+    "p05": 210742.2960406969,
+    "p95": 359882.402841009
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": null,
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.1,
+   "guardrail": "small",
+   "guardrail_label": "Small adjustments (\u00b110%)",
+   "total_requested": 2845174.7122785826,
+   "total_allocated": 2842587.963989213,
+   "feasible": false,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1743402.1496822576,
+     "change_pct": 0.09989696530516157,
+     "marginal_return": {
+      "mean": 1.4029310482798278,
+      "p05": 1.2530416280967813,
+      "p95": 1.530306150551817
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 858801.1445308011,
+     "change_pct": 0.09850843949888066,
+     "marginal_return": {
+      "mean": 3.171294511514365,
+      "p05": 3.0830487948312055,
+      "p95": 3.2611513439687947
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 240384.66977615425,
+     "change_pct": 0.09427631731044928,
+     "marginal_return": {
+      "mean": 3.727429843721065,
+      "p05": 3.06573551256953,
+      "p95": 4.2880506952674535
+     }
+    }
+   },
+   "gain": {
+    "mean": 573556.001828189,
+    "p05": 550773.7449429609,
+    "p95": 595186.4511248848
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.05560044662613407,
+    "p05": 0.05339193751118728,
+    "p95": 0.05769729965842176
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": -3238.5879903319665,
+    "p05": -3935.3039643461116,
+    "p95": -2531.5850047191375
+   },
+   "prob_better_than_mix": 0.0,
+   "return_on_change": {
+    "mean": 2.239880052867811,
+    "p05": 2.150909625230618,
+    "p95": 2.324352382962529
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.1,
+   "guardrail": "moderate",
+   "guardrail_label": "Moderate (\u00b125%)",
+   "total_requested": 2845174.7122785826,
+   "total_allocated": 2845174.712278574,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1712824.0492795052,
+     "change_pct": 0.08060551275996786,
+     "marginal_return": {
+      "mean": 1.5254541888093678,
+      "p05": 1.410877253489036,
+      "p95": 1.6294140838218973
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 859242.7957395965,
+     "change_pct": 0.09907336373456244,
+     "marginal_return": {
+      "mean": 3.1677106572437204,
+      "p05": 3.079308715691876,
+      "p95": 3.257853951801259
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 273107.86725947214,
+     "change_pct": 0.24323847894085704,
+     "marginal_return": {
+      "mean": 3.049317941127652,
+      "p05": 2.233045290564984,
+      "p95": 3.6999121888587654
+     }
+    }
+   },
+   "gain": {
+    "mean": 640755.5292373972,
+    "p05": 594728.3016788813,
+    "p95": 680198.9030814116
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.06211476035505981,
+    "p05": 0.05765288670879153,
+    "p95": 0.06593839605092638
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": 58134.21762879,
+    "p05": 35573.940981935804,
+    "p95": 76805.92722193796
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 2.477285767792764,
+    "p05": 2.299335534733713,
+    "p95": 2.6297815391110393
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.1,
+   "guardrail": "large",
+   "guardrail_label": "Large (\u00b150%)",
+   "total_requested": 2845174.7122785826,
+   "total_allocated": 2845174.7122785924,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1659968.129349701,
+     "change_pct": 0.04725918131268836,
+     "marginal_return": {
+      "mean": 1.5254541888093698,
+      "p05": 1.4108772534890215,
+      "p95": 1.6294140838219346
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 858509.7093152371,
+     "change_pct": 0.09813565932048562,
+     "marginal_return": {
+      "mean": 3.1736614318187035,
+      "p05": 3.085518892269925,
+      "p95": 3.263329073274476
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 326696.8736136544,
+     "change_pct": 0.48718573471298,
+     "marginal_return": {
+      "mean": 2.474500236003851,
+      "p05": 1.6260182641767833,
+      "p95": 3.1983352410360455
+     }
+    }
+   },
+   "gain": {
+    "mean": 699158.3640885975,
+    "p05": 610275.1670034056,
+    "p95": 771051.0972905356
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.06777632381461507,
+    "p05": 0.05915999787653214,
+    "p95": 0.07474559632237386
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": 116537.0524799501,
+    "p05": 51235.674782510134,
+    "p95": 167536.89764981353
+   },
+   "prob_better_than_mix": 1.0,
+   "return_on_change": {
+    "mean": 2.70308251081533,
+    "p05": 2.359442746368647,
+    "p95": 2.981033830222339
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.1,
+   "guardrail": "aggressive",
+   "guardrail_label": "Aggressive (0\u20132\u00d7, extrapolates)",
+   "total_requested": 2845174.7122785826,
+   "total_allocated": 2845174.712278577,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1584757.8870861446,
+     "change_pct": -0.0001902939794170555,
+     "marginal_return": {
+      "mean": 1.527357671985971,
+      "p05": 1.4133239713480927,
+      "p95": 1.6313545712312252
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 858873.4416401979,
+     "change_pct": 0.09860091606965571,
+     "marginal_return": {
+      "mean": 3.170707591961752,
+      "p05": 3.0824362906918896,
+      "p95": 3.2606113376544816
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 401543.38355223456,
+     "change_pct": 0.8279011527776892,
+     "marginal_return": {
+      "mean": 1.5897417226944193,
+      "p05": 0.8165903419493545,
+      "p95": 2.470924349259786
+     }
+    }
+   },
+   "gain": {
+    "mean": 707450.9076306772,
+    "p05": 566832.6631628511,
+    "p95": 825418.18072582
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.06858020194183657,
+    "p05": 0.054948687022154705,
+    "p95": 0.08001593454763337
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": 124829.59602206295,
+    "p05": 5329.60217147686,
+    "p95": 232750.22455489563
+   },
+   "prob_better_than_mix": 0.96,
+   "return_on_change": {
+    "mean": 2.7351431004760203,
+    "p05": 2.1914855590003515,
+    "p95": 3.1912275716498035
+   },
+   "extrapolated": [
+    "email"
+   ],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.2,
+   "guardrail": "small",
+   "guardrail_label": "Small adjustments (\u00b110%)",
+   "total_requested": 3103826.9588493626,
+   "total_allocated": 2842587.963989213,
+   "feasible": false,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1743402.1496822576,
+     "change_pct": 0.09989696530516157,
+     "marginal_return": {
+      "mean": 1.4029310482798278,
+      "p05": 1.2530416280967813,
+      "p95": 1.530306150551817
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 858801.1445308011,
+     "change_pct": 0.09850843949888066,
+     "marginal_return": {
+      "mean": 3.171294511514365,
+      "p05": 3.0830487948312055,
+      "p95": 3.2611513439687947
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 240384.66977615425,
+     "change_pct": 0.09427631731044928,
+     "marginal_return": {
+      "mean": 3.727429843721065,
+      "p05": 3.06573551256953,
+      "p95": 4.2880506952674535
+     }
+    }
+   },
+   "gain": {
+    "mean": 573556.001828189,
+    "p05": 550773.7449429609,
+    "p95": 595186.4511248848
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.05560044662613407,
+    "p05": 0.05339193751118728,
+    "p95": 0.05769729965842176
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": -3238.5879903319665,
+    "p05": -3935.3039643461116,
+    "p95": -2531.5850047191375
+   },
+   "prob_better_than_mix": 0.0,
+   "return_on_change": {
+    "mean": 2.239880052867811,
+    "p05": 2.150909625230618,
+    "p95": 2.324352382962529
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.2,
+   "guardrail": "moderate",
+   "guardrail_label": "Moderate (\u00b125%)",
+   "total_requested": 3103826.9588493626,
+   "total_allocated": 3103826.958849347,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1973794.437437285,
+     "change_pct": 0.24524941779448128,
+     "marginal_return": {
+      "mean": 1.2846958438140288,
+      "p05": 1.1019342169765667,
+      "p95": 1.4317006267693682
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 857993.2943266092,
+     "change_pct": 0.09747510335021903,
+     "marginal_return": {
+      "mean": 3.1778594968947935,
+      "p05": 3.089899956462646,
+      "p95": 3.267191581583985
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 272039.2270854528,
+     "change_pct": 0.23837382748348745,
+     "marginal_return": {
+      "mean": 3.3635889408644637,
+      "p05": 2.644286241463099,
+      "p95": 3.982439707247113
+     }
+    }
+   },
+   "gain": {
+    "mean": 1002694.5685106575,
+    "p05": 941323.694203745,
+    "p95": 1059849.1267604532
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.09720108526645943,
+    "p05": 0.09125180043564211,
+    "p95": 0.10274164094938988
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": -124263.79092015167,
+    "p05": -142598.1410976654,
+    "p95": -110735.70335352492
+   },
+   "prob_better_than_mix": 0.0,
+   "return_on_change": {
+    "mean": 1.938306320173987,
+    "p05": 1.8196704391395644,
+    "p95": 2.0487916513620092
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.2,
+   "guardrail": "large",
+   "guardrail_label": "Large (\u00b150%)",
+   "total_requested": 3103826.9588493626,
+   "total_allocated": 3103826.958849367,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1919661.8228066077,
+     "change_pct": 0.211097630975148,
+     "marginal_return": {
+      "mean": 1.4017724387209651,
+      "p05": 1.2514933132590107,
+      "p95": 1.529477619203054
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 857139.6169119987,
+     "change_pct": 0.0963831487684963,
+     "marginal_return": {
+      "mean": 3.184810344418403,
+      "p05": 3.0971538004699024,
+      "p95": 3.274535858157079
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 327025.519130761,
+     "change_pct": 0.4886817910400947,
+     "marginal_return": {
+      "mean": 2.370419976247449,
+      "p05": 1.541304532727715,
+      "p95": 3.0842192843656755
+     }
+    }
+   },
+   "gain": {
+    "mean": 1069961.800873224,
+    "p05": 975050.3255722942,
+    "p95": 1161287.2760742193
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.10372196230504194,
+    "p05": 0.09452125583547952,
+    "p95": 0.11257504237627156
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": -56996.55855762717,
+    "p05": -110177.26842230356,
+    "p95": -8675.880950639348
+   },
+   "prob_better_than_mix": 0.03,
+   "return_on_change": {
+    "mean": 2.0683404359691484,
+    "p05": 1.884867304459045,
+    "p95": 2.2448814798065606
+   },
+   "extrapolated": [],
+   "disputed_held": []
+  },
+  {
+   "budget_factor": 1.2,
+   "guardrail": "aggressive",
+   "guardrail_label": "Aggressive (0\u20132\u00d7, extrapolates)",
+   "total_requested": 3103826.9588493626,
+   "total_allocated": 3103826.95884935,
+   "feasible": true,
+   "allocation": {
+    "paid_search": {
+     "current": 1585059.5143687467,
+     "new": 1806163.2615341323,
+     "change_pct": 0.13949239455115392,
+     "marginal_return": {
+      "mean": 1.4017724387209582,
+      "p05": 1.2514933132590007,
+      "p95": 1.5294776192030617
+     }
+    },
+    "social": {
+     "current": 781788.3901944079,
+     "new": 859624.1023252087,
+     "change_pct": 0.09956110004581342,
+     "marginal_return": {
+      "mean": 3.164619441937575,
+      "p05": 3.0760827502901495,
+      "p95": 3.2550098213293186
+     }
+    },
+    "email": {
+     "current": 219674.56114464774,
+     "new": 438039.594990009,
+     "change_pct": 0.994038784953237,
+     "marginal_return": {
+      "mean": 1.0390432293695067,
+      "p05": 0.44797612204324966,
+      "p95": 1.8987379188540399
+     }
+    }
+   },
+   "gain": {
+    "mean": 1097927.911909807,
+    "p05": 914101.6924907322,
+    "p95": 1249696.7920712451
+   },
+   "gain_pct_of_outcome": {
+    "mean": 0.1064329935889511,
+    "p05": 0.08861290301590194,
+    "p95": 0.12114544972928795
+   },
+   "prob_better": 1.0,
+   "gain_vs_mix": {
+    "mean": -29030.447521007838,
+    "p05": -161119.23014040606,
+    "p95": 106102.87606058309
+   },
+   "prob_better_than_mix": 0.36,
+   "return_on_change": {
+    "mean": 2.122401654086128,
+    "p05": 1.7670476568634994,
+    "p95": 2.415785690323196
+   },
+   "extrapolated": [
+    "email"
+   ],
+   "disputed_held": []
+  }
+ ],
+ "frontiers": {
+  "small": [
+   {
+    "factor": 0.6,
+    "spend": 1551913.4794246813,
+    "feasible": false,
+    "proportional_spend": 1551913.4794246813,
+    "optimised_gain": -2677810.4061987214,
+    "proportional_gain": -2677810.5984426844,
+    "marginal_return": null
+   },
+   {
+    "factor": 0.65,
+    "spend": 1681239.6027100715,
+    "feasible": false,
+    "proportional_spend": 1681239.6027100715,
+    "optimised_gain": -2317716.0238030097,
+    "proportional_gain": -2317716.232067303,
+    "marginal_return": 2.7843901390369066
+   },
+   {
+    "factor": 0.7,
+    "spend": 1810565.7259954615,
+    "feasible": false,
+    "proportional_spend": 1810565.7259954615,
+    "optimised_gain": -1957621.6414072996,
+    "proportional_gain": -1957621.8656919228,
+    "marginal_return": 2.784390139036899
+   },
+   {
+    "factor": 0.75,
+    "spend": 1939891.8492808517,
+    "feasible": false,
+    "proportional_spend": 1939891.8492808517,
+    "optimised_gain": -1597527.280605191,
+    "proportional_gain": -1597527.4993165412,
+    "marginal_return": 2.7843899720667498
+   },
+   {
+    "factor": 0.8,
+    "spend": 2069217.9725662419,
+    "feasible": false,
+    "proportional_spend": 2069217.9725662419,
+    "optimised_gain": -1269853.9844277399,
+    "proportional_gain": -1269854.307757578,
+    "marginal_return": 2.533697661796902
+   },
+   {
+    "factor": 0.85,
+    "spend": 2198544.095851632,
+    "feasible": false,
+    "proportional_spend": 2198544.095851632,
+    "optimised_gain": -942180.7726606624,
+    "proportional_gain": -942181.1161986163,
+    "marginal_return": 2.5336970091029927
+   },
+   {
+    "factor": 0.9,
+    "spend": 2327870.2191370223,
+    "feasible": false,
+    "proportional_spend": 2327870.2191370223,
+    "optimised_gain": -614507.5797936372,
+    "proportional_gain": -614507.9246396533,
+    "marginal_return": 2.5336968629604124
+   },
+   {
+    "factor": 0.95,
+    "spend": 2457196.342422418,
+    "feasible": "True",
+    "proportional_spend": 2457196.342422412,
+    "optimised_gain": -146369.16369104394,
+    "proportional_gain": -307253.96231982706,
+    "marginal_return": 3.619828726092022
+   },
+   {
+    "factor": 1.0,
+    "spend": 2586522.465707804,
+    "feasible": "True",
+    "proportional_spend": 2586522.465707802,
+    "optimised_gain": 175749.9617673442,
+    "proportional_gain": 0.0,
+    "marginal_return": 2.4907506486339357
+   },
+   {
+    "factor": 1.05,
+    "spend": 2715848.5889931913,
+    "feasible": "True",
+    "proportional_spend": 2715848.5889931927,
+    "optimised_gain": 384290.22705297626,
+    "proportional_gain": 291310.6558043135,
+    "marginal_return": 1.6125146257221448
+   },
+   {
+    "factor": 1.1,
+    "spend": 2842587.963989213,
+    "feasible": "False",
+    "proportional_spend": 2845174.7122785826,
+    "optimised_gain": 573556.001828189,
+    "proportional_gain": 582621.311608627,
+    "marginal_return": 1.49334628469766
+   },
+   {
+    "factor": 1.15,
+    "spend": 2842587.963989213,
+    "feasible": "False",
+    "proportional_spend": 2974500.835563972,
+    "optimised_gain": 573556.001828189,
+    "proportional_gain": 854789.8355197336,
+    "marginal_return": null
+   },
+   {
+    "factor": 1.2,
+    "spend": 2842587.963989213,
+    "feasible": "False",
+    "proportional_spend": 3103826.9588493626,
+    "optimised_gain": 573556.001828189,
+    "proportional_gain": 1126958.359430841,
+    "marginal_return": null
+   },
+   {
+    "factor": 1.25,
+    "spend": 2842587.963989213,
+    "feasible": "False",
+    "proportional_spend": 3233153.0821347525,
+    "optimised_gain": 573556.001828189,
+    "proportional_gain": 1399126.883341949,
+    "marginal_return": null
+   },
+   {
+    "factor": 1.3,
+    "spend": 2842587.963989213,
+    "feasible": "False",
+    "proportional_spend": 3362479.205420143,
+    "optimised_gain": 573556.001828189,
+    "proportional_gain": 1642901.0565263806,
+    "marginal_return": null
+   },
+   {
+    "factor": 1.35,
+    "spend": 2842587.963989213,
+    "feasible": "False",
+    "proportional_spend": 3491805.3287055334,
+    "optimised_gain": 573556.001828189,
+    "proportional_gain": 1886675.2297108108,
+    "marginal_return": null
+   },
+   {
+    "factor": 1.4,
+    "spend": 2842587.963989213,
+    "feasible": "False",
+    "proportional_spend": 3621131.451990923,
+    "optimised_gain": 573556.001828189,
+    "proportional_gain": 2130449.4028952415,
+    "marginal_return": null
+   }
+  ],
+  "moderate": [
+   {
+    "factor": 0.6,
+    "spend": 1551913.4794246813,
+    "feasible": false,
+    "proportional_spend": 1551913.4794246813,
+    "optimised_gain": -2620971.3357686936,
+    "proportional_gain": -2677810.5984426844,
+    "marginal_return": null
+   },
+   {
+    "factor": 0.65,
+    "spend": 1681239.6027100715,
+    "feasible": false,
+    "proportional_spend": 1681239.6027100715,
+    "optimised_gain": -2256140.3641704805,
+    "proportional_gain": -2317716.232067303,
+    "marginal_return": 2.8210152931989074
+   },
+   {
+    "factor": 0.7,
+    "spend": 1810565.7259954615,
+    "feasible": false,
+    "proportional_spend": 1810565.7259954615,
+    "optimised_gain": -1894033.7918631234,
+    "proportional_gain": -1957621.8656919228,
+    "marginal_return": 2.7999491758388184
+   },
+   {
+    "factor": 0.75,
+    "spend": 1939891.8492808517,
+    "feasible": false,
+    "proportional_spend": 1939891.8492808517,
+    "optimised_gain": -1532862.8320741192,
+    "proportional_gain": -1597527.4993165412,
+    "marginal_return": 2.792714655120302
+   },
+   {
+    "factor": 0.8,
+    "spend": 2069217.9725662405,
+    "feasible": "True",
+    "proportional_spend": 2069217.9725662419,
+    "optimised_gain": -1141325.061571154,
+    "proportional_gain": -1269854.307757578,
+    "marginal_return": 3.027522673349947
+   },
+   {
+    "factor": 0.85,
+    "spend": 2198544.095851631,
+    "feasible": "True",
+    "proportional_spend": 2198544.095851632,
+    "optimised_gain": -626023.2514890737,
+    "proportional_gain": -942181.1161986163,
+    "marginal_return": 3.984514473885048
+   },
+   {
+    "factor": 0.9,
+    "spend": 2327870.2191370255,
+    "feasible": "True",
+    "proportional_spend": 2327870.2191370223,
+    "optimised_gain": -212695.1678540382,
+    "proportional_gain": -614507.9246396533,
+    "marginal_return": 3.1960138689297164
+   },
+   {
+    "factor": 0.95,
+    "spend": 2457196.3424224122,
+    "feasible": "True",
+    "proportional_spend": 2457196.342422412,
+    "optimised_gain": 11980.15750947572,
+    "proportional_gain": -307253.96231982706,
+    "marginal_return": 1.7372772001192527
+   },
+   {
+    "factor": 1.0,
+    "spend": 2586522.465707799,
+    "feasible": "True",
+    "proportional_spend": 2586522.465707802,
+    "optimised_gain": 234251.71775556248,
+    "proportional_gain": 0.0,
+    "marginal_return": 1.7186903511798262
+   },
+   {
+    "factor": 1.05,
+    "spend": 2715848.588993187,
+    "feasible": "True",
+    "proportional_spend": 2715848.5889931927,
+    "optimised_gain": 442559.9196069749,
+    "proportional_gain": 291310.6558043135,
+    "marginal_return": 1.610720220784257
+   },
+   {
+    "factor": 1.1,
+    "spend": 2845174.712278574,
+    "feasible": "True",
+    "proportional_spend": 2845174.7122785826,
+    "optimised_gain": 640755.5292373972,
+    "proportional_gain": 582621.311608627,
+    "marginal_return": 1.5325257155745704
+   },
+   {
+    "factor": 1.15,
+    "spend": 2974500.835563961,
+    "feasible": "True",
+    "proportional_spend": 2974500.835563972,
+    "optimised_gain": 825285.0759892575,
+    "proportional_gain": 854789.8355197336,
+    "marginal_return": 1.4268543900032815
+   },
+   {
+    "factor": 1.2,
+    "spend": 3103826.958849347,
+    "feasible": "True",
+    "proportional_spend": 3103826.9588493626,
+    "optimised_gain": 1002694.5685106575,
+    "proportional_gain": 1126958.359430841,
+    "marginal_return": 1.371799355107145
+   },
+   {
+    "factor": 1.25,
+    "spend": 3113237.784297334,
+    "feasible": "False",
+    "proportional_spend": 3233153.0821347525,
+    "optimised_gain": 1021625.3075082548,
+    "proportional_gain": 1399126.883341949,
+    "marginal_return": 2.011591767611301
+   },
+   {
+    "factor": 1.3,
+    "spend": 3113237.784297334,
+    "feasible": "False",
+    "proportional_spend": 3362479.205420143,
+    "optimised_gain": 1021625.3075082548,
+    "proportional_gain": 1642901.0565263806,
+    "marginal_return": null
+   },
+   {
+    "factor": 1.35,
+    "spend": 3113237.784297334,
+    "feasible": "False",
+    "proportional_spend": 3491805.3287055334,
+    "optimised_gain": 1021625.3075082548,
+    "proportional_gain": 1886675.2297108108,
+    "marginal_return": null
+   },
+   {
+    "factor": 1.4,
+    "spend": 3113237.784297334,
+    "feasible": "False",
+    "proportional_spend": 3621131.451990923,
+    "optimised_gain": 1021625.3075082548,
+    "proportional_gain": 2130449.4028952415,
+    "marginal_return": null
+   }
+  ],
+  "large": [
+   {
+    "factor": 0.6,
+    "spend": 1551913.4794246813,
+    "feasible": false,
+    "proportional_spend": 1551913.4794246813,
+    "optimised_gain": -2502420.3281570133,
+    "proportional_gain": -2677810.5984426844,
+    "marginal_return": null
+   },
+   {
+    "factor": 0.65,
+    "spend": 1681239.6027100687,
+    "feasible": "True",
+    "proportional_spend": 1681239.6027100715,
+    "optimised_gain": -1863605.2386752763,
+    "proportional_gain": -2317716.232067303,
+    "marginal_return": 4.939567298959752
+   },
+   {
+    "factor": 0.7,
+    "spend": 1810565.7259954622,
+    "feasible": "True",
+    "proportional_spend": 1810565.7259954615,
+    "optimised_gain": -1365077.8127632982,
+    "proportional_gain": -1957621.8656919228,
+    "marginal_return": 3.854808396381302
+   },
+   {
+    "factor": 0.75,
+    "spend": 1939891.8492808458,
+    "feasible": "True",
+    "proportional_spend": 1939891.8492808517,
+    "optimised_gain": -953177.0216875405,
+    "proportional_gain": -1597527.4993165412,
+    "marginal_return": 3.1849774864651055
+   },
+   {
+    "factor": 0.8,
+    "spend": 2069217.9725662344,
+    "feasible": "True",
+    "proportional_spend": 2069217.9725662419,
+    "optimised_gain": -674735.2792212783,
+    "proportional_gain": -1269854.307757578,
+    "marginal_return": 2.1530200967349407
+   },
+   {
+    "factor": 0.85,
+    "spend": 2198544.0958516225,
+    "feasible": "True",
+    "proportional_spend": 2198544.095851632,
+    "optimised_gain": -425426.16394440643,
+    "proportional_gain": -942181.1161986163,
+    "marginal_return": 1.9277552666348268
+   },
+   {
+    "factor": 0.9,
+    "spend": 2327870.219137014,
+    "feasible": "True",
+    "proportional_spend": 2327870.2191370223,
+    "optimised_gain": -176379.47723032412,
+    "proportional_gain": -614507.9246396533,
+    "marginal_return": 1.9257260666856666
+   },
+   {
+    "factor": 0.95,
+    "spend": 2457196.342422428,
+    "feasible": "True",
+    "proportional_spend": 2457196.342422412,
+    "optimised_gain": 59591.36512240325,
+    "proportional_gain": -307253.96231982706,
+    "marginal_return": 1.8246185407719626
+   },
+   {
+    "factor": 1.0,
+    "spend": 2586522.4657078153,
+    "feasible": "True",
+    "proportional_spend": 2586522.465707802,
+    "optimised_gain": 283552.077170234,
+    "proportional_gain": 0.0,
+    "marginal_return": 1.7317515313871357
+   },
+   {
+    "factor": 1.05,
+    "spend": 2715848.5889932043,
+    "feasible": "True",
+    "proportional_spend": 2715848.5889931927,
+    "optimised_gain": 499528.8263211707,
+    "proportional_gain": 291310.6558043135,
+    "marginal_return": 1.6700164179075587
+   },
+   {
+    "factor": 1.1,
+    "spend": 2845174.7122785924,
+    "feasible": "True",
+    "proportional_spend": 2845174.7122785826,
+    "optimised_gain": 699158.3640885975,
+    "proportional_gain": 582621.311608627,
+    "marginal_return": 1.5436134069131404
+   },
+   {
+    "factor": 1.15,
+    "spend": 2974500.8355639796,
+    "feasible": "True",
+    "proportional_spend": 2974500.835563972,
+    "optimised_gain": 891618.4642582997,
+    "proportional_gain": 854789.8355197336,
+    "marginal_return": 1.48817652057037
+   },
+   {
+    "factor": 1.2,
+    "spend": 3103826.958849367,
+    "feasible": "True",
+    "proportional_spend": 3103826.9588493626,
+    "optimised_gain": 1069961.800873224,
+    "proportional_gain": 1126958.359430841,
+    "marginal_return": 1.3790202016754878
+   },
+   {
+    "factor": 1.25,
+    "spend": 3233153.0821347544,
+    "feasible": "True",
+    "proportional_spend": 3233153.0821347525,
+    "optimised_gain": 1244046.6166605426,
+    "proportional_gain": 1399126.883341949,
+    "marginal_return": 1.3460916585519334
+   },
+   {
+    "factor": 1.3,
+    "spend": 3362479.2054201453,
+    "feasible": "True",
+    "proportional_spend": 3362479.205420143,
+    "optimised_gain": 1398911.0060722958,
+    "proportional_gain": 1642901.0565263806,
+    "marginal_return": 1.197471829183387
+   },
+   {
+    "factor": 1.35,
+    "spend": 3491805.3287055283,
+    "feasible": "True",
+    "proportional_spend": 3491805.3287055334,
+    "optimised_gain": 1555745.743971911,
+    "proportional_gain": 1886675.2297108108,
+    "marginal_return": 1.2127073317857766
+   },
+   {
+    "factor": 1.4,
+    "spend": 3557262.6578925233,
+    "feasible": "False",
+    "proportional_spend": 3621131.451990923,
+    "optimised_gain": 1626235.7363406203,
+    "proportional_gain": 2130449.4028952415,
+    "marginal_return": 1.0768846398748901
+   }
+  ],
+  "aggressive": [
+   {
+    "factor": 0.6,
+    "spend": 1551913.4794246792,
+    "feasible": "True",
+    "proportional_spend": 1551913.4794246813,
+    "optimised_gain": -1760435.2774457228,
+    "proportional_gain": -2677810.5984426844,
+    "marginal_return": null
+   },
+   {
+    "factor": 0.65,
+    "spend": 1681239.6027100692,
+    "feasible": "True",
+    "proportional_spend": 1681239.6027100715,
+    "optimised_gain": -1483601.7380027242,
+    "proportional_gain": -2317716.232067303,
+    "marginal_return": 2.140584844038796
+   },
+   {
+    "factor": 0.7,
+    "spend": 1810565.7259954568,
+    "feasible": "True",
+    "proportional_spend": 1810565.7259954615,
+    "optimised_gain": -1208067.708056024,
+    "proportional_gain": -1957621.8656919228,
+    "marginal_return": 2.1305365300301427
+   },
+   {
+    "factor": 0.75,
+    "spend": 1939891.8492808496,
+    "feasible": "True",
+    "proportional_spend": 1939891.8492808517,
+    "optimised_gain": -934803.9890989731,
+    "proportional_gain": -1597527.4993165412,
+    "marginal_return": 2.112981600430574
+   },
+   {
+    "factor": 0.8,
+    "spend": 2069217.9725662358,
+    "feasible": "True",
+    "proportional_spend": 2069217.9725662419,
+    "optimised_gain": -678281.21268783,
+    "proportional_gain": -1269854.307757578,
+    "marginal_return": 1.983534106601725
+   },
+   {
+    "factor": 0.85,
+    "spend": 2198544.0958516244,
+    "feasible": "True",
+    "proportional_spend": 2198544.095851632,
+    "optimised_gain": -428571.97663296846,
+    "proportional_gain": -942181.1161986163,
+    "marginal_return": 1.9308491564679413
+   },
+   {
+    "factor": 0.9,
+    "spend": 2327870.2191370297,
+    "feasible": "True",
+    "proportional_spend": 2327870.2191370223,
+    "optimised_gain": -177070.5869445159,
+    "proportional_gain": -614507.9246396533,
+    "marginal_return": 1.9447067869916959
+   },
+   {
+    "factor": 0.95,
+    "spend": 2457196.3424224146,
+    "feasible": "True",
+    "proportional_spend": 2457196.342422412,
+    "optimised_gain": 56598.558678293506,
+    "proportional_gain": -307253.96231982706,
+    "marginal_return": 1.8068209243941389
+   },
+   {
+    "factor": 1.0,
+    "spend": 2586522.4657078013,
+    "feasible": "True",
+    "proportional_spend": 2586522.465707802,
+    "optimised_gain": 286194.9722386031,
+    "proportional_gain": 0.0,
+    "marginal_return": 1.7753289724277461
+   },
+   {
+    "factor": 1.05,
+    "spend": 2715848.588993187,
+    "feasible": "True",
+    "proportional_spend": 2715848.5889931927,
+    "optimised_gain": 500819.71677323175,
+    "proportional_gain": 291310.6558043135,
+    "marginal_return": 1.6595621911670018
+   },
+   {
+    "factor": 1.1,
+    "spend": 2845174.712278577,
+    "feasible": "True",
+    "proportional_spend": 2845174.7122785826,
+    "optimised_gain": 707450.9076306772,
+    "proportional_gain": 582621.311608627,
+    "marginal_return": 1.59775291803546
+   },
+   {
+    "factor": 1.15,
+    "spend": 2974500.8355639633,
+    "feasible": "True",
+    "proportional_spend": 2974500.835563972,
+    "optimised_gain": 903675.9562793209,
+    "proportional_gain": 854789.8355197336,
+    "marginal_return": 1.5172885698864595
+   },
+   {
+    "factor": 1.2,
+    "spend": 3103826.95884935,
+    "feasible": "True",
+    "proportional_spend": 3103826.9588493626,
+    "optimised_gain": 1097927.911909807,
+    "proportional_gain": 1126958.359430841,
+    "marginal_return": 1.502031845506002
+   },
+   {
+    "factor": 1.25,
+    "spend": 3233153.0821347684,
+    "feasible": "True",
+    "proportional_spend": 3233153.0821347525,
+    "optimised_gain": 1271134.7022611685,
+    "proportional_gain": 1399126.883341949,
+    "marginal_return": 1.339302423603157
+   },
+   {
+    "factor": 1.3,
+    "spend": 3362479.205420157,
+    "feasible": "True",
+    "proportional_spend": 3362479.205420143,
+    "optimised_gain": 1438632.0064115832,
+    "proportional_gain": 1642901.0565263806,
+    "marginal_return": 1.2951544505883963
+   },
+   {
+    "factor": 1.35,
+    "spend": 3491805.328705546,
+    "feasible": "True",
+    "proportional_spend": 3491805.3287055334,
+    "optimised_gain": 1596539.239493086,
+    "proportional_gain": 1886675.2297108108,
+    "marginal_return": 1.2210002826191793
+   },
+   {
+    "factor": 1.4,
+    "spend": 3621131.4519909266,
+    "feasible": "True",
+    "proportional_spend": 3621131.451990923,
+    "optimised_gain": 1752409.090783162,
+    "proportional_gain": 2130449.4028952415,
+    "marginal_return": 1.2052464523824162
+   }
+  ]
+ },
+ "recommendations": {
+  "0.8": {
+   "guardrail": "large",
+   "label": "Large (\u00b150%)",
+   "reasons": [
+    "Aggressive (0\u20132\u00d7, extrapolates): not recommended \u2014 relies on response curves beyond 1.5\u00d7 historical spend (email). Test before acting."
+   ],
+   "increase": [
+    "email",
+    "social"
+   ],
+   "decrease": [
+    "paid_search"
+   ],
+   "baseline": "scaling today's mix",
+   "summary": "Large (\u00b150%): expected gain vs scaling today's mix +595,119 [+465,897, +732,038], 100% chance of beating scaling today's mix."
+  },
+  "0.9": {
+   "guardrail": "moderate",
+   "label": "Moderate (\u00b125%)",
+   "reasons": [
+    "Large (\u00b150%): adds only +9% over Moderate (\u00b125%) for larger moves \u2014 diminishing returns."
+   ],
+   "increase": [
+    "social",
+    "email"
+   ],
+   "decrease": [
+    "paid_search"
+   ],
+   "baseline": "scaling today's mix",
+   "summary": "Moderate (\u00b125%): expected gain vs scaling today's mix +401,813 [+335,874, +463,928], 100% chance of beating scaling today's mix."
+  },
+  "1": {
+   "guardrail": "moderate",
+   "label": "Moderate (\u00b125%)",
+   "reasons": [
+    "Large (\u00b150%): adds only +21% over Moderate (\u00b125%) for larger moves \u2014 diminishing returns."
+   ],
+   "increase": [
+    "social",
+    "email"
+   ],
+   "decrease": [
+    "paid_search"
+   ],
+   "baseline": "today",
+   "summary": "Moderate (\u00b125%): expected gain vs today +234,252 [+193,980, +269,586], 100% chance of beating today."
+  },
+  "1.1": {
+   "guardrail": "large",
+   "label": "Large (\u00b150%)",
+   "reasons": [
+    "Aggressive (0\u20132\u00d7, extrapolates): not recommended \u2014 relies on response curves beyond 1.5\u00d7 historical spend (email). Test before acting."
+   ],
+   "increase": [
+    "email",
+    "social",
+    "paid_search"
+   ],
+   "decrease": [],
+   "baseline": "scaling today's mix",
+   "summary": "Large (\u00b150%): expected gain vs scaling today's mix +116,537 [+51,236, +167,537], 100% chance of beating scaling today's mix."
+  },
+  "1.2": {
+   "guardrail": null,
+   "reasons": [
+    "Moderate (\u00b125%): stops here \u2014 only 0% chance of beating scaling today's mix (bar is 80%)."
+   ],
+   "summary": "No reallocation is confidently better than scaling today's mix (scale every channel by the same factor). Run experiments on the largest channels to sharpen the curves."
+  }
+ },
+ "notes": []
+}
