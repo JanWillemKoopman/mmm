@@ -79,6 +79,16 @@ class Stage:
     optional: bool = False
 
 
+# Plain-language step names for the user (mmm_ai: "MMM voor beginners", see docs/stappenplan.md).
+SIMPEL: dict[int, str] = {
+    0: "Het doel bepalen", 1: "Je data bekijken", 2: "Afspreken wat we meten",
+    3: "De tabel maken", 4: "De data controleren", 5: "Kennis van buiten zoeken (optioneel)",
+    6: "Andere invloeden kiezen", 7: "Verwachtingen vooraf vastleggen", 8: "Het model laten rekenen",
+    9: "Het rekenwerk controleren", 10: "De voorspelling testen", 11: "Het model verbeteren",
+    12: "Resultaten en budget", 13: "Een proef plannen", 14: "Rapport en presentatie",
+}
+LAATSTE_STAP = max(SIMPEL)
+
 STAGES: tuple[Stage, ...] = (
     Stage(0, "Frame the decision", "(conversation)", ()),
     Stage(1, "Discover", "/mmm-data-verkennen", ("discovery/discovery.json", "discovery/answers.md")),
@@ -399,7 +409,7 @@ def render_scan(res: ScanResult) -> str:
         label = s.status + (" (optional)" if s.optional and s.status == "todo" else "")
         ev = s.note or ", ".join(s.artifacts_found[:3])
         marker = " ← next" if s.num == res.next_stage else ""
-        lines.append(f"| {s.num} | {s.title}{marker} | {_ICON[s.status]} {label} | {ev} |")
+        lines.append(f"| {s.num} | {SIMPEL[s.num]} ({s.title}){marker} | {_ICON[s.status]} {label} | {ev} |")
     if res.stale:
         lines += ["", "## Stale outputs", ""] + [f"- {x}" for x in res.stale]
     if res.questions:
@@ -410,8 +420,14 @@ def render_scan(res: ScanResult) -> str:
         st = next(s for s in res.stages if s.num == res.next_stage)
         verb = {"unconfirmed": "Confirm the gate for", "stale": "Re-run", "blocked": "Unblock"}.get(st.status, "Resume at")
         lines += ["", f"**Next:** {verb} stage {st.num} — {st.title} (`{st.command}`)"]
+        volgende = next((x.num for x in res.stages if x.num > st.num and x.status not in ("passed", "skipped")), None)
+        daarna = f"stap {volgende} – {SIMPEL[volgende]}" if volgende is not None else "klaar"
+        lines += [f"**Voor de gebruiker:** stap {st.num} van {LAATSTE_STAP} – {SIMPEL[st.num]}. Daarna: {daarna}."]
     else:
-        lines += ["", "**Next:** every stage is passed or skipped."]
+        lines += ["", "**Next:** every stage is passed or skipped.",
+                  "**Voor de gebruiker:** alle stappen zijn afgerond."]
+    nieuw = res.project_type == "greenfield" and all(x.status == "todo" for x in res.stages)
+    lines += [f"**Nieuw project:** {'ja – laat eerst de uitleg uit docs/stappenplan.md zien' if nieuw else 'nee – kort vertellen waar we waren'}"]
     return "\n".join(lines) + "\n"
 
 

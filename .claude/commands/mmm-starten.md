@@ -10,6 +10,22 @@ and a pipeline that runs to completion without stopping has almost certainly gue
 
 Load `mmm-regie` first.
 
+## How you talk to the user (mmm_ai — overrides every tone instruction below)
+
+The user is new to MMM. Follow "Communicatie: MMM voor beginners" in `CLAUDE.md` exactly:
+
+* **Every message** opens with `**Stap N van 14 – <naam>**` and ends with `**Volgende stap:** M – <naam>`.
+  Take both names from the scan line `**Voor de gebruiker:**` (step names are `SIMPEL` in
+  `lib/mmm_ai/project_scan.py`; the same list is in `docs/stappenplan.md`). Never show the
+  English stage titles below to the user.
+* **Short and simple:** what I did (1 sentence), what it means (1–3 sentences), what I need
+  from you (a question, max 3 options with a recommendation, or "niets"). About 120 words.
+* **While working:** write nothing, or one short plain sentence when it helps the user
+  ("Ik controleer nu of er weken ontbreken."). No lists of technical actions in between.
+  Write every action description the user sees in plain Dutch too.
+* **Gates are explained in user terms:** what the step checks and why it matters for the
+  budget decision, not how the gate is defined below.
+
 ## The loop
 
 ### 1. Scan — always first, every session
@@ -24,9 +40,15 @@ stage's status, stale outputs, questions for the user, and the next stage.
 
 ### 2. Understand — summarise before acting
 
-Tell the user in a few lines what you found: project type and why, what data exists, how
-far the pipeline got, anything stale or blocked. For **brownfield**, read the existing model
-code and artefacts before proposing anything, and load `mmm-nieuw-of-bestaand`.
+* **New project** (scan: `**Nieuw project:** ja`): show the welcome text from
+  `docs/stappenplan.md` (section "Welkomsttekst") almost verbatim — the short explanation of
+  what an MMM is, the 5 parts and 15 steps — then start stage 0 with its first question.
+  Show it once per project, never when continuing.
+* **Continuing** (scan: `nee`): no explanation of the process. One or two sentences: where
+  we are, what was done last, what comes now — in the message format above.
+
+For **brownfield**, read the existing model code and artefacts before proposing anything,
+and load `mmm-nieuw-of-bestaand`. Tell the user only what changes for them.
 
 ### 3. Ask — the scan's questions, a few at a time
 
@@ -53,9 +75,9 @@ Status is `passed`, `skipped` (not needed, e.g. stages 1 and 3 when the user alr
 model-ready table) or `blocked` (say what unblocks it). Only record what the user agreed to.
 A recorded gate reopens automatically as **stale** when its inputs change later.
 
-Then scan again and continue. Report progress **against gates, not tasks**: "Blocked at
-gate 3: 4% of spend is unmapped, here are the campaign names" is useful; "working on data
-preparation" is not.
+Then scan again and continue. Report progress **against steps, not tasks**, in plain
+language: "Stap 3 staat stil: van 4% van het budget weet ik niet bij welk kanaal het hoort.
+Hier zijn de campagnenamen." is useful; "working on data preparation" is not.
 
 ## The stages
 

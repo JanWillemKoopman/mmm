@@ -162,3 +162,23 @@ def test_cli_scan_runs_as_isolated_script(tmp_path):
 def test_scan_does_not_create_a_workspace(tmp_path):
     ps.main(["scan", "--project-dir", str(tmp_path)])
     assert not (tmp_path / "mmm-workspace").exists()
+
+
+# mmm_ai: plain-language step names for the user must cover every stage and match the
+# user-facing step plan, so chat headers ("Stap N van 14 – ...") stay consistent.
+def test_every_stage_has_a_plain_dutch_name():
+    assert set(ps.SIMPEL) == {s.num for s in ps.STAGES}
+    assert ps.LAATSTE_STAP == max(s.num for s in ps.STAGES)
+
+
+def test_step_plan_doc_matches_plain_names():
+    doc = (Path(__file__).parent.parent / "docs" / "stappenplan.md").read_text(encoding="utf-8")
+    for num, naam in ps.SIMPEL.items():
+        kort = naam.replace(" (optioneel)", "")
+        assert f"| {num} | {kort} |" in doc, f"stap {num} ({kort}) ontbreekt in docs/stappenplan.md"
+
+
+def test_scan_output_tells_the_user_where_they_are(tmp_path):
+    out = ps.render_scan(ps.scan(tmp_path))
+    assert "**Voor de gebruiker:** stap 0 van 14 – Het doel bepalen" in out
+    assert "**Nieuw project:** ja" in out
