@@ -16,3 +16,7 @@ data/*
 # Geheimen
 .env
 .env.*
+
+# MMM-werkmap: uitvoer per project, kan bedrijfsdata bevatten.
+# De demobestanden die al in git staan blijven als voorbeeld bewaard.
+mmm-workspace/
