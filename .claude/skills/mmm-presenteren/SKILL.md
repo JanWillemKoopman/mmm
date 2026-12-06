@@ -18,7 +18,7 @@ evidence, and the decision it supports.
 ## 1. Build the argument before the slides
 
 ```python
-from agent_mmm.reports.deck import build_deck, write_deck, render_deck_markdown, AUDIENCES
+from mmm_ai.reports.deck import build_deck, write_deck, render_deck_markdown, AUDIENCES
 
 deck = build_deck("cmo", company=..., tier=..., baseline_share=...,
                   contributions=..., reallocation=..., experiments=...)

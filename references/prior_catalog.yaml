@@ -1,6 +1,6 @@
 # Prior catalog for MMM channel parameters.
 #
-# Keys are taxonomy keys from agent_mmm.utils.channel_classifier.CHANNEL_TYPES.
+# Keys are taxonomy keys from mmm_ai.utils.channel_classifier.CHANNEL_TYPES.
 #
 # Two parameterisations are held for carryover:
 #   halflife_weeks  — the interpretable one. "Half the effect is gone after N weeks."

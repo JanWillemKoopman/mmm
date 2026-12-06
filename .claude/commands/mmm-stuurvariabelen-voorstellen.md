@@ -20,8 +20,8 @@ Generate control variable recommendations tailored to your industry and region.
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.controls_engine import recommend_controls
+   from mmm_ai.spec import load_spec
+   from mmm_ai.controls_engine import recommend_controls
 
    spec = load_spec("./mmm-workspace/spec.yaml")
    

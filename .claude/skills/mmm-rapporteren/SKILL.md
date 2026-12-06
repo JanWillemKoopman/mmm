@@ -115,10 +115,10 @@ Acquisition target WITH value_per_unit=250:
 ## Library Integration
 
 ```python
-from agent_mmm.reports.cmo import generate_cmo_report
-from agent_mmm.reports.cfo import generate_cfo_report
-from agent_mmm.reports.mops import generate_mops_report
-from agent_mmm.reports.ds import generate_ds_report
+from mmm_ai.reports.cmo import generate_cmo_report
+from mmm_ai.reports.cfo import generate_cfo_report
+from mmm_ai.reports.mops import generate_mops_report
+from mmm_ai.reports.ds import generate_ds_report
 
 # All return Markdown string and write to mmm-workspace/reports/<persona>.md
 report_md = generate_cmo_report(spec, run_id, metrics, diagnostics, channel_contributions, base=".")

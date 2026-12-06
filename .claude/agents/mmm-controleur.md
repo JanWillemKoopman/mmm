@@ -50,7 +50,7 @@ tea leaves.
 ## Running
 
 ```python
-from agent_mmm.diagnostics import run_diagnostics, decompose, load_idata
+from mmm_ai.diagnostics import run_diagnostics, decompose, load_idata
 
 idata = load_idata("mmm-workspace/runs/<run-id>/model.nc")
 findings = run_diagnostics(

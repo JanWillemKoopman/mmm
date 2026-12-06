@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from agent_mmm.taxonomy import (
+from mmm_ai.taxonomy import (
     MappingRule,
     apply_rules,
     apply_rules_with_provenance,

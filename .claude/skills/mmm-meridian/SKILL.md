@@ -298,7 +298,7 @@ seasonality has no equivalent at all; a log-link model cannot be ported. Expect 
 numbers, and reconcile on the decision (which channels to grow) rather than on the point
 estimates.
 
-`agent_mmm.backends.get_backend("meridian").translate(spec, priors=...)` generates the
+`mmm_ai.backends.get_backend("meridian").translate(spec, priors=...)` generates the
 code and lists every spec feature Meridian cannot express.
 
 ---

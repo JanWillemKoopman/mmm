@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agent_mmm.experiments import (
+from mmm_ai.experiments import (
     ChannelTestCandidate,
     build_roadmap,
     design_geo_holdout,

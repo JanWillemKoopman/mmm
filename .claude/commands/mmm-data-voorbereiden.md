@@ -25,9 +25,9 @@ rate. Nothing here guesses on the user's behalf without saying so.
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.utils.io import load_data
-   from agent_mmm.data_prep import suggest_imputation
+   from mmm_ai.spec import load_spec
+   from mmm_ai.utils.io import load_data
+   from mmm_ai.data_prep import suggest_imputation
 
    spec = load_spec("./mmm-workspace/spec.yaml")
    df = load_data(spec.data_path)
@@ -57,8 +57,8 @@ rate. Nothing here guesses on the user's behalf without saying so.
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.data_prep import prepare_dataset
+   from mmm_ai.spec import load_spec
+   from mmm_ai.data_prep import prepare_dataset
 
    spec = load_spec("./mmm-workspace/spec.yaml")
    df, report = prepare_dataset(
@@ -85,7 +85,7 @@ rate. Nothing here guesses on the user's behalf without saying so.
 
 Deliberately conservative. It does **not** deflate for inflation, convert currency, drop
 outliers, or apply any transformation the user did not ask for. Those are available as
-`deflate`, `convert_currency` and `flag_outliers` in `agent_mmm.data_prep`, and each needs
+`deflate`, `convert_currency` and `flag_outliers` in `mmm_ai.data_prep`, and each needs
 a decision the command cannot make.
 
 It also does not fix the problems that live upstream: spend dated by invoice rather than

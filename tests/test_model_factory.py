@@ -7,8 +7,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta, ControlMeta
-from agent_mmm.model_factory import (
+from mmm_ai.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta, ControlMeta
+from mmm_ai.model_factory import (
     build_model_config_priors, compile_spec, prepare_data, _dict_to_prior
 )
 
@@ -103,6 +103,6 @@ def test_build_mmm_constructs_without_error():
         "likelihood": {"distribution": "StudentT", "nu": 5,
                        "sigma": {"distribution": "HalfNormal", "sigma": 0.5}},
     }
-    from agent_mmm.model_factory import build_mmm
+    from mmm_ai.model_factory import build_mmm
     model = build_mmm(spec, model_config_dict=cfg)
     assert model is not None

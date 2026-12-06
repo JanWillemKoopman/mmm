@@ -20,7 +20,7 @@ the R² looks.
 ```
 
 ```python
-from agent_mmm.diagnostics import run_diagnostics
+from mmm_ai.diagnostics import run_diagnostics
 findings = run_diagnostics("run-id", idata=mmm.idata, spend_totals=totals)
 ```
 
@@ -95,7 +95,7 @@ cannot distinguish two channels, no sampler setting will make it do so.
 ## 2. Fit
 
 ```python
-from agent_mmm.fit_runner import compute_insample_metrics
+from mmm_ai.fit_runner import compute_insample_metrics
 compute_insample_metrics(mmm, y, spec)   # R², MAPE, wMAPE — per draw, with intervals
 ```
 
@@ -139,7 +139,7 @@ while its attribution swings between folds, and attribution is what you are sell
 ## 4. Baseline health
 
 ```python
-from agent_mmm.diagnostics import decompose, check_baseline
+from mmm_ai.diagnostics import decompose, check_baseline
 dec = decompose(mmm.idata)
 print(dec["shares"])                       # intercept / trend / seasonality / controls / media
 print(check_baseline(mmm.idata, decomposition=dec))
@@ -159,7 +159,7 @@ most often skipped. See `mmm-basislijn-en-trend` for what to do about each failu
 ## 5. Did the data teach us anything?
 
 ```python
-from agent_mmm.diagnostics import check_prior_contraction
+from mmm_ai.diagnostics import check_prior_contraction
 check_prior_contraction(mmm.idata)     # needs the prior group
 ```
 
@@ -191,7 +191,7 @@ ROAS as a finding is how an assumption becomes a budget decision.
 | Contributions sum to target | exact (identity link) | Normalisation, un-broadcast intercept, or a log link |
 
 ```python
-from agent_mmm.diagnostics import check_attribution_plausibility
+from mmm_ai.diagnostics import check_attribution_plausibility
 check_attribution_plausibility(mmm.idata, spend_totals={"tv": 1_200_000, "sem": 800_000})
 ```
 
@@ -283,7 +283,7 @@ diagnostics section is for.
 ## Library
 
 ```python
-from agent_mmm.diagnostics import (
+from mmm_ai.diagnostics import (
     run_diagnostics, decompose, check_convergence, check_baseline,
     check_prior_contraction, check_attribution_plausibility, compare_models,
 )

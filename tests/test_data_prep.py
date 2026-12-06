@@ -8,12 +8,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.data_prep import (
+from mmm_ai.data_prep import (
     PrepReport, add_calendar_features, add_event_flags, aggregate_to_period,
     deflate, flag_outliers, impute, infer_aggregation, prepare_dataset,
     reindex_complete, standardise_dates, suggest_imputation,
 )
-from agent_mmm.spec import DataGranularity, MMMSpec
+from mmm_ai.spec import DataGranularity, MMMSpec
 
 DATA = Path(__file__).parent / "data"
 

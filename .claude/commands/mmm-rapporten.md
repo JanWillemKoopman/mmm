@@ -38,8 +38,8 @@ Generate reports for one or all stakeholder personas.
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.reports import (
+   from mmm_ai.spec import load_spec
+   from mmm_ai.reports import (
        generate_cmo_report, generate_cfo_report,
        generate_mops_report, generate_ds_report
    )
@@ -84,9 +84,9 @@ Generate reports for one or all stakeholder personas.
    "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
-   from agent_mmm.results_schema import load_all
-   from agent_mmm.compare import compare
-   from agent_mmm.charts import build_report
+   from mmm_ai.results_schema import load_all
+   from mmm_ai.compare import compare
+   from mmm_ai.charts import build_report
 
    latest = {}
    for r in load_all("mmm-workspace/runs"):
@@ -95,7 +95,7 @@ Generate reports for one or all stakeholder personas.
    if not results:
        print("No results.json found. Run /mmm-model-doorrekenen first."); raise SystemExit(1)
    comp = compare(results) if len(results) > 1 else None
-   from agent_mmm.budget import load_plans
+   from mmm_ai.budget import load_plans
    run_ids = {r.run_id for r in results}
    plans = [p for p in load_plans(".") if p.run_id in run_ids] or None   # from /mmm-budgetscenarios, if run
    out = build_report(results, comp, base=".", budget_plans=plans)

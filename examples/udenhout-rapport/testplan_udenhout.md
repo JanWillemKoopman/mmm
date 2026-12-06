@@ -18,7 +18,7 @@ indelingen, elk mogelijk tijdvenster, 12 weken voorperiode):
 | 8 weken | 2,8% | ~5,9% |
 | 12 weken | 2,4% | ~5,0% |
 
-De automatische berekening van agent-mmm gaf ~1%: te optimistisch, omdat de samenhang tussen voor- en testperiode
+De automatische berekening van mmm-ai gaf ~1%: te optimistisch, omdat de samenhang tussen voor- en testperiode
 per vestiging (rho) op 1,0 uitkomt bij zo weinig en zo verschillend grote regio's. We gebruiken de nep-test-cijfers.
 
 ## Wat het model per kanaal verwacht (aandeel van alle leads, 2023–2025, 90%-band)

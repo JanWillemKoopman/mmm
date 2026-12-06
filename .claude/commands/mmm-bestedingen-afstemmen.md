@@ -26,7 +26,7 @@ measuring something other than the money.
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
    import pandas as pd
-   from agent_mmm.reconciliation import reconcile_spend, render_reconciliation_report
+   from mmm_ai.reconciliation import reconcile_spend, render_reconciliation_report
 
    modelled = pd.read_csv("mmm-workspace/prepared/media_wide.csv")
    finance  = pd.read_csv("data/raw/finance_media_cost.csv")          # <-- edit

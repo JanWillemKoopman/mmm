@@ -42,7 +42,7 @@ With `value_per_unit`, the CFO report shows:
 ## Library Functions
 
 ```python
-from agent_mmm.target_units import is_monetary, spend_to_return_ratio, roas_label, cpa_label
+from mmm_ai.target_units import is_monetary, spend_to_return_ratio, roas_label, cpa_label
 
 # Check if monetary
 if is_monetary(spec.target_unit):

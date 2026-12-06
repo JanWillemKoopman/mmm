@@ -28,9 +28,9 @@ risks, then recommend one with the reason.
    "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
-   from agent_mmm.results_schema import load_all
-   from agent_mmm.compare import compare
-   from agent_mmm.budget import run_budget, GUARDRAILS, BUDGET_FACTORS, Guardrail
+   from mmm_ai.results_schema import load_all
+   from mmm_ai.compare import compare
+   from mmm_ai.budget import run_budget, GUARDRAILS, BUDGET_FACTORS, Guardrail
 
    BUDGET = BUDGET_FACTORS            # e.g. (0.85, 1.0, 1.15)
    LADDER = GUARDRAILS                # e.g. (Guardrail("tight", "Tight (±15%)", 0.85, 1.15),) + GUARDRAILS

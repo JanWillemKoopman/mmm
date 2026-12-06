@@ -27,7 +27,7 @@ confidence in the wrong direction. Say so, and say what would fix it.
 ## 2. Measure the noise before designing anything
 
 ```python
-from agent_mmm.experiments import (
+from mmm_ai.experiments import (
     estimate_geo_cv, estimate_pre_period_correlation, estimate_period_cv,
 )
 
@@ -51,7 +51,7 @@ reconstructed after the fact: the pre-period has to be recorded before the buy c
 ## 3. Power
 
 ```python
-from agent_mmm.experiments import geo_lift_mde, required_geos_for_mde, holdout_mde
+from mmm_ai.experiments import geo_lift_mde, required_geos_for_mde, holdout_mde
 
 mde = geo_lift_mde(n_treatment=20, n_control=20, cv=cv,
                    pre_period_correlation=rho, duration_periods=8)
@@ -80,7 +80,7 @@ a different and better design.
 ## 4. The expected effect, and the carryover discount
 
 ```python
-from agent_mmm.experiments import expected_lift_from_share
+from mmm_ai.experiments import expected_lift_from_share
 
 expected = expected_lift_from_share(contribution_share=0.12, holdout_fraction=1.0)
 ```
@@ -120,7 +120,7 @@ the channel where the model and reality most often disagree.
 ## 6. Building the roadmap
 
 ```python
-from agent_mmm.experiments import ChannelTestCandidate, build_roadmap, render_roadmap
+from mmm_ai.experiments import ChannelTestCandidate, build_roadmap, render_roadmap
 
 roadmap = build_roadmap(candidates, n_geos_available=40, geo_cv=cv,
                         pre_period_correlation=rho, duration_periods=8)

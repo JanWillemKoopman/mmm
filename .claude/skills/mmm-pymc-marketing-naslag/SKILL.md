@@ -600,9 +600,9 @@ sensitivity_analysis
 
 ---
 
-## The agent_mmm library
+## The mmm_ai library
 
-Ships at `plugins/agent-mmm/lib/agent_mmm/`. Install: `pip install -e "plugins/agent-mmm[pymc]"`.
+Ships at `lib/mmm_ai/`. Install: `pip install -e ".[pymc]"`.
 
 | Module | Entry point | Purpose |
 |---|---|---|

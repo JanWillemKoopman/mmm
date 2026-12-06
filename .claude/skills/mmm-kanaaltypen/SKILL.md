@@ -279,7 +279,7 @@ channels:
     expected_sign: negative
 ```
 
-`agent_mmm.utils.channel_classifier.classify_channel()` proposes a type from the column
+`mmm_ai.utils.channel_classifier.classify_channel()` proposes a type from the column
 name; `get_channel_type()` returns its half-life, funnel stage and default role. It is a
 starting point — column names lie, and confirming each assignment with the client is part
 of intake.

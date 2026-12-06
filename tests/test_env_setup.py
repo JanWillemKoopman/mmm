@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm import env_setup as es
+from mmm_ai import env_setup as es
 
 UV = {"uv": {"path": "/x/uv", "version": "uv 0.9"}, "pyenv": None, "pyenv_versions": [], "pythons": {}}
 NONE = {"uv": None, "pyenv": None, "pyenv_versions": [], "pythons": {}}

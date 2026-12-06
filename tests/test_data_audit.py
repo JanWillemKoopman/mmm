@@ -7,11 +7,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.utils.vif import compute_vif
-from agent_mmm.utils.seasonality import seasonal_strength
-from agent_mmm.utils.breaks import detect_structural_break
-from agent_mmm.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta
-from agent_mmm.data_audit import run_audit
+from mmm_ai.utils.vif import compute_vif
+from mmm_ai.utils.seasonality import seasonal_strength
+from mmm_ai.utils.breaks import detect_structural_break
+from mmm_ai.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta
+from mmm_ai.data_audit import run_audit
 
 
 # --- VIF tests ---

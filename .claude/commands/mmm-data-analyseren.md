@@ -17,10 +17,10 @@ description: Run the data quality audit on the dataset in spec.yaml, then turn i
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.utils.io import load_data
-   from agent_mmm.data_audit import run_audit
-   from agent_mmm.data_advisor import run_advisor
+   from mmm_ai.spec import load_spec
+   from mmm_ai.utils.io import load_data
+   from mmm_ai.data_audit import run_audit
+   from mmm_ai.data_advisor import run_advisor
 
    spec = load_spec("./mmm-workspace/spec.yaml")
    df = load_data(spec.data_path)

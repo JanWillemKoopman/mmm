@@ -73,7 +73,7 @@ When collapsing periods, the rule depends on what the variable *is*, not its dty
 | **Population** | mean or last | geo population |
 
 Summing a price index produces a number with no meaning, and nothing downstream will
-notice. `agent_mmm.data_prep.infer_aggregation()` derives the rule from the spec's
+notice. `mmm_ai.data_prep.infer_aggregation()` derives the rule from the spec's
 declared roles, and `aggregate_to_period()` reports which columns it summed and which it
 averaged so you can check.
 
@@ -151,7 +151,7 @@ Never blanket-`fillna(0)`. Zeroing a missing target invents a period of no sales
 a missing price invents a giveaway.
 
 ```python
-from agent_mmm.data_prep import suggest_imputation, impute, prepare_dataset
+from mmm_ai.data_prep import suggest_imputation, impute, prepare_dataset
 
 strategies = suggest_imputation(spec, df)   # proposal from declared roles
 strategies["competitor_spend"] = "interpolate"
@@ -185,7 +185,7 @@ much faster than CPI, which is the strongest argument for modelling on impressio
 than spend where you can.
 
 ```python
-from agent_mmm.data_prep import deflate, convert_currency
+from mmm_ai.data_prep import deflate, convert_currency
 df = deflate(df, ["tv_spend", "revenue"], cpi_series, base_period=df.index[-1])
 ```
 
@@ -205,7 +205,7 @@ Chinese New Year moves within Jan–Feb. Year-on-year comparison at fixed week n
 wrong for all three. Use explicit event flags anchored to the actual date.
 
 ```python
-from agent_mmm.data_prep import add_calendar_features, add_event_flags
+from mmm_ai.data_prep import add_calendar_features, add_event_flags
 df = add_calendar_features(df, "date", country="GB")
 df = add_event_flags(df, "date", {
     "black_friday": ("2024-11-25", "2024-12-02"),
@@ -262,7 +262,7 @@ Anyone should be able to rebuild the exact dataset a model was fitted to.
 
 * **Versioned raw extracts.** Keep them; platforms restate history.
 * **Deterministic pipeline.** Same inputs, same output, every time. No manual steps.
-* **Fingerprint the modelling frame.** `agent_mmm.fit_runner.data_fingerprint()` hashes it
+* **Fingerprint the modelling frame.** `mmm_ai.fit_runner.data_fingerprint()` hashes it
   and stores the hash in `metrics.json`, so a run can always be tied to its input.
 * **Record library versions.** `environment_metadata()` captures pymc-marketing, PyMC,
   ArviZ, NumPy, pandas — enough to explain why a rerun differs.
@@ -313,7 +313,7 @@ Reproducibility
   [ ] Taxonomy mapping versioned
 ```
 
-`agent_mmm.data_audit.run_audit(spec)` mechanises most of this and writes
+`mmm_ai.data_audit.run_audit(spec)` mechanises most of this and writes
 `mmm-workspace/audit/audit_report.md`. Run it before every fit, and again at every
 refresh.
 

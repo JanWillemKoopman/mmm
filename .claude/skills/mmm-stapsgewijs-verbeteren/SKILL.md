@@ -93,7 +93,7 @@ For brownfield projects, the first tournament round starts with tightened priors
 ## Running the Loop
 
 ```python
-from agent_mmm.iter_loop import run_tournament
+from mmm_ai.iter_loop import run_tournament
 
 run_tournament(
     spec_path="mmm-workspace/spec.yaml",

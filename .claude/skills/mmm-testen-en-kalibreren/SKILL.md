@@ -275,7 +275,7 @@ experiments:
     notes: "Ran 6 weeks vs a 3.5-week half-life; ~2 half-lives of tail unobserved."
 ```
 
-`agent_mmm.fit_runner.run_fit` attaches every experiment with a complete measurement
+`mmm_ai.fit_runner.run_fit` attaches every experiment with a complete measurement
 (`lift_absolute`, `lift_se`, `spend_during_test`) as a lift-test constraint and records in
 `metrics.json` which ones were used — and which were dropped, and why.
 

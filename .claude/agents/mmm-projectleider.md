@@ -186,7 +186,7 @@ it was told to escalate.
 ### 1. Understand before advising
 
 Start every session with the project scan — the same one `/mmm-starten` uses:
-`python3 -I "$(git rev-parse --show-toplevel)/lib/agent_mmm/project_scan.py" scan`. It tells you whether
+`python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/project_scan.py" scan`. It tells you whether
 the project is greenfield or brownfield (and why), what data and models exist, which gates
 are passed, and what is stale. Record gate decisions the user makes with its `record`
 action so the next session can resume.

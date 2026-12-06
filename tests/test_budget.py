@@ -9,11 +9,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from agent_mmm.budget import (
+from mmm_ai.budget import (
     GUARDRAILS, ChannelCurve, Guardrail, allocate, curves_from_results, evaluate, plan_budget, recommend,
     render_plan, run_budget,
 )
-from agent_mmm.compare import compare
+from mmm_ai.compare import compare
 from test_results_and_compare import CH, _results
 
 
@@ -145,7 +145,7 @@ def test_no_curves_raises():
 
 
 def test_saved_plans_round_trip_with_custom_settings(tmp_path):
-    from agent_mmm.budget import load_plans
+    from mmm_ai.budget import load_plans
     g = (Guardrail("tight", "Tight (±5%)", 0.95, 1.05),) + GUARDRAILS
     r = _results("pymc-marketing")
     tv = curves_from_results(r)["tv"].current
@@ -157,7 +157,7 @@ def test_saved_plans_round_trip_with_custom_settings(tmp_path):
 
 def test_report_includes_budget_section():
     pytest.importorskip("plotly")
-    from agent_mmm.charts import build_html
+    from mmm_ai.charts import build_html
     r = _results("pymc-marketing")
     page = build_html([r], budget_plans=[plan_budget(r)])
     assert "Budget scenarios" in page and "Small adjustments (±10%)" in page

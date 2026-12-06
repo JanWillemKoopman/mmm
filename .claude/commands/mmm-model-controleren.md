@@ -22,7 +22,7 @@ Run the full diagnostic suite on a completed run.
    import sys, pathlib, json, os
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.diagnostics import run_diagnostics
+   from mmm_ai.diagnostics import run_diagnostics
 
    runs_dir = pathlib.Path("./mmm-workspace/runs")
    run_id = "RUN_ID_PLACEHOLDER"  # replace with chosen run-id

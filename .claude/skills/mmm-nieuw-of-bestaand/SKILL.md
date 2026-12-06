@@ -42,7 +42,7 @@ description: |
 ## Prior Tightening Code (Brownfield)
 
 ```python
-from agent_mmm.iter_loop import tighten_priors_from_posterior
+from mmm_ai.iter_loop import tighten_priors_from_posterior
 import arviz as az
 
 idata = az.from_netcdf("mmm-workspace/runs/best-run/model.nc")

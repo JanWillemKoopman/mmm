@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.iter_loop import (
+from mmm_ai.iter_loop import (
     score_run, generate_variants, tighten_priors_from_posterior,
     run_tournament,
 )

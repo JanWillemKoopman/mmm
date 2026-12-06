@@ -18,8 +18,8 @@ Build the MMM model configuration from your spec and priors.
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.model_factory import compile_spec
+   from mmm_ai.spec import load_spec
+   from mmm_ai.model_factory import compile_spec
 
    spec = load_spec("./mmm-workspace/spec.yaml")
    with open("./mmm-workspace/priors/model_config.json") as f:

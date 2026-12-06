@@ -8,9 +8,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm import meridian_runner
-from agent_mmm.compare import compare, render_comparison, run_comparison
-from agent_mmm.results_schema import (
+from mmm_ai import meridian_runner
+from mmm_ai.compare import compare, render_comparison, run_comparison
+from mmm_ai.results_schema import (
     DEFAULT_MULTIPLIERS, ModelResults, build_results, fit_metrics, holdout_mask, load_all, summarize,
 )
 
@@ -204,8 +204,8 @@ def test_runner_module_imports_without_meridian():
 @pytest.mark.requires_pymc
 def test_pymc_fit_exports_comparable_results(tmp_path):
     pytest.importorskip("pymc_marketing")
-    from agent_mmm.fit_runner import SAMPLER_SMOKE, run_fit
-    from agent_mmm.spec import ChannelMeta, MMMSpec, TargetUnit, TargetUnitKind
+    from mmm_ai.fit_runner import SAMPLER_SMOKE, run_fit
+    from mmm_ai.spec import ChannelMeta, MMMSpec, TargetUnit, TargetUnitKind
 
     data = Path(__file__).parent / "data" / "synthetic_weekly.csv"
     spec = MMMSpec(mmm_type="greenfield", company_name="T", industry="t", region="SE",

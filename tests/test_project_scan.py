@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm import project_scan as ps
+from mmm_ai import project_scan as ps
 
 PLUGIN_ROOT = Path(__file__).parent.parent
 WEEKLY = Path(__file__).parent / "data" / "synthetic_weekly.csv"
@@ -30,7 +30,7 @@ def test_module_is_stdlib_only():
             roots |= {a.name.split(".")[0] for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
             roots.add(node.module.split(".")[0])
-    assert not roots - set(sys.stdlib_module_names) - {"__future__", "agent_mmm"}
+    assert not roots - set(sys.stdlib_module_names) - {"__future__", "mmm_ai"}
 
 
 def test_stages_match_the_run_command():

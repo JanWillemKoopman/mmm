@@ -29,7 +29,7 @@ channel does nothing", and budget moves on evidence that was never there.
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
    import pandas as pd
-   from agent_mmm.experiments import estimate_geo_cv, estimate_pre_period_correlation
+   from mmm_ai.experiments import estimate_geo_cv, estimate_pre_period_correlation
 
    panel = pd.read_csv("mmm-workspace/prepared/dataset.csv")          # <-- edit
    cv  = estimate_geo_cv(panel, geo_column="geo", target_column="revenue")
@@ -52,7 +52,7 @@ channel does nothing", and budget moves on evidence that was never there.
    "$PY" -P - "$PLUGIN_ROOT" <<'PY'
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
-   from agent_mmm.experiments import ChannelTestCandidate, build_roadmap, render_roadmap
+   from mmm_ai.experiments import ChannelTestCandidate, build_roadmap, render_roadmap
 
    candidates = [                                                     # <-- from the fitted model
        ChannelTestCandidate("search_brand", spend=900_000, contribution_share=0.12,

@@ -28,7 +28,7 @@ Run the tournament + posterior-informed refinement loop.
    import logging
    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s')
 
-   from agent_mmm.iter_loop import run_tournament
+   from mmm_ai.iter_loop import run_tournament
 
    result = run_tournament(
        spec_path="./mmm-workspace/spec.yaml",

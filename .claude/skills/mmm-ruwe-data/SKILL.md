@@ -39,7 +39,7 @@ about the business, not about the data. That is why this stage is mostly convers
 ## 2. Profile before you plan
 
 ```python
-from agent_mmm.discovery import discover, render_discovery_report
+from mmm_ai.discovery import discover, render_discovery_report
 
 report = discover("data/raw")        # read-only: reads everything, changes nothing
 print(render_discovery_report(report))
@@ -148,7 +148,7 @@ produces a model that is wrong in a way no diagnostic catches.
 ## 5. Campaign names to channels
 
 ```python
-from agent_mmm.taxonomy import suggest_rules, build_taxonomy, render_taxonomy_report
+from mmm_ai.taxonomy import suggest_rules, build_taxonomy, render_taxonomy_report
 
 rules  = suggest_rules(df["campaign_name"].unique())   # a draft to argue with
 result = build_taxonomy(df, name_column="campaign_name", spend_column="spend", rules=rules)
@@ -180,7 +180,7 @@ priority is a number someone should have chosen deliberately rather than inherit
 ## 6. Reconcile against finance
 
 ```python
-from agent_mmm.reconciliation import reconcile_spend, render_reconciliation_report
+from mmm_ai.reconciliation import reconcile_spend, render_reconciliation_report
 
 rec = reconcile_spend(modelled_df, finance_df, finance_spend_column="media_cost")
 ```

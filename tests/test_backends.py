@@ -6,9 +6,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.backends import available_backends, get_backend
-from agent_mmm.backends.base import Capability
-from agent_mmm.spec import MMMSpec
+from mmm_ai.backends import available_backends, get_backend
+from mmm_ai.backends.base import Capability
+from mmm_ai.spec import MMMSpec
 
 DATA = Path(__file__).parent / "data"
 

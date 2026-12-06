@@ -15,7 +15,7 @@ Load `mmm-regie` first.
 ### 1. Scan — always first, every session
 
 ```bash
-python3 -I "$(git rev-parse --show-toplevel)/lib/agent_mmm/project_scan.py" scan
+python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/project_scan.py" scan
 ```
 
 Read-only. It reports the project type (greenfield/brownfield, with evidence), the
@@ -46,7 +46,7 @@ first.
 When the gate holds, or the user decides to skip or accept it, record it with their reason:
 
 ```bash
-python3 -I "$(git rev-parse --show-toplevel)/lib/agent_mmm/project_scan.py" record --stage N --status passed --note "REASON"
+python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/project_scan.py" record --stage N --status passed --note "REASON"
 ```
 
 Status is `passed`, `skipped` (not needed, e.g. stages 1 and 3 when the user already has a

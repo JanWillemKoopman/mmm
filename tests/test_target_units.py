@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.spec import TargetUnit, TargetUnitKind
-from agent_mmm.target_units import is_monetary, cpa_label, roas_label, spend_to_return_ratio
+from mmm_ai.spec import TargetUnit, TargetUnitKind
+from mmm_ai.target_units import is_monetary, cpa_label, roas_label, spend_to_return_ratio
 
 
 def monetary():

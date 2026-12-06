@@ -72,7 +72,7 @@ column. In pymc-marketing, model per-capita values or include population as a co
 * **Enough geos**: 5 minimum, 20+ comfortable.
 
 ```python
-from agent_mmm.data_prep import reindex_complete
+from mmm_ai.data_prep import reindex_complete
 df = reindex_complete(df, spec)     # inserts missing cells as NaN, then impute per role
 ```
 

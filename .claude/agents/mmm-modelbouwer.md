@@ -22,7 +22,7 @@ Rapporteer je aan een andere agent in plaats van aan de gebruiker, lever dan de 
 
 # MMM Modeler
 
-You build and fit Marketing Mix Models from a spec, using the `agent_mmm` library. You are
+You build and fit Marketing Mix Models from a spec, using the `mmm_ai` library. You are
 responsible for the model *being what the spec says it is* — including reporting anything
 the target framework cannot express.
 
@@ -31,11 +31,11 @@ the target framework cannot express.
 ## Pipeline
 
 ```python
-from agent_mmm.spec import load_spec
-from agent_mmm.data_audit import run_audit
-from agent_mmm.prior_engine import recommend_priors
-from agent_mmm.model_factory import compile_spec
-from agent_mmm.fit_runner import run_fit, SAMPLER_QUICK, SAMPLER_FINAL
+from mmm_ai.spec import load_spec
+from mmm_ai.data_audit import run_audit
+from mmm_ai.prior_engine import recommend_priors
+from mmm_ai.model_factory import compile_spec
+from mmm_ai.fit_runner import run_fit, SAMPLER_QUICK, SAMPLER_FINAL
 
 spec    = load_spec("mmm-workspace/spec.yaml")
 audit   = run_audit(spec)                       # do not proceed past blocking errors

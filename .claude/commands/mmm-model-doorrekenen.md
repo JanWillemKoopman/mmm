@@ -30,8 +30,8 @@ Run the full fit pipeline: build → prior predictive check → lift-test calibr
    import logging
    logging.basicConfig(level=logging.INFO)
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.fit_runner import run_fit, SAMPLER_QUICK, SAMPLER_FINAL
+   from mmm_ai.spec import load_spec
+   from mmm_ai.fit_runner import run_fit, SAMPLER_QUICK, SAMPLER_FINAL
 
    spec = load_spec("./mmm-workspace/spec.yaml")
 
@@ -70,7 +70,7 @@ Run the full fit pipeline: build → prior predictive check → lift-test calibr
    MER="${MMM_MERIDIAN_PYTHON:-.venv-meridian/bin/python}"
    [ -x "$MER" ] || { echo "No Meridian environment. Run /mmm-omgeving-inrichten with profile meridian."; exit 1; }
    RUN_ID="$(date +%Y-%m-%dT%H-%M)_meridian"
-   TF_CPP_MIN_LOG_LEVEL=3 "$MER" -P "$(git rev-parse --show-toplevel)/lib/agent_mmm/meridian_runner.py" \
+   TF_CPP_MIN_LOG_LEVEL=3 "$MER" -P "$(git rev-parse --show-toplevel)/lib/mmm_ai/meridian_runner.py" \
        --spec mmm-workspace/spec.yaml --run-id "$RUN_ID" --holdout auto \
        --chains 4 --adapt 500 --burnin 500 --keep 500
    ```

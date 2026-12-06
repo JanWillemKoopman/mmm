@@ -1,6 +1,6 @@
-"""Time-slice cross-validation for an agent-mmm spec (rolling origin).
+"""Time-slice cross-validation for an mmm-ai spec (rolling origin).
 
-Each fold fits the SAME model as /mmm-model-doorrekenen (agent_mmm.fit_runner.run_fit) on the
+Each fold fits the SAME model as /mmm-model-doorrekenen (mmm_ai.fit_runner.run_fit) on the
 first n_train periods, forecasts the next `horizon` periods, and records the
 out-of-sample error plus the channel ROAS estimated in that fold. Stable ROAS
 across folds and a small train-vs-test gap are what make a model trustworthy.
@@ -25,9 +25,9 @@ sys.path.insert(0, str(ROOT / "lib"))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from agent_mmm.fit_runner import SAMPLER_CV, run_fit  # noqa: E402
-from agent_mmm.spec import load_spec  # noqa: E402
-from agent_mmm.utils.io import load_data  # noqa: E402
+from mmm_ai.fit_runner import SAMPLER_CV, run_fit  # noqa: E402
+from mmm_ai.spec import load_spec  # noqa: E402
+from mmm_ai.utils.io import load_data  # noqa: E402
 
 
 def main() -> None:

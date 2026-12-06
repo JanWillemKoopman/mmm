@@ -8,9 +8,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.data_advisor import AREAS, advise, render_tips, run_advisor
-from agent_mmm.data_audit import run_audit
-from agent_mmm.spec import ChannelMeta, ControlMeta, Experiment, MMMSpec, TargetUnit, TargetUnitKind
+from mmm_ai.data_advisor import AREAS, advise, render_tips, run_advisor
+from mmm_ai.data_audit import run_audit
+from mmm_ai.spec import ChannelMeta, ControlMeta, Experiment, MMMSpec, TargetUnit, TargetUnitKind
 
 DATA = Path(__file__).parent / "data"
 
@@ -113,5 +113,5 @@ def test_brownfield_without_known_results(tmp_path):
 
 
 def test_clean_render_when_no_tips():
-    from agent_mmm.data_advisor import AdvisorReport
+    from mmm_ai.data_advisor import AdvisorReport
     assert "No data-quality issues" in render_tips(AdvisorReport(scorecard={a: "good" for a in AREAS}))

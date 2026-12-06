@@ -7,9 +7,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.utils.channel_classifier import classify_channel, classify_channels
-from agent_mmm.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta
-from agent_mmm.prior_engine import recommend_priors, compute_spend_shares
+from mmm_ai.utils.channel_classifier import classify_channel, classify_channels
+from mmm_ai.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta
+from mmm_ai.prior_engine import recommend_priors, compute_spend_shares
 
 
 # --- Channel classifier tests ---

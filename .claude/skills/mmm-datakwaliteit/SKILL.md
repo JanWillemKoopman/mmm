@@ -14,7 +14,7 @@ uninformative, and messy data can be perfectly adequate.
 /mmm-data-analyseren
 ```
 ```python
-from agent_mmm.data_audit import run_audit
+from mmm_ai.data_audit import run_audit
 findings = run_audit(spec)      # -> mmm-workspace/audit/audit_report.md
 ```
 
@@ -68,7 +68,7 @@ correlates with it.
 * **Rectangular panel.** Every (geo, date) cell must exist. Neither pymc-marketing nor
   Meridian will impute one.
 
-`agent_mmm.data_prep.reindex_complete()` inserts missing cells as **NaN, not zero** — what
+`mmm_ai.data_prep.reindex_complete()` inserts missing cells as **NaN, not zero** — what
 they mean is a decision, not a default.
 
 ---
@@ -211,7 +211,7 @@ outcome than delivering a confident wrong answer in week ten.
 The audit says what is wrong; the advisor says what to do about it, now and next time.
 
 ```python
-from agent_mmm.data_advisor import run_advisor
+from mmm_ai.data_advisor import run_advisor
 tips = run_advisor(spec, findings, df=df)   # -> mmm-workspace/audit/data_quality_tips.md
 ```
 

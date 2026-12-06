@@ -21,8 +21,8 @@ channel down; where they agree with tight intervals, the number is robust.
    "$PY" -P - "$(git rev-parse --show-toplevel)" <<'EOF'
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
-   from agent_mmm.results_schema import load_all
-   from agent_mmm.compare import run_comparison
+   from mmm_ai.results_schema import load_all
+   from mmm_ai.compare import run_comparison
 
    results = load_all("mmm-workspace/runs")
    RUN_IDS = None   # replace with a list of run ids to restrict, e.g. ["..._pymc", "..._meridian"]

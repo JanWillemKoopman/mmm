@@ -30,7 +30,7 @@ Robyn is R-only. It is not installed; `/mmm-model-bouwen` generates Robyn code i
 
 3. **Show the plan.** Nothing is installed by this step:
    ```bash
-   python3 -I "$(git rev-parse --show-toplevel)/lib/agent_mmm/env_setup.py" plan --profile PROFILE --tool TOOL
+   python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/env_setup.py" plan --profile PROFILE --tool TOOL
    ```
    Show the user the commands verbatim. If there are **blockers** (no uv, no matching Python
    under pyenv), explain them and stop. Never install uv, pyenv or Python for the user with
@@ -38,13 +38,13 @@ Robyn is R-only. It is not installed; `/mmm-model-bouwen` generates Robyn code i
 
 4. **Apply only after the user confirms:**
    ```bash
-   python3 -I "$(git rev-parse --show-toplevel)/lib/agent_mmm/env_setup.py" apply --profile PROFILE --tool TOOL --yes
+   python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/env_setup.py" apply --profile PROFILE --tool TOOL --yes
    ```
    This installs, writes `mmm-workspace/env/PROFILE.lock.txt`, then runs the health check.
 
 5. **Read the health check.** It is also available alone:
    ```bash
-   python3 -I "$(git rev-parse --show-toplevel)/lib/agent_mmm/env_setup.py" check --profile PROFILE
+   python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/env_setup.py" check --profile PROFILE
    ```
    - **Not git-ignored** → explain that `mmm-workspace/` will hold client spend and sales
      data. Ask before changing their `.gitignore`; if they agree, re-run `check` with

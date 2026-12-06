@@ -25,7 +25,7 @@ it is usually done once by hand and never checked again.
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
    import pandas as pd
-   from agent_mmm.taxonomy import suggest_rules, build_taxonomy, render_taxonomy_report
+   from mmm_ai.taxonomy import suggest_rules, build_taxonomy, render_taxonomy_report
 
    FILE, NAME_COL, SPEND_COL = "data/raw/export.csv", "campaign_name", "spend"   # <-- edit
 
@@ -72,7 +72,7 @@ it is usually done once by hand and never checked again.
 7. Once coverage passes, pivot the long export to modelling shape:
 
    ```python
-   from agent_mmm.taxonomy import apply_rules, pivot_to_channels
+   from mmm_ai.taxonomy import apply_rules, pivot_to_channels
    df["channel"] = apply_rules(df, rules, name_column=NAME_COL)
    wide = pivot_to_channels(df, date_column="date", channel_column="channel",
                             value_columns={"spend": "sum", "impressions": "sum"},

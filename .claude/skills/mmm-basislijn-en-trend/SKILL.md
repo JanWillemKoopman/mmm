@@ -37,7 +37,7 @@ Before reading a single ROAS:
 | Seasonality amplitude | matches known seasonality | An implausibly large seasonal term is absorbing seasonal campaigns. |
 
 ```python
-from agent_mmm.diagnostics import decompose, check_baseline
+from mmm_ai.diagnostics import decompose, check_baseline
 dec = decompose(mmm.idata)          # totals and shares in target units
 print(dec["shares"])                # intercept / trend / seasonality / controls / media
 print(check_baseline(mmm.idata, decomposition=dec))
@@ -142,7 +142,7 @@ Friday's sales to whatever media ran during Black Friday.
 month-end effects in some categories.
 
 ```python
-from agent_mmm.data_prep import add_calendar_features, add_event_flags
+from mmm_ai.data_prep import add_calendar_features, add_event_flags
 df = add_calendar_features(df, "date", country="GB")
 df = add_event_flags(df, "date", {"black_friday_2024": ("2024-11-25", "2024-12-02")})
 ```
@@ -201,7 +201,7 @@ Two things break this legitimately:
   summed — forgetting that understates the baseline by a factor of *n periods*, which is
   how a model ends up "showing" that media drives 90% of sales.
 
-`agent_mmm.diagnostics.decompose()` handles both and is the single source the baseline
+`mmm_ai.diagnostics.decompose()` handles both and is the single source the baseline
 and attribution checks share, so they cannot report contradictory shares.
 
 ---

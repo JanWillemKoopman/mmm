@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for agent_mmm tests."""
+"""Shared pytest fixtures for mmm_ai tests."""
 import sys
 from pathlib import Path
 import pandas as pd

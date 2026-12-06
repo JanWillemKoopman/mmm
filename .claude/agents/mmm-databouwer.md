@@ -43,11 +43,11 @@ enters the pipeline here is invisible everywhere downstream.
 ## Pipeline
 
 ```python
-from agent_mmm.discovery import discover, render_discovery_report
-from agent_mmm.taxonomy import suggest_rules, build_taxonomy, render_taxonomy_report, pivot_to_channels
-from agent_mmm.reconciliation import reconcile_spend, render_reconciliation_report
-from agent_mmm.data_prep import prepare_dataset, suggest_imputation
-from agent_mmm.data_audit import run_audit, render_audit_report
+from mmm_ai.discovery import discover, render_discovery_report
+from mmm_ai.taxonomy import suggest_rules, build_taxonomy, render_taxonomy_report, pivot_to_channels
+from mmm_ai.reconciliation import reconcile_spend, render_reconciliation_report
+from mmm_ai.data_prep import prepare_dataset, suggest_imputation
+from mmm_ai.data_audit import run_audit, render_audit_report
 ```
 
 ### 1. Discover — read everything, decide nothing
@@ -99,7 +99,7 @@ findings = run_audit(spec, df=prepared)
 tips = run_advisor(spec, findings, df=prepared)       # data_quality_tips.md
 ```
 
-`run_advisor` (from `agent_mmm.data_advisor`) turns the audit into prioritised tips, each
+`run_advisor` (from `mmm_ai.data_advisor`) turns the audit into prioritised tips, each
 with evidence, the fix for this model and the change to data collection going forward,
 plus unused value in the dataset (geo detail, delivery metrics, unmodelled columns).
 

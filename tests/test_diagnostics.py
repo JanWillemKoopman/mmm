@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.diagnostics import (
+from mmm_ai.diagnostics import (
     run_diagnostics, check_convergence, check_overfit, check_prior_contraction,
     check_baseline, decompose,
     RHAT_FAIL, RHAT_TARGET, ESS_THRESHOLD, OVERFIT_GAP_THRESHOLD,
@@ -217,7 +217,7 @@ def test_decompose_applies_the_target_scale():
 
 
 def test_baseline_and_attribution_agree_on_the_same_denominator():
-    from agent_mmm.diagnostics import check_attribution_plausibility
+    from mmm_ai.diagnostics import check_attribution_plausibility
 
     idata = _idata_with_decomposition()
     dec = decompose(idata)
@@ -234,7 +234,7 @@ def test_negative_baseline_is_a_blocking_error(tmp_path):
 
 
 def test_implied_roas_is_in_target_units_not_normalised_units():
-    from agent_mmm.diagnostics import check_attribution_plausibility
+    from mmm_ai.diagnostics import check_attribution_plausibility
 
     idata = _idata_with_decomposition(n_dates=10, media=(1.0, 0.5), scale=100.0)
     # channel_0 contributes 1.0 * 10 * 100 = 1000 in target units.

@@ -132,11 +132,11 @@ identify the answer, and the next step is an experiment, not a third model.
 
 ## 5. Migration
 
-`agent_mmm` keeps the spec framework-agnostic so a project can be recompiled rather than
+`mmm_ai` keeps the spec framework-agnostic so a project can be recompiled rather than
 rebuilt:
 
 ```python
-from agent_mmm.model_factory import compile_spec
+from mmm_ai.model_factory import compile_spec
 spec.framework = "meridian"
 result = compile_spec(spec, priors=priors, build=False)
 print(result.code)          # runnable Meridian script

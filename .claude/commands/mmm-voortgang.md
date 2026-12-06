@@ -6,7 +6,7 @@ description: Show where an MMM project stands — project type, environment, dat
 
 1. Run the scan (read-only):
    ```bash
-   python3 -I "$(git rev-parse --show-toplevel)/lib/agent_mmm/project_scan.py" scan
+   python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/project_scan.py" scan
    ```
 
 2. If `mmm-workspace/leaderboard.json` exists, show the top 3 runs and their scores. For the

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.spec import (
+from mmm_ai.spec import (
     MMMSpec, MMMType, TargetUnitKind, load_spec, save_spec,
 )
 

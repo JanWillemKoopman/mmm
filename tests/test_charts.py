@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 pytest.importorskip("matplotlib")
 pytest.importorskip("plotly")
 
-from agent_mmm.charts import PALETTE, _human, build_html, build_report, channel_colors, model_colors
-from agent_mmm.compare import compare
+from mmm_ai.charts import PALETTE, _human, build_html, build_report, channel_colors, model_colors
+from mmm_ai.compare import compare
 from test_results_and_compare import _results
 
 

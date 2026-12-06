@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-# mmm_ai: agent-mmm is vendored into a project layout. Prompts live under
+# mmm_ai: mmm-ai is vendored into a project layout. Prompts live under
 # .claude/ (auto-loaded by Claude Code), lib/ and references/ at the repo root.
 # The PyMC Labs components in .claude/ are excluded: they follow their own conventions.
 PLUGIN_ROOT = Path(__file__).parent.parent
@@ -85,12 +85,12 @@ def test_command_frontmatter(path):
 # Sub-agent dispatch — the bug this test file was written for
 # --------------------------------------------------------------------------- #
 def test_orchestrator_can_actually_dispatch_sub_agents():
-    """The original bug: agent-mmm documented seven sub-agents and had no Task
+    """The original bug: mmm-ai documented seven sub-agents and had no Task
     tool, so it could not invoke any of them. Nothing failed — it simply did the
     work inline, or claimed to delegate and did not."""
     tools = [t.strip() for t in frontmatter(ORCHESTRATOR)["tools"].split(",")]
     assert "Task" in tools, (
-        "agent-mmm lists sub-agents but has no Task tool, so it cannot dispatch them"
+        "mmm-ai lists sub-agents but has no Task tool, so it cannot dispatch them"
     )
 
 
@@ -100,14 +100,14 @@ def test_every_dispatched_sub_agent_exists():
     agent_files = {p.stem for p in AGENTS}
     dispatched = referenced & SUB_AGENTS
     missing = dispatched - agent_files
-    assert not missing, f"agent-mmm dispatches sub-agents that do not exist: {sorted(missing)}"
+    assert not missing, f"mmm-ai dispatches sub-agents that do not exist: {sorted(missing)}"
 
 
 def test_all_sub_agents_are_reachable_from_the_orchestrator():
     """A sub-agent nobody dispatches is dead weight."""
     text = ORCHESTRATOR.read_text(encoding="utf-8")
     unreferenced = {a for a in SUB_AGENTS if f"`{a}`" not in text}
-    assert not unreferenced, f"sub-agents never referenced by agent-mmm: {sorted(unreferenced)}"
+    assert not unreferenced, f"sub-agents never referenced by mmm-ai: {sorted(unreferenced)}"
 
 
 def test_sub_agent_files_match_the_expected_set():
@@ -122,7 +122,7 @@ def test_sub_agents_do_not_recurse():
         if path.stem == "mmm-projectleider":
             continue
         tools = [t.strip() for t in frontmatter(path)["tools"].split(",")]
-        assert "Task" not in tools, f"{path.stem} has Task; only agent-mmm should dispatch"
+        assert "Task" not in tools, f"{path.stem} has Task; only mmm-ai should dispatch"
 
 
 def test_orchestrator_documents_when_not_to_dispatch():
@@ -192,26 +192,26 @@ def test_referenced_commands_exist():
 def test_referenced_library_symbols_exist():
     """A command telling the user to import something that has been renamed
     fails at the worst moment: in front of them, mid-task."""
-    import agent_mmm.discovery, agent_mmm.experiments, agent_mmm.reconciliation
-    import agent_mmm.reports.deck, agent_mmm.taxonomy
-    import agent_mmm.data_audit, agent_mmm.data_advisor
-    import agent_mmm.compare, agent_mmm.results_schema, agent_mmm.fit_runner, agent_mmm.charts, agent_mmm.budget
+    import mmm_ai.discovery, mmm_ai.experiments, mmm_ai.reconciliation
+    import mmm_ai.reports.deck, mmm_ai.taxonomy
+    import mmm_ai.data_audit, mmm_ai.data_advisor
+    import mmm_ai.compare, mmm_ai.results_schema, mmm_ai.fit_runner, mmm_ai.charts, mmm_ai.budget
 
     modules = {
-        "agent_mmm.discovery": agent_mmm.discovery,
-        "agent_mmm.taxonomy": agent_mmm.taxonomy,
-        "agent_mmm.reconciliation": agent_mmm.reconciliation,
-        "agent_mmm.experiments": agent_mmm.experiments,
-        "agent_mmm.reports.deck": agent_mmm.reports.deck,
-        "agent_mmm.data_audit": agent_mmm.data_audit,
-        "agent_mmm.data_advisor": agent_mmm.data_advisor,
-        "agent_mmm.compare": agent_mmm.compare,
-        "agent_mmm.results_schema": agent_mmm.results_schema,
-        "agent_mmm.fit_runner": agent_mmm.fit_runner,
-        "agent_mmm.charts": agent_mmm.charts,
-        "agent_mmm.budget": agent_mmm.budget,
+        "mmm_ai.discovery": mmm_ai.discovery,
+        "mmm_ai.taxonomy": mmm_ai.taxonomy,
+        "mmm_ai.reconciliation": mmm_ai.reconciliation,
+        "mmm_ai.experiments": mmm_ai.experiments,
+        "mmm_ai.reports.deck": mmm_ai.reports.deck,
+        "mmm_ai.data_audit": mmm_ai.data_audit,
+        "mmm_ai.data_advisor": mmm_ai.data_advisor,
+        "mmm_ai.compare": mmm_ai.compare,
+        "mmm_ai.results_schema": mmm_ai.results_schema,
+        "mmm_ai.fit_runner": mmm_ai.fit_runner,
+        "mmm_ai.charts": mmm_ai.charts,
+        "mmm_ai.budget": mmm_ai.budget,
     }
-    pattern = re.compile(r"from (agent_mmm[.\w]*) import ([^\n]+)")
+    pattern = re.compile(r"from (mmm_ai[.\w]*) import ([^\n]+)")
     missing = []
     for path in AGENTS + SKILLS + COMMANDS:
         for module_name, names in pattern.findall(path.read_text(encoding="utf-8")):
@@ -230,13 +230,13 @@ def test_referenced_library_symbols_exist():
 # --------------------------------------------------------------------------- #
 @pytest.mark.parametrize("path", COMMANDS, ids=lambda p: p.stem)
 def test_commands_locate_the_library_safely(path):
-    """Commands must load agent_mmm from ${CLAUDE_PLUGIN_ROOT}/lib and fail if it
+    """Commands must load mmm_ai from ${CLAUDE_PLUGIN_ROOT}/lib and fail if it
     is unset. Searching ~/.claude, or falling back to '.', imports whichever
-    directory named agent_mmm is found first — code from outside the plugin."""
+    directory named mmm_ai is found first — code from outside the plugin."""
     text = path.read_text(encoding="utf-8")
     assert "rglob(" not in text, f"/{path.stem} searches the filesystem for the library"
     assert "CLAUDE_PLUGIN_ROOT" not in text, f"/{path.stem} still refers to the plugin root"
-    if "from agent_mmm" in text:
+    if "from mmm_ai" in text:
         assert "$(git rev-parse --show-toplevel)" in text, f"/{path.stem} must locate the repo root"
         assert "python3 - " not in text, f"/{path.stem} must run in the project env ($PY), not system python3"
 

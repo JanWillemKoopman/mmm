@@ -5,8 +5,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta, ControlMeta
-from agent_mmm.controls_engine import recommend_controls
+from mmm_ai.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta, ControlMeta
+from mmm_ai.controls_engine import recommend_controls
 
 
 def _make_spec(industry: str = "insurance", region: str = "Sweden") -> MMMSpec:

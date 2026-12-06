@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from agent_mmm.reports.deck import (
+from mmm_ai.reports.deck import (
     AUDIENCES,
     build_deck,
     render_deck_markdown,

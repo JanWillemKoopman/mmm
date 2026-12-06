@@ -1,22 +1,11 @@
 # Overgenomen onderdelen
 
-Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhankelijk is van plugins of updates van anderen.
+Overgenomen code staat in deze repository zelf, zodat ze niet afhankelijk is van plugins of updates van anderen.
 
-**Namen (2026-12-06):** alle overgenomen skills, agents en commando's hebben een Nederlandse naam gekregen; mappen, bestanden, `name:`-velden en alle verwijzingen (ook in `lib/agent_mmm/project_scan.py` en de tests) zijn aangepast. De vertaaltabel staat in `docs/namen.md`. Wie later een nieuwe versie van de bron overneemt, moet de namen opnieuw omzetten.
+## MMM-toolkit
 
-## agent-mmm
-
-- **Bron:** https://github.com/Yakoub-ai/agent-mmm, commit `3b596ac5dcaa7eb3f179974e3273f38b57dd5fb1`, map `plugins/agent-mmm` (versie 0.4.0)
-- **Licentie:** in de bron staat geen LICENSE-bestand; `pyproject.toml` vermeldt "MIT". De eigenaar van deze repository heeft van de maker toestemming gekregen om alles te kopiëren. Bewaar dat bericht.
-- **Overgenomen:** `lib/`, `references/`, `tests/`, `pyproject.toml`, `skills/` → `.claude/skills/`, `commands/` → `.claude/commands/`, `agents/` → `.claude/agents/`. De originele README staat in `third_party/agent-mmm-README.md`.
-- **Wijzigingen:**
-  - verwijzingen `agent-mmm:mmm-…` naar skills vervangen door `mmm-…` (16 plekken in commands en agents), omdat er geen pluginnaam meer is (2026-12-06)
-  - `${CLAUDE_PLUGIN_ROOT}` in commands en agents vervangen door `$(git rev-parse --show-toplevel)`, omdat dit geen plugin meer is
-  - `tests/test_plugin_components.py` en `tests/test_project_scan.py` aangepast aan de nieuwe indeling; de componenten van PyMC Labs zijn uitgesloten van die tests
-  - `tests/test_plugin_manifest.py` en `tests/schemas/` verwijderd, omdat er geen pluginmanifest meer is
-  - één verwijzing in een commentaar in `lib/agent_mmm/project_scan.py` aangepast
-  - alle bestanden in `.claude/agents/` (ook die van PyMC Labs): een blok "Doelgroep en toon (mmm_ai)" direct na de frontmatter (2026-12-06)
-  - `lib/agent_mmm/meridian_runner.py` (2026-12-06): een landelijk model krijgt de jaarlijkse Fourier-termen uit de spec als controles, en `ModelSpec(knots=spec.trend.n_knots)` wordt doorgegeven. Zonder deze wijziging heeft Meridian geen seizoen
+- **Wat:** delen van `lib/mmm_ai/`, `references/`, `tests/`, `pyproject.toml` en de skills, agents en commando's in `.claude/` die niet van PyMC Labs zijn, zijn afgeleid van een extern open-sourceproject (december 2026). Ze zijn sindsdien hernoemd, vertaald en aangepast.
+- **Licentie:** MIT. De naamsvermelding en de licentietekst staan in `third_party/licenses/mmm-toolkit-MIT.txt`. Dat bestand moet blijven staan zolang deze code in de repository zit.
 
 ## PyMC Labs: pymc-modeling (plugins `pymc-core` en `pymc-marketing`)
 
@@ -32,7 +21,7 @@ Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhan
   - de hookcommando's verwijzen naar `$CLAUDE_PROJECT_DIR` in plaats van `${CLAUDE_PLUGIN_ROOT}`
   - `.claude/hooks/pymc/pymc_hooks/env_probe.py`: zoekt ook in `.venv-mmm`, anders controleerde de versiebewaker de Python van het systeem
   - `.claude/rules/pymc-marketing.md`: de versieregel ("1.2.0 vereist PyMC < 6.4") vervangen door de versies uit `requirements-lock.txt`
-  - `pymc-marketing-mmm` en `mmm-api-reference` (agent-mmm): een waarschuwing dat ze voor een oudere versie zijn geschreven
+  - `pymc-mmm` (voorheen `pymc-marketing-mmm`) en `mmm-pymc-marketing-naslag`: een waarschuwing dat ze voor een oudere versie zijn geschreven
   - niet gebruikte skills verwijderd: `pymc-marketing-clv`, `pymc-marketing-choice`, `bambi-modeling`, `nutpie-sampling`, `pytensor-workflows`, met hun regels in `.claude/rules/`
 
 ## PyMC Labs: decision-lab

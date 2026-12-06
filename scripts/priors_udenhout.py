@@ -1,6 +1,6 @@
 """Priors voor het Udenhout-model (fase 7): standaardaanbeveling + bewuste aanpassingen.
 
-1. Draait de prior-engine van agent-mmm op mmm-workspace/spec.yaml.
+1. Draait de prior-engine van mmm-ai op mmm-workspace/spec.yaml.
 2. Past daarna een paar dingen aan, elk met reden (zie AANPASSINGEN hieronder).
 3. Schrijft mmm-workspace/priors/model_config.json en priors_aanpassingen.md.
 
@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 
-from agent_mmm.prior_engine import recommend_priors  # noqa: E402
-from agent_mmm.spec import load_spec  # noqa: E402
+from mmm_ai.prior_engine import recommend_priors  # noqa: E402
+from mmm_ai.spec import load_spec  # noqa: E402
 
 # Breedte (sd op de geschaalde target, 1 = drukste week ~1.600 leads) van het effect per stuurvariabele.
 # Continue variabelen zijn geschaald naar bereik 1, dus 0,15 betekent: tussen laagste en hoogste week

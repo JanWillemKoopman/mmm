@@ -12,17 +12,17 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from agent_mmm.discovery import discover
-from agent_mmm.experiments import (
+from mmm_ai.discovery import discover
+from mmm_ai.experiments import (
     ChannelTestCandidate,
     build_roadmap,
     estimate_geo_cv,
     estimate_pre_period_correlation,
     render_roadmap,
 )
-from agent_mmm.reconciliation import reconcile_spend
-from agent_mmm.reports.deck import AUDIENCES, build_deck, render_deck_markdown
-from agent_mmm.taxonomy import apply_rules, build_taxonomy, pivot_to_channels, suggest_rules
+from mmm_ai.reconciliation import reconcile_spend
+from mmm_ai.reports.deck import AUDIENCES, build_deck, render_deck_markdown
+from mmm_ai.taxonomy import apply_rules, build_taxonomy, pivot_to_channels, suggest_rules
 
 RAW = Path(__file__).parent / "data" / "raw"
 

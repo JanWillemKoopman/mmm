@@ -1,7 +1,6 @@
 # Plan: Marketing Mix Model-webapp met PyMC-Marketing op Modal
 
 > **Status:** plan, nog niets gebouwd
-> **Gebaseerd op:** analyse van [Yakoub-ai/agent-mmm](https://github.com/Yakoub-ai/agent-mmm) (commit `3b596ac`, 14 nov 2026)
 > **Doel:** gebruikers bouwen in een webapp stap voor stap een betrouwbaar Marketing Mix Model (MMM): een bayesiaanse regressie met PyMC. Het rekenwerk draait in Modal.
 
 ---
@@ -14,107 +13,9 @@
 | Rekenkracht | **Modal**: alle Python draait daar, als losse functies die op de achtergrond starten |
 | Website | **Vercel** (deze repository), om te bouwen naar Next.js |
 | Database, inlog, bestanden | **Supabase**, project **GEO**, met tabellen die beginnen met `website_mmm_` |
-| Gebruiksvriendelijkheid | Overgenomen van agent-mmm: één begeleide route in stappen, elke stap sluit af met een *poort*, het systeem stelt alleen vragen die de gebruiker kan beantwoorden, en bij elke bevinding staat wat het betekent |
+| Gebruiksvriendelijkheid | Eén begeleide route in stappen, elke stap sluit af met een *poort*, het systeem stelt alleen vragen die de gebruiker kan beantwoorden, en bij elke bevinding staat wat het betekent |
 
-De belangrijkste les van agent-mmm: **de meeste slechte MMM's zijn geen slechte modellen, maar goede modellen op data die iets anders betekent dan de maker denkt.** De webapp is daarom vooral een begeleide route naar goede invoer. Het model zelf is het kleinste stuk.
-
----
-
-## 1. Analyse van agent-mmm
-
-### 1.1 Wat het is
-
-agent-mmm is een **plugin voor Claude Code**, geen webapp. Een AI-agent begeleidt de gebruiker in de terminal. Onder de motorkap zit een flinke Python-bibliotheek.
-
-| Onderdeel | Omvang | Wat het doet |
-|---|---|---|
-| `agents/` | 8 agents | Eén regisseur (`agent-mmm`) en 7 specialisten: data-engineer, onderzoeker, modelbouwer, diagnosticus, verbeteraar, experimentontwerper, rapporteur |
-| `commands/` | 22 commando's | `/mmm-starten` is de enige ingang die de gebruiker nodig heeft; de rest zijn losse stappen |
-| `skills/` | 28 kennisdocumenten | Vakkennis: kanaalrollen, baseline, priors, validatie, budget, rapportage |
-| `lib/agent_mmm/` | ~14.000 regels Python | Spec, data-audit, priors, modelbouw, fit, diagnose, budget, grafieken, rapporten |
-| `references/` | 3 YAML-catalogi | Standaard-priors per kanaaltype, controlevariabelen, onderzoeksbronnen |
-| `tests/` | 467 tests | Zonder MCMC; getoetst op synthetische data met een bekende uitkomst |
-
-Het ondersteunt drie frameworks: pymc-marketing (echt uitvoerbaar), Google Meridian en Meta Robyn (alleen codegeneratie). **Wij gebruiken alleen pymc-marketing.**
-
-### 1.2 De route: 15 stappen met poorten
-
-`/mmm-starten` draait steeds dezelfde lus:
-
-1. **Scannen.** Wat is er al, wat is gedaan, wat is verouderd?
-2. **Samenvatten** in een paar regels.
-3. **Vragen stellen**, een paar tegelijk, de belangrijkste eerst.
-4. **De volgende stap uitvoeren.**
-5. **De poort vastleggen** (geslaagd, overgeslagen of geblokkeerd) met de reden van de gebruiker, zodat een volgende sessie verder kan waar de vorige stopte.
-
-| # | Stap | Poort (wanneer mag je door?) |
-|---|---|---|
-| 0 | Beslissing kaderen | Er is een beslissing benoemd, met een datum en een gevolg |
-| 1 | Data ontdekken | Elke blokkerende vraag over de ruwe bestanden is beantwoord |
-| 2 | Intake en spec | Van elke kolom is de rol afgesproken |
-| 3 | Dataset bouwen | ≥99% van de uitgaven is aan een kanaal gekoppeld; afgestemd met financiën |
-| 4 | Audit | Geen blokkerende fouten; het kwaliteitsniveau is geaccepteerd |
-| 5 | Onderzoek | Bronnen genoemd, met hoe sterk ze zijn |
-| 6 | Causale specificatie | Elke variabele heeft een verantwoorde rol; geen mediatoren als controle |
-| 7 | Priors + priorcheck | Gesimuleerde uitkomsten zijn fysiek mogelijk |
-| 8 | Fitten | De sampler is klaar en de resultaten zijn weggeschreven |
-| 9 | Diagnose | Convergentie schoon, baseline gezond. Bij de eerste fout stoppen |
-| 10 | Valideren en vergelijken | Resultaten buiten de trainingsperiode bekend, ook de slechte |
-| 11 | Verbeteren | De score verbetert niet meer, of het aantal pogingen is op |
-| 12 | Interpreteren en budget | Bij elk getal staat de onzekerheid; de gebruiker heeft een *ladder* gezien, niet één "optimaal" plan |
-| 13 | Experimentenplan | Minstens één haalbare test met genoeg onderscheidend vermogen |
-| 14 | Opleveren | Rapporten per doelgroep; elke actie heeft een eigenaar en een datum |
-
-Als een stap mislukt, ga je **terug**, niet door:
-
-| Probleem | Terug naar |
-|---|---|
-| Audit blokkeert op datakwaliteit | Data (stap 1 of 3) |
-| Priorcheck geeft onmogelijke uitkomsten | Priors (7), daarna specificatie (6) |
-| Divergenties, hoge r-hat | Specificatie (6): de kanalen zijn niet te onderscheiden, het ligt niet aan de sampler |
-| Negatieve of te kleine baseline | Specificatie (6): meestal een ontbrekende controlevariabele of een mediator |
-| Past goed, voorspelt slecht | Specificatie (6): te veel gecorreleerde kanalen |
-| Eén kanaal krijgt een onwaarschijnlijk groot aandeel | Specificatie (6): kanalen samenvoegen en één eerlijk getal rapporteren |
-| Posterior wijkt nauwelijks af van de prior | Experimenten (13): de data kan dit niet beantwoorden |
-
-### 1.3 Wat het gebruiksvriendelijk maakt, en hoe wij dat overnemen
-
-| # | Principe in agent-mmm | Zo doen wij het in de webapp |
-|---|---|---|
-| 1 | **Eén ingang** (`/mmm-starten`) | Een projectpagina met een *stappenbalk*. De knop "Verder" brengt je altijd naar de juiste volgende stap |
-| 2 | **Verder waar je was**, via `progress.json` | De status per stap staat in Supabase (`website_mmm_stappen`) |
-| 3 | **Verouderd**: een poort gaat weer open als de invoer verandert | Elke stap bewaart een vingerafdruk van zijn invoer. Upload je nieuwe data, dan krijgen de stappen erna het label "verouderd" |
-| 4 | **Nooit gokken** wat alleen de gebruiker weet | Het systeem stelt een voorstel op, de gebruiker bevestigt. Openstaande blokkerende vragen houden de poort dicht |
-| 5 | **Snelle intake** (5 vragen) naast de volledige (39 vragen) | Twee routes: "Snel starten" en "Uitgebreid". Je kunt later altijd aanvullen |
-| 6 | **Kolommen automatisch herkennen** (datum, doel, uitgaven) | Na het uploaden staan de kolommen al ingevuld; de gebruiker controleert alleen |
-| 7 | **Rollen via vier ja/nee-vragen** (zie 4.3) | Per kolom een kaartje met vier vragen; de rol volgt daaruit |
-| 8 | **"Wat betekent 1 verkoop?"** stuurt de hele rapportage (ROAS of CPA) | Eén vraag bij de intake; bepaalt alle labels en eenheden |
-| 9 | **Elke bevinding noemt het gevolg** ("waarom dit ertoe doet") | Elke melding heeft een *wat*, een *waarom* en een *terug naar stap X* |
-| 10 | **Priors in begrijpelijke eenheden**: halfwaardetijd in weken, ROI-bandbreedte | Schuifjes in weken en in "per € 1 uitgaven". De wiskunde zit erachter |
-| 11 | **Priorcheck vóór het fitten** | Grafiek: "dit verwacht het model vóórdat het je data ziet", naast je echte omzet |
-| 12 | **Sampler-profielen** (smoke, quick, cv, final) | Drie knoppen: *Snel proberen*, *Testen*, *Definitief* |
-| 13 | **Diagnose stopt bij de eerste fout** | Stoplicht per controle; bij rood zie je waarom de rest nog niet te lezen is |
-| 14 | **Een budgetladder in plaats van één optimum** | Kleine, middelgrote en grote verschuivingen, telkens met onzekerheid en de kans dat het beter is dan nu |
-| 15 | **Rapporten per doelgroep** (CMO, CFO, Marketing Ops, Data Science) | Drie rapportweergaven: Directie, Financiën, Specialist |
-
-### 1.4 Wat we bewust níet overnemen (eerste versies)
-
-- **Meridian en Robyn.** Jij kiest voor PyMC. Eén framework houdt het eenvoudig.
-- **De vorm van een Claude Code-plugin.** Wij bouwen een webapp. Een AI-assistent is een optie voor fase 3.
-- **Ruwe exports uit meerdere bronnen** (campagnenamen koppelen aan kanalen, afstemmen met financiën). We beginnen met **één opgeschoonde CSV**, met per week één rij. Dat dekt de "snelle intake" van agent-mmm.
-- **Geo-panels** (data per regio). Komt in fase 3.
-- **De onderzoeksagent** (zoekt op het web naar benchmarks). Wij gebruiken een vaste, onderbouwde prior-catalogus.
-
-### 1.5 Code hergebruiken of niet?
-
-Wat er speelt:
-
-- **Er staat geen LICENSE-bestand in de repository.** `pyproject.toml` noemt wel "MIT", maar zonder licentietekst en copyright-regel. Vraag de auteur om bevestiging voordat je code overneemt.
-- **De bibliotheek installeert niet goed als pakket.** `prior_engine.py` en `controls_engine.py` lezen hun catalogus via `Path(__file__).parent.parent.parent / "references"`. Die map zit niet in het pakket, dus na `pip install` kan de prior-engine zijn catalogus niet vinden.
-- **De bibliotheek schrijft naar een map op schijf** (`mmm-workspace/`). Dat past wel in Modal (een Volume), maar al onze status hoort in Supabase.
-- Het is versie 0.4 van één auteur.
-
-**Advies:** schrijf een eigen, kleine pipeline direct op `pymc-marketing`. Neem uit agent-mmm de **ideeën, drempelwaarden en volgorde** over; die staan in dit plan. Krijg je bevestiging van de licentie, dan kun je losse modules overnemen met bronvermelding, zoals de data-audit en de budgetladder.
+De belangrijkste les: **de meeste slechte MMM's zijn geen slechte modellen, maar goede modellen op data die iets anders betekent dan de maker denkt.** De webapp is daarom vooral een begeleide route naar goede invoer. Het model zelf is het kleinste stuk.
 
 ---
 
@@ -169,7 +70,7 @@ omzet(week) = basis
 - **Verzadiging:** de eerste euro werkt beter dan de miljoenste. Logistische verzadiging: `f(x) = 1 − exp(−lam · x)` op geschaalde uitgaven.
 - **Bayesiaans** betekent: we beginnen met een redelijke verwachting (de *prior*), de data stuurt die bij, en we krijgen een *verdeling* terug in plaats van één getal. Daarmee hoort bij elke ROAS een bandbreedte, en dat is precies wat stakeholders moeten zien.
 
-### 3.2 Werkwijze per fit (volgorde uit agent-mmm)
+### 3.2 Werkwijze per fit (volgorde uit `lib/mmm_ai`)
 
 1. **Priorcheck.** Simuleer uitkomsten met alleen de priors. Liggen die ver buiten wat mogelijk is (media verklaart 300% van de omzet), pas dan eerst de priors aan.
 2. **Kalibreren** met experimenten, als die er zijn (fase 2). Liftmetingen worden onderdeel van het model zelf.
@@ -180,7 +81,7 @@ omzet(week) = basis
 
 ### 3.3 Codeschets (pymc-marketing 1.x)
 
-> Versie 1.0 brak met eerdere versies. Dit volgt de aantekeningen in agent-mmm (augustus 2026); **controleer het bij het bouwen tegen de actuele documentatie.**
+> Versie 1.0 brak met eerdere versies. Dit volgt de naslag `mmm-pymc-marketing-naslag`; **controleer het bij het bouwen tegen de actuele documentatie.**
 > - `from pymc_marketing.mmm import MMM`. De oude klasse bestaat niet meer.
 > - `idata` is een `xarray.DataTree`.
 > - `dims` is een tuple.
@@ -224,7 +125,7 @@ mmm.sample_posterior_predictive(X, extend_idata=True)              # 4. terugsch
 mmm.save("/modellen/<project>/<run>/model.nc")
 ```
 
-### 3.4 Drempelwaarden (overgenomen uit agent-mmm)
+### 3.4 Drempelwaarden (uit `lib/mmm_ai`)
 
 | Controle | Groen | Oranje | Rood / blokkeert |
 |---|---|---|---|
@@ -261,7 +162,7 @@ Elke stap heeft hetzelfde patroon op het scherm: **wat we gaan doen → wat jij 
 - **Poort:** de datum- en doelkolom zijn bevestigd; er staan geen blokkerende vragen open.
 
 ### Stap 2 — Kolommen en rollen
-Per kolom vier ja/nee-vragen, zoals in agent-mmm:
+Per kolom vier ja/nee-vragen, zoals in `lib/mmm_ai`:
 
 | Vraag | Nee → |
 |---|---|
@@ -328,7 +229,7 @@ modal_mmm/
   app.py              # Modal-app, image, secrets, volume, web-endpoint
   taken.py            # één functie per taak (tabel 5.3)
   mmm/
-    spec.py           # Pydantic-model van de projectspec (naar agent-mmm, vereenvoudigd)
+    spec.py           # Pydantic-model van de projectspec (vereenvoudigd)
     profiel.py        # kolommen herkennen, granulariteit, eerste vragen
     audit.py          # zes controlegroepen + kwaliteitsniveau
     priors.py         # catalogus → model_config; verbreden bij zwakke data
@@ -479,7 +380,7 @@ def api(verzoek: dict, authorization: str = Header(None)):
 
 ## 8. Testen
 
-Naar het voorbeeld van agent-mmm: **snel testen zonder MCMC, en één trage test met echte sampling.**
+Net als de bestaande tests: **snel testen zonder MCMC, en één trage test met echte sampling.**
 
 | Soort | Wat | Waar |
 |---|---|---|
@@ -521,7 +422,7 @@ Naar het voorbeeld van agent-mmm: **snel testen zonder MCMC, en één trage test
 - **Geo-panels** (`dims=("regio",)`).
 - **Meerdere ruwe bestanden**: ontdekken, campagnenamen koppelen aan kanalen, afstemmen met financiën.
 - **Experimentenplan** met onderscheidend vermogen (power analysis).
-- **AI-assistent** die bevindingen in gewone taal uitlegt en de vragen stelt, zoals de regisseur in agent-mmm. Een taalmodel *legt uit en stelt voor*; de beslissingen blijven bij de gebruiker en de berekeningen bij de pipeline.
+- **AI-assistent** die bevindingen in gewone taal uitlegt en de vragen stelt, zoals `mmm-projectleider`. Een taalmodel *legt uit en stelt voor*; de beslissingen blijven bij de gebruiker en de berekeningen bij de pipeline.
 
 ---
 
@@ -544,24 +445,23 @@ Naar het voorbeeld van agent-mmm: **snel testen zonder MCMC, en één trage test
 1. **Wie zijn de gebruikers?** Alleen jijzelf en klanten van je bureau, of open aanmelding voor iedereen? Dat bepaalt aanmelden, limieten en kosten.
 2. **Gedeelde inlog met ORBIT in GEO.** Is dat akkoord, of wil je later een apart Supabase-project (vraagt een upgrade naar Pro, of een project pauzeren)?
 3. **Next.js** als frontend: akkoord?
-4. **agent-mmm-code hergebruiken.** Eerst de auteur vragen naar de licentie, of alles zelf schrijven op basis van dit plan (mijn advies)?
-5. **Budget voor Modal** per maand en per gebruiker.
-6. **Productiebranch:** zal ik `main` aanmaken en Vercel daarop zetten?
+4. **Budget voor Modal** per maand en per gebruiker.
+5. **Productiebranch:** zal ik `main` aanmaken en Vercel daarop zetten?
 
 ---
 
-## Bronnen in agent-mmm
+## Waar staat wat in de code
 
 | Onderwerp | Bestand |
 |---|---|
 | De route en poorten | `.claude/commands/mmm-starten.md` |
 | Snelle intake | `.claude/commands/mmm-intake-kort.md` |
 | Volledige vragenlijst (39 vragen) | `.claude/skills/mmm-intakevragen/SKILL.md` |
-| Spec en rollen | `plugins/agent-mmm/lib/agent_mmm/spec.py` |
-| PyMC-modelbouw | `plugins/agent-mmm/lib/agent_mmm/backends/pymc_backend.py` |
-| Fit-volgorde en sampler-profielen | `plugins/agent-mmm/lib/agent_mmm/fit_runner.py` |
-| Priors en catalogus | `plugins/agent-mmm/lib/agent_mmm/prior_engine.py`, `references/prior_catalog.yaml` |
-| Audit-drempels | `plugins/agent-mmm/lib/agent_mmm/data_audit.py` |
-| Diagnose-drempels | `plugins/agent-mmm/lib/agent_mmm/diagnostics.py` |
-| Budgetladder | `plugins/agent-mmm/lib/agent_mmm/budget.py` |
-| Verbeterronde | `plugins/agent-mmm/lib/agent_mmm/iter_loop.py` |
+| Spec en rollen | `lib/mmm_ai/spec.py` |
+| PyMC-modelbouw | `lib/mmm_ai/backends/pymc_backend.py` |
+| Fit-volgorde en sampler-profielen | `lib/mmm_ai/fit_runner.py` |
+| Priors en catalogus | `lib/mmm_ai/prior_engine.py`, `references/prior_catalog.yaml` |
+| Audit-drempels | `lib/mmm_ai/data_audit.py` |
+| Diagnose-drempels | `lib/mmm_ai/diagnostics.py` |
+| Budgetladder | `lib/mmm_ai/budget.py` |
+| Verbeterronde | `lib/mmm_ai/iter_loop.py` |

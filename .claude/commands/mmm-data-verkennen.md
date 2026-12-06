@@ -29,9 +29,9 @@ decides nothing.
    if lib.exists():
        sys.path.insert(0, str(lib))
    try:
-       from agent_mmm.discovery import discover, render_discovery_report
+       from mmm_ai.discovery import discover, render_discovery_report
    except ImportError:
-       print("ERROR: agent_mmm not importable. Expected it at", lib)
+       print("ERROR: mmm_ai not importable. Expected it at", lib)
        raise SystemExit(1)
 
    report = discover(raw_dir)

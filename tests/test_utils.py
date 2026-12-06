@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.utils.moment_match import beta_moment_match, gamma_moment_match
-from agent_mmm.utils.io import load_data, validate_columns, parse_dates
+from mmm_ai.utils.moment_match import beta_moment_match, gamma_moment_match
+from mmm_ai.utils.io import load_data, validate_columns, parse_dates
 
 
 def test_beta_basic():
@@ -55,7 +55,7 @@ def test_load_csv(tmp_path):
 def test_load_parquet(tmp_path):
     # Parquet support is the optional `parquet` extra, not part of `dev`, so this
     # skips rather than failing a clean `pip install -e ".[dev]"`.
-    pytest.importorskip("pyarrow", reason="install agent-mmm[parquet] for parquet support")
+    pytest.importorskip("pyarrow", reason="install mmm-ai[parquet] for parquet support")
     df = pd.DataFrame({"date": ["2022-01-03"], "y": [1000.0]})
     p = tmp_path / "test.parquet"
     df.to_parquet(p, index=False)

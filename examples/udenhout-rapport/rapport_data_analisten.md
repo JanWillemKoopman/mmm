@@ -49,7 +49,7 @@ Dit rapport legt uit hoe het model is gebouwd, welke keuzes daarbij zijn gemaakt
 | Onderdeel | Keuze | Standaard of bewust? |
 |---|---|---|
 | Model | pymc-marketing MMM, één landelijke reeks | Bewust: 6 vestigingen is te weinig voor een regiomodel |
-| Uitwerking in de tijd (adstock) | Geometrisch: effect neemt elke week met een vast percentage af. Maximaal 18 weken. | Standaard van agent-mmm; één gedeelde maximumlengte, omdat de pymc-backend geen lengte per kanaal ondersteunt |
+| Uitwerking in de tijd (adstock) | Geometrisch: effect neemt elke week met een vast percentage af. Maximaal 18 weken. | Standaard van mmm-ai; één gedeelde maximumlengte, omdat de pymc-backend geen lengte per kanaal ondersteunt |
 | Verzadiging (saturation) | Logistisch: elke extra euro levert minder op | Standaard |
 | Seizoen | 2 Fourier-golven per jaar (vloeiende jaarlijkse golf) | Standaard; 3 golven getest in variant C, niet beter |
 | Trend | Rechte lijn `trend` (0 → 1) | Bewust: de pymc-backend negeert de trendinstelling uit de spec, daarom een eigen kolom |
@@ -60,7 +60,7 @@ Dit rapport legt uit hoe het model is gebouwd, welke keuzes daarbij zijn gemaakt
 
 ## 3. Aannames vooraf (priors)
 
-Een prior is wat het model vooraf aanneemt, vóór het de data ziet. We zijn uitgegaan van de catalogus van agent-mmm en hebben een paar dingen bewust aangepast (`scripts/priors_udenhout.py`):
+Een prior is wat het model vooraf aanneemt, vóór het de data ziet. We zijn uitgegaan van de catalogus van mmm-ai en hebben een paar dingen bewust aangepast (`scripts/priors_udenhout.py`):
 
 | Aanpassing | Van → naar | Waarom |
 |---|---|---|
@@ -122,7 +122,7 @@ Na de keuze voor B is het eindmodel op **alle 156 weken** gefit. Er is geen wegg
 
 **Passing:**
 - Het gemiddelde model verklaart 74% van de schommelingen in leads per week (R² 0,74) en zit er gemiddeld 49 leads per week naast (MAPE 4,2%).
-- Het rapport van agent-mmm noemt een R² van 0,375. Dat getal is per gesimuleerde reeks berekend, *inclusief* de toevallige ruis per week. Het is daardoor stelselmatig lager en niet te vergelijken met een gewone R². Wij rapporteren 0,74.
+- Het rapport van mmm-ai noemt een R² van 0,375. Dat getal is per gesimuleerde reeks berekend, *inclusief* de toevallige ruis per week. Het is daardoor stelselmatig lager en niet te vergelijken met een gewone R². Wij rapporteren 0,74.
 
 ![Model tegen werkelijkheid](figures/fit_holdout.png)
 
@@ -200,7 +200,7 @@ We hebben gesimuleerd hoe gevoelig een regiotest met 3 testvestigingen tegen 3 c
 
 **Besluit:** geen test in 2027. Radio en buitenreclame krijgen vaste aan/uit-blokken, zodat het model eind 2027 schone variatie heeft.
 
-**Let op:** de automatische krachtberekening van agent-mmm gaf ~1% MDE. Die is te optimistisch, omdat de samenhang tussen voor- en testperiode per vestiging (rho) bij 6 ongelijke vestigingen op 1,0 uitkomt. Details: `testplan_udenhout.md`.
+**Let op:** de automatische krachtberekening van mmm-ai gaf ~1% MDE. Die is te optimistisch, omdat de samenhang tussen voor- en testperiode per vestiging (rho) bij 6 ongelijke vestigingen op 1,0 uitkomt. Details: `testplan_udenhout.md`.
 
 ## 9. Beperkingen
 

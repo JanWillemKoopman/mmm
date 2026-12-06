@@ -364,7 +364,7 @@ def fig_cv_varianten():
 
 
 def fig_residuen(res, dates):
-    """Residuen over de tijd: agent-mmm noemt dit de nuttigste controle (patroon = iets mist)."""
+    """Residuen over de tijd: mmm-ai noemt dit de nuttigste controle (patroon = iets mist)."""
     s = res["series"]
     r = np.array(s["actual"]) - np.array(s["expected_mean"])
     gl = pd.Series(r).rolling(8, center=True, min_periods=4).mean().values
@@ -381,7 +381,7 @@ def fig_residuen(res, dates):
 
 
 def fig_aandeel(res):
-    """Aandeel in de leads met 90%-interval, inclusief basislijn (agent-mmm png_share)."""
+    """Aandeel in de leads met 90%-interval, inclusief basislijn (mmm-ai png_share)."""
     cs = res["channel_summary"]
     rijen = [("Basislijn", res["baseline_share"], GREY)]
     rijen += sorted([(NAMEN[ch], cs[ch]["share"], GREEN) for ch in ALL_CH], key=lambda x: -x[1]["mean"])
@@ -586,10 +586,10 @@ varieerden te weinig om hun effect scherp te bepalen.</li>
 (R², het deel van de variatie dat het model verklaart) en zit er gemiddeld {nl(mae)} leads per week naast.</p>
 {fig_html(f_fit, "Werkelijke leads per week (zwart) tegen het model (groen), met de 90%-band van het model. De band is "
           "breed omdat hij ook de toevallige schommeling per week bevat.")}
-<p class="muted">agent-mmm noemt een R² van 0,375. Dat getal is per gesimuleerde reeks berekend, inclusief de
+<p class="muted">mmm-ai noemt een R² van 0,375. Dat getal is per gesimuleerde reeks berekend, inclusief de
 toevallige ruis per week, en is daardoor stelselmatig lager. Het is niet te vergelijken met een gewone R².</p>
 <h3>Waar zit het model naast? Residuen over de tijd</h3>
-<p>Een <b>residu</b> is werkelijk min model, per week. Volgens agent-mmm is dit de nuttigste controle: losse uitschieters
+<p>Een <b>residu</b> is werkelijk min model, per week. Volgens mmm-ai is dit de nuttigste controle: losse uitschieters
 zijn normaal, maar een <b>patroon</b> (maandenlang te hoog, of elk jaar in dezelfde periode) wijst op iets dat het model mist,
 zoals een actie of een prijsverandering. De zwarte lijn moet rond nul blijven.</p>
 {fig_html(f_res, "Residu per week (groen = werkelijk hoger dan het model, grijs = lager) met het gemiddelde over 8 weken. "

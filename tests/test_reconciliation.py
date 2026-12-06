@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agent_mmm.reconciliation import reconcile_spend, render_reconciliation_report
+from mmm_ai.reconciliation import reconcile_spend, render_reconciliation_report
 
 
 @pytest.fixture

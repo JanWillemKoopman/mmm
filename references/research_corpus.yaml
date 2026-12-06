@@ -1,4 +1,4 @@
-# Curated offline reference corpus for agent-mmm.
+# Curated offline reference corpus for mmm-ai.
 #
 # This exists so the agent is not dependent on the network for the things that
 # change slowly: which framework does what, which methodology underpins a

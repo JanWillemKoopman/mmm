@@ -245,7 +245,7 @@ the rest of the intake conversation for you.
 ## Validating the spec
 
 ```python
-from agent_mmm.spec import load_spec
+from mmm_ai.spec import load_spec
 spec = load_spec("mmm-workspace/spec.yaml")
 spec.channel_columns()        # what enters the media transformation
 spec.control_columns()        # controls + non-media treatments

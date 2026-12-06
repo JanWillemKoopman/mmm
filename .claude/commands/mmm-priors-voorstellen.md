@@ -18,8 +18,8 @@ Generate channel-specific Bayesian prior parameters using the prior recommendati
    import sys, pathlib
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
 
-   from agent_mmm.spec import load_spec
-   from agent_mmm.prior_engine import recommend_priors
+   from mmm_ai.spec import load_spec
+   from mmm_ai.prior_engine import recommend_priors
 
    spec = load_spec("./mmm-workspace/spec.yaml")
    result = recommend_priors(spec, base=".")

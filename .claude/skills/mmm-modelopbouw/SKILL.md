@@ -138,8 +138,8 @@ optimiser, and say in the report where the data stops.
 ```python
 import numpy as np
 from pymc_extras.prior import Prior
-from agent_mmm.utils.channel_classifier import halflife_to_alpha, suggested_l_max
-from agent_mmm.utils.moment_match import beta_moment_match, gamma_moment_match
+from mmm_ai.utils.channel_classifier import halflife_to_alpha, suggested_l_max
+from mmm_ai.utils.moment_match import beta_moment_match, gamma_moment_match
 
 halflives = {"tv_grps": 3.5, "sem_spend": 0.5, "social_spend": 1.5}
 alpha_mu = np.array([halflife_to_alpha(h) for h in halflives.values()])
@@ -199,7 +199,7 @@ model_config = {
 }
 ```
 
-`agent_mmm.prior_engine.recommend_priors(spec)` generates all of this from the spec plus
+`mmm_ai.prior_engine.recommend_priors(spec)` generates all of this from the spec plus
 the data's own characteristics, and writes an audit report explaining every value.
 
 ---
@@ -302,7 +302,7 @@ search is the highest-value split in most accounts; prospecting vs retargeting i
 
 **Count the parameter budget.** Each channel costs ~3 parameters with no new observations.
 104 weeks and 10 channels is roughly 3 observations per parameter, and the priors are
-doing most of the work. `agent_mmm.data_audit` reports this ratio explicitly.
+doing most of the work. `mmm_ai.data_audit` reports this ratio explicitly.
 
 **No circularity.** Do not include SEM spend in a model whose target is search volume —
 search volume drives SEM impressions, not the reverse. See `mmm-oorzaak-en-gevolg`.
@@ -333,10 +333,10 @@ misallocated.
 ## Library
 
 ```python
-from agent_mmm.spec import load_spec
-from agent_mmm.prior_engine import recommend_priors
-from agent_mmm.model_factory import compile_spec
-from agent_mmm.fit_runner import run_fit
+from mmm_ai.spec import load_spec
+from mmm_ai.prior_engine import recommend_priors
+from mmm_ai.model_factory import compile_spec
+from mmm_ai.fit_runner import run_fit
 
 spec = load_spec("mmm-workspace/spec.yaml")
 priors = recommend_priors(spec)

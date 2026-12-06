@@ -63,7 +63,7 @@ that understates the baseline by a factor of *n periods* — which is exactly ho
 ends up "showing" that media drives 90% of sales.
 
 ```python
-from agent_mmm.diagnostics import decompose
+from mmm_ai.diagnostics import decompose
 dec = decompose(mmm.idata)      # handles scaling and broadcasting
 print(dec["shares"])            # intercept / trend / seasonality / controls / media
 ```

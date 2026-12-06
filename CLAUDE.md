@@ -7,7 +7,7 @@ Voorlopig werken we alleen met **demodata** (`data/demo/`) en **fictieve proefda
 
 **Doelgroep:** data-analisten die goed zijn met data, SQL en dashboards, maar **geen ervaring hebben met media mix modeling** en **geen diepgaande kennis van statistiek of data science**.
 Dit geldt voor álle communicatie: antwoorden in de chat, vragen bij poorten, samenvattingen van rapporten, de uitkomsten van agents en de documenten die je schrijft.
-Voor zover instructies in commando's, skills of agents (ook die van agent-mmm en PyMC Labs) een technischer toon voorschrijven, gaat deze sectie voor.
+Voor zover instructies in commando's, skills of agents (ook die van PyMC Labs) een technischer toon voorschrijven, gaat deze sectie voor.
 Inhoudelijke regels, zoals stoppen bij poorten en diagnostiek controleren, blijven gewoon gelden.
 
 **Taal:** Nederlands, ook als de bron (skill, rapport, foutmelding) Engels is.
@@ -34,20 +34,20 @@ Inhoudelijke regels, zoals stoppen bij poorten en diagnostiek controleren, blijv
 
 | Map / bestand | Inhoud | Herkomst |
 |---|---|---|
-| `.claude/commands/` | De stappen (`/mmm-starten` is de hoofdknop) | agent-mmm, enkele PyMC Labs |
-| `.claude/skills/mmm-*` | Naslagwerk per MMM-onderwerp | agent-mmm |
-| `.claude/agents/mmm-projectleider.md` + `mmm-*` | Hoofdagent en specialisten | agent-mmm |
+| `.claude/commands/` | De stappen (`/mmm-starten` is de hoofdknop) | eigen, enkele PyMC Labs |
+| `.claude/skills/mmm-*` | Naslagwerk per MMM-onderwerp | eigen |
+| `.claude/agents/mmm-projectleider.md` + `mmm-*` | Hoofdagent en specialisten | eigen |
 | `.claude/skills/pymc-*` | Kennis van PyMC en pymc-marketing | PyMC Labs |
 | `.claude/hooks/pymc/` | Bewakers die waarschuwen voor verkeerde PyMC-code | PyMC Labs |
-| `lib/agent_mmm/` | De Python-code (data, model, diagnose, budget, rapporten) | agent-mmm |
-| `references/` | Catalogi met priors en controlevariabelen, plus onderzoeksbronnen | agent-mmm |
-| `tests/` | 578 tests | agent-mmm |
+| `lib/mmm_ai/` | De Python-code (data, model, diagnose, budget, rapporten) | eigen |
+| `references/` | Catalogi met priors en controlevariabelen, plus onderzoeksbronnen | eigen |
+| `tests/` | 578 tests | eigen |
 | `data/demo/example_dataset.csv` | 104 weken synthetische data met bekende uitkomst | decision-lab |
 | `third_party/` | Licenties en het Modal-voorbeeld | zie `THIRD_PARTY.md` |
 | `docs/begrippen.md` | Begrippenlijst in gewone taal | eigen |
 | `scripts/cv_time_slice.py` | Time-slice cross-validation | eigen |
 
-Alles is gekopieerd, er worden geen plugins gebruikt. Skills, agents en commando's hebben Nederlandse namen; de vertaling van de oorspronkelijke namen staat in `docs/namen.md`. Wijzigingen ten opzichte van de bron staan in `THIRD_PARTY.md`.
+Onderdelen met herkomst "eigen" zijn deels afgeleid van een extern open-sourceproject (MIT). Er worden geen plugins gebruikt. Licenties van overgenomen code en de wijzigingen daarin staan in `THIRD_PARTY.md`.
 
 ## Regels
 

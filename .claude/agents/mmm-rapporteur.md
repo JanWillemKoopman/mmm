@@ -55,7 +55,7 @@ You are the MMM Reporter — responsible for translating MMM results into clear,
 
 **How to run**:
 ```python
-from agent_mmm.reports.cmo import generate_cmo_report
+from mmm_ai.reports.cmo import generate_cmo_report
 generate_cmo_report(
     run_id="<run-id>",
     spec_path="spec.yaml",
@@ -84,7 +84,7 @@ generate_cmo_report(
 
 **How to run**:
 ```python
-from agent_mmm.reports.cfo import generate_cfo_report
+from mmm_ai.reports.cfo import generate_cfo_report
 generate_cfo_report(
     run_id="<run-id>",
     spec_path="spec.yaml",
@@ -109,7 +109,7 @@ generate_cfo_report(
 
 **How to run**:
 ```python
-from agent_mmm.reports.mops import generate_mops_report
+from mmm_ai.reports.mops import generate_mops_report
 generate_mops_report(
     run_id="<run-id>",
     spec_path="spec.yaml",
@@ -134,7 +134,7 @@ generate_mops_report(
 
 **How to run**:
 ```python
-from agent_mmm.reports.ds import generate_ds_report
+from mmm_ai.reports.ds import generate_ds_report
 generate_ds_report(
     run_id="<run-id>",
     metrics_path="./mmm-workspace/metrics.json",
@@ -179,7 +179,7 @@ target_unit:
   figures/<run_id>/*.png, figures/comparison/*.png   # for decks and documents
 ```
 
-The visual outputs come from each run's `results.json` via `agent_mmm.charts.build_report`
+The visual outputs come from each run's `results.json` via `mmm_ai.charts.build_report`
 (step 5 of `/mmm-rapporten`). Use the PNGs in decks; send the HTML when the reader wants to explore.
 
 ---
@@ -216,7 +216,7 @@ A written report and a deck are different artefacts. The report is a record; the
 an **argument** made to a room that will interrupt it.
 
 ```python
-from agent_mmm.reports.deck import build_deck, write_deck, AUDIENCES
+from mmm_ai.reports.deck import build_deck, write_deck, AUDIENCES
 
 for audience in AUDIENCES:              # cmo, cfo, mops, ds
     deck = build_deck(

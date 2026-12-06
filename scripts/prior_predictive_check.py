@@ -23,9 +23,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 
-from agent_mmm.model_factory import build_mmm, prepare_data  # noqa: E402
-from agent_mmm.spec import load_spec  # noqa: E402
-from agent_mmm.utils.io import load_data, parse_dates  # noqa: E402
+from mmm_ai.model_factory import build_mmm, prepare_data  # noqa: E402
+from mmm_ai.spec import load_spec  # noqa: E402
+from mmm_ai.utils.io import load_data, parse_dates  # noqa: E402
 
 SEED = 20261206
 

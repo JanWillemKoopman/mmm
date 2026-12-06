@@ -66,7 +66,7 @@ Use `yearly_seasonality=8` (8 Fourier modes) for weekly data — these capture s
 
 ## Controls Engine
 
-Use `agent_mmm.controls_engine.recommend_controls(spec, audit_findings, base)` to auto-generate control recommendations. The engine reads `references/controls_catalog.yaml` and filters by:
+Use `mmm_ai.controls_engine.recommend_controls(spec, audit_findings, base)` to auto-generate control recommendations. The engine reads `references/controls_catalog.yaml` and filters by:
 1. Industry from `spec.industry`
 2. Region from `spec.region`
 3. Detected structural breaks from audit findings (adds break-point dummies automatically)

@@ -252,7 +252,7 @@ many specifications, and situations where the allocator's output is the delivera
 questions; mediation or funnel structures; anywhere the DECOMP.RSSD prior would fight the
 hypothesis you are testing.
 
-`agent_mmm.backends.get_backend("robyn").translate(spec, priors=...)` generates the R
+`mmm_ai.backends.get_backend("robyn").translate(spec, priors=...)` generates the R
 script and lists what the spec loses in translation.
 
 ---

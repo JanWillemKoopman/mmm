@@ -51,7 +51,7 @@ Variants differ on one or more of:
 ### Lighter Sampler Config for Tournament
 
 ```python
-from agent_mmm.fit_runner import SAMPLER_QUICK   # 500 / 1000 / 4 @ 0.90
+from mmm_ai.fit_runner import SAMPLER_QUICK   # 500 / 1000 / 4 @ 0.90
 ```
 
 Tournament rounds explore structure, so they run light. The winner is refit with
@@ -90,7 +90,7 @@ Where:
 ## How to Run
 
 ```python
-from agent_mmm.iter_loop import run_tournament
+from mmm_ai.iter_loop import run_tournament
 
 leaderboard = run_tournament(
     spec_path="spec.yaml",
@@ -114,7 +114,7 @@ After selecting the winner, tighten priors for the next round:
 # Factor 0.7 by default: new_sigma = posterior_std * 0.7
 # New mean = posterior_mean
 # Applied to: alpha (adstock decay), lam (saturation), beta_channel
-from agent_mmm.prior_engine import tighten_priors_from_posterior
+from mmm_ai.prior_engine import tighten_priors_from_posterior
 
 new_priors = tighten_priors_from_posterior(
     idata_path="./mmm-workspace/runs/<winner_run_id>/model.nc",
@@ -134,7 +134,7 @@ When improving an existing fitted model:
 4. This warm-starts the search near the existing solution
 
 ```python
-from agent_mmm.iter_loop import run_tournament
+from mmm_ai.iter_loop import run_tournament
 
 leaderboard = run_tournament(
     spec_path="spec.yaml",

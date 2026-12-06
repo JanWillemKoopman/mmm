@@ -49,7 +49,7 @@ the noise in the outcome.
 ## Pipeline
 
 ```python
-from agent_mmm.experiments import (
+from mmm_ai.experiments import (
     estimate_geo_cv, estimate_period_cv, estimate_pre_period_correlation,
     ChannelTestCandidate, build_roadmap, render_roadmap,
     geo_lift_mde, required_geos_for_mde, holdout_mde, required_duration_for_mde,

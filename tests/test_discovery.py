@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from agent_mmm.discovery import (
+from mmm_ai.discovery import (
     DiscoveryReport,
     discover,
     parse_date_column,
@@ -293,7 +293,7 @@ class TestQuestions:
         })
         rep = DiscoveryReport(root="x")
         rep.files = [profile_dataframe(df, name="media.csv")]
-        from agent_mmm.discovery import _ask_about_structure
+        from mmm_ai.discovery import _ask_about_structure
 
         _ask_about_structure(rep)
         assert any(q["topic"] == "target" and q["blocking"] == "yes" for q in rep.open_questions)

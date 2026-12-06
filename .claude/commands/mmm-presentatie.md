@@ -28,7 +28,7 @@ be argued with before anyone spends time on styling.
    "$PY" -P - "$PLUGIN_ROOT" <<'PY'
    import sys, pathlib, json
    sys.path.insert(0, str(pathlib.Path(sys.argv[1]) / "lib"))
-   from agent_mmm.reports.deck import build_deck, write_deck, AUDIENCES
+   from mmm_ai.reports.deck import build_deck, write_deck, AUDIENCES
 
    contributions = {                                                  # <-- from the fitted model
        "tv":           {"contribution_share": 0.31, "roas": 1.4, "roas_low": 0.6, "roas_high": 2.6},

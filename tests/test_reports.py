@@ -5,8 +5,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
 
-from agent_mmm.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta
-from agent_mmm.reports import generate_cmo_report, generate_cfo_report, generate_mops_report, generate_ds_report
+from mmm_ai.spec import MMMSpec, TargetUnit, TargetUnitKind, ChannelMeta
+from mmm_ai.reports import generate_cmo_report, generate_cfo_report, generate_mops_report, generate_ds_report
 
 
 def _make_spec(kind: TargetUnitKind = TargetUnitKind.acquisition, value_per_unit=None) -> MMMSpec:

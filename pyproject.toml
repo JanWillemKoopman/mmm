@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent-mmm"
+name = "mmm-ai"
 version = "0.4.0"
-description = "Framework-agnostic Marketing Mix Model tooling for the agent-mmm Claude Code plugin"
+description = "Framework-agnostic Marketing Mix Model tooling for the mmm_ai project"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
@@ -38,7 +38,7 @@ parquet = ["pyarrow"]
 # PNG charts (matplotlib) and the interactive HTML report (plotly, inlined; no CDN).
 report = ["matplotlib>=3.8", "plotly>=5.20"]
 dev = ["pytest>=8", "pytest-cov", "jsonschema>=4"]  # jsonschema validates the plugin manifests
-all = ["agent-mmm[pymc,parquet,report,dev]"]
+all = ["mmm-ai[pymc,parquet,report,dev]"]
 
 [tool.setuptools.packages.find]
 where = ["lib"]
