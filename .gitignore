@@ -12,6 +12,8 @@ __pycache__/
 # Nooit echte klantdata in deze (openbare) repository
 data/*
 !data/demo/
+# Fictieve proefdata Van den Udenhout (geen echte klantdata)
+!data/udenhout/
 
 # Geheimen
 .env
