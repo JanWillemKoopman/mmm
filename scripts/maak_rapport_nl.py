@@ -142,6 +142,24 @@ dg = d["diagnostics"]
 bl = d["baseline_share"]
 nfmt = lambda k: nl(k, 3)
 
+# ---------- budgetscenario's (uit /mmm-budget) ----------
+bud = json.load(open(ROOT / f"mmm-workspace/budget/{RUN}/scenarios.json"))
+sc = {x["guardrail"]: x for x in bud["scenarios"] if abs(x["budget_factor"] - 1.0) < 1e-9}
+NAAM = {"small": "Klein (±10%)", "moderate": "Matig (±25%)", "large": "Groot (±50%)", "aggressive": "Ruim (0 tot 2 keer)"}
+ladder_rows = ""
+for k in ("small", "moderate", "large", "aggressive"):
+    x = sc[k]
+    mark = " <b>← advies</b>" if k == "moderate" else ""
+    ladder_rows += (f"<tr><td>{NAAM[k]}{mark}</td><td>+ {eur(x['gain']['mean'])}<br><small>{eur(x['gain']['p05'])} – {eur(x['gain']['p95'])}</small></td>"
+                    f"<td>{nl(x['gain_pct_of_outcome']['mean']*100,1)}%</td>"
+                    + "".join(f"<td>{x['allocation'][c]['change_pct']*100:+.0f}%</td>".replace(".", ",") for c in CH) + "</tr>")
+adv = sc["moderate"]
+alloc_rows = "".join(
+    f"<tr><td><i style='background:{COL[c]}'></i>{LAB[c]}</td><td>{eur(adv['allocation'][c]['current'])}</td><td>{eur(adv['allocation'][c]['new'])}</td>"
+    f"<td>{adv['allocation'][c]['change_pct']*100:+.0f}%</td><td>{nl(adv['allocation'][c]['marginal_return']['mean'])}</td></tr>".replace("+-", "−").replace(".0%", "%")
+    for c in CH
+)
+
 html = f"""<!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MMM-rapport demodata</title>
@@ -220,11 +238,39 @@ ul{{padding-left:20px}}li{{margin:.35em 0}}footer{{margin-top:48px;color:var(--m
 <li><b>Geen experimenten.</b> Zonder test waarbij je een kanaal echt uitzet of verandert, heeft het model geen onafhankelijk ankerpunt. Alle uitkomsten zijn statistische schattingen, geen bewezen oorzaak en gevolg.</li>
 </ul>
 
-<h2>7. Wat is de volgende stap?</h2>
+<h2>7. Hoe verdeel je het budget anders?</h2>
+<p>Het budgetmodel zoekt uit hoe je <b>dezelfde totale besteding</b> (€ {nl(bud['current_total'],0)} over 2 jaar) anders kunt verdelen. Het laat vier stappen zien, van voorzichtig tot ruim, en geeft geen enkele &quot;optimale&quot; verdeling. De winst is de extra omzet ten opzichte van nu, met het 90%-interval. <b>Social is vastgezet op ±10%</b>, omdat de modellen het over dat kanaal oneens zijn en de schatting verdacht zeker is.</p>
+<div class="card"><table>
+<tr><th>Hoe ver mag het verschuiven?</th><th>Extra omzet (2 jaar)</th><th>% van omzet</th><th>Paid search</th><th>Social</th><th>E-mail</th></tr>
+{ladder_rows}</table>
+<p><small>De winst gaat steeds minder omhoog: van matig naar groot komt er maar 21% bij, bijna alleen uit e-mail, het onzekerste kanaal. Daarom stopt het advies bij matig. Bedragen gelden voor de hele trainingsperiode van 104 weken, niet per jaar.</small></p></div>
+<h3>Het advies: matig verschuiven</h3>
+<div class="card"><table>
+<tr><th>Kanaal</th><th>Nu (2 jaar)</th><th>Advies</th><th>Verandering</th><th>Opbrengst volgende euro</th></tr>
+{alloc_rows}</table>
+<p><small>&quot;Opbrengst volgende euro&quot; (marginale ROAS) is wat een extra euro na de verschuiving nog oplevert.</small></p></div>
+<p><b>Let op:</b> de &quot;100% kans dat het beter is&quot; die het model geeft, zegt alleen dat het model zelf geen twijfel heeft. Het zegt niets over de vraag of het model het goed heeft. Dat kan alleen een test beantwoorden. De e-mailverhoging van 24% is de gevoeligste stap, omdat dat kanaal het breedste interval heeft. Er is maar één model gebruikt, dus een tweede model heeft dit niet bevestigd.</p>
+
+<h2>8. Hoe toets je dit? Testplan paid search</h2>
+<p>Alle uitkomsten zijn schattingen uit de data. Om ze te bevestigen is een test nodig. Voor paid search is er een concept-testplan (<code>mmm-workspace/experiments/testplan_paid_search.md</code>). <b>De afspraken zijn dummy: verzonnen voor deze demodata, geen echte planning.</b></p>
+<div class="card"><table>
+<tr><th>Onderdeel</th><th>Inhoud</th></tr>
+<tr><td>Test</td><td>Paid search 13 weken landelijk helemaal uitzetten (26 weken voorperiode, 4 weken nameting)</td></tr>
+<tr><td>Wat het model verwacht</td><td>Omzet daalt ongeveer <b>26%</b> (90% zeker tussen 23% en 31%), ongeveer € 338.000 minder omzet tegenover € 198.000 minder uitgegeven</td></tr>
+<tr><td>Wat de test kan zien</td><td>Een daling vanaf 9,6%. Het verwachte effect ligt er ruim boven.</td></tr>
+<tr><td>Als de daling onder 10% blijft</td><td>Paid search is veel minder waard dan het model denkt: het model past zich aan en het budget gaat verder omlaag</td></tr>
+<tr><td>Als de daling boven 31% komt</td><td>Het model rekent werk van een ander kanaal aan paid search toe: eerst uitzoeken welk</td></tr>
+<tr><td>Zwakte</td><td>Er is geen controlegroep. Alles wat in die 13 weken anders loopt (acties, concurrent, seizoen) zit in de uitkomst. Daarom een dagboek bijhouden.</td></tr>
+<tr><td>Alternatief</td><td>De besteding halveren in plaats van uitzetten: kost minder omzet, verwachte daling ongeveer 12%, maar lastiger te onderscheiden van gewone schommelingen</td></tr>
+</table>
+<p><small>Het experimentplan raadde eigenlijk aan om met e-mail te beginnen (goedkoopste test, breedste interval). Paid search is gekozen omdat het het grootste kanaal is.</small></p></div>
+
+<h2>9. Wat is de volgende stap?</h2>
 <ol>
-<li><b>Budgetscenario's</b> (<code>/mmm-budget</code>): waar levert dezelfde besteding meer op, in voorzichtige tot ruime stappen.</li>
-<li><b>Experimentplan</b> (<code>/mmm-experiment-plan</code>): welke test levert de meeste zekerheid op, vooral voor social.</li>
-<li>Pas daarna: dezelfde stappen op echte klantdata.</li>
+<li>De dummy-afspraken van het testplan vervangen door echte (eigenaar, maximaal omzetverlies, verboden periodes).</li>
+<li>Voor e-mail en social een eigen testplan maken; social kan het meeste duidelijkheid geven omdat de modellen het daar oneens zijn.</li>
+<li>Na de test: de uitkomst in het model stoppen (calibratie), opnieuw fitten en het budgetadvies opnieuw draaien.</li>
+<li>Daarna dezelfde stappen op echte klantdata.</li>
 </ol>
 
 <footer>Gemaakt met pymc-marketing {d['provenance']['environment']['pymc_marketing']} · run <code>{RUN}</code> · {nl(dg['n_draws'],0)} trekkingen × {dg['n_chains']} rekenrondes · demodata, geen klantdata.<br>
