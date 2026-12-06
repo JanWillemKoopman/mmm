@@ -41,7 +41,7 @@ from typing import Optional
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE = "mmm-workspace"
-GITIGNORE_ENTRIES = (f"{WORKSPACE}/", ".venv-mmm/", ".venv-meridian/")
+GITIGNORE_ENTRIES = (f"{WORKSPACE}/", "mmm-projecten/", ".venv-mmm/", ".venv-meridian/")
 
 
 @dataclass(frozen=True)
@@ -342,7 +342,9 @@ def _git_ignore_status(project_dir: Path) -> dict:
         return {"git_repo": False, "not_ignored": []}
     not_ignored = []
     for entry in GITIGNORE_ENTRIES:
-        rc, _ = _run([git, "check-ignore", "-q", "--no-index", entry], cwd=project_dir)
+        # mmm-workspace is a symlink to the active project; git refuses "link/" as a pathspec.
+        probe = entry.rstrip("/") if (project_dir / entry.rstrip("/")).is_symlink() else entry
+        rc, _ = _run([git, "check-ignore", "-q", "--no-index", probe], cwd=project_dir)
         if rc != 0:
             not_ignored.append(entry)
     rc, tracked = _run([git, "ls-files", WORKSPACE], cwd=project_dir)

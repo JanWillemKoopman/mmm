@@ -66,12 +66,16 @@ Elk bericht aan de gebruiker heeft deze vorm. Zo weet de gebruiker altijd waar h
 | `.claude/hooks/pymc/` | Bewakers die waarschuwen voor verkeerde PyMC-code | PyMC Labs |
 | `lib/mmm_ai/` | De Python-code (data, model, diagnose, budget, rapporten) | eigen |
 | `references/` | Catalogi met priors en controlevariabelen, plus onderzoeksbronnen | eigen |
-| `tests/` | 581 tests | eigen |
+| `tests/` | 591 tests | eigen |
 | `data/demo/example_dataset.csv` | 104 weken synthetische data met bekende uitkomst | decision-lab |
 | `third_party/` | Licenties en het Modal-voorbeeld | zie `THIRD_PARTY.md` |
 | `docs/begrippen.md` | Begrippenlijst in gewone taal | eigen |
 | `docs/stappenplan.md` | De 15 stappen in gewone taal, plus de welkomsttekst voor een nieuw project | eigen |
 | `scripts/cv_time_slice.py` | Time-slice cross-validation | eigen |
+| `mmm-projecten/<klant>/` | Eén map per klant (model). `mmm-workspace` verwijst naar het actieve project. Niet in git. | lokaal |
+| `lib/mmm_ai/projecten.py` | Projecten per klant: lijst, nieuw, open, omzetten, opslaan in en terugzetten uit Supabase | eigen |
+| `sql/website_mmm_projecten.sql` | De tabellen en functies in Supabase GEO voor de projecten | eigen |
+| `.claude/hooks/mmm_sessiestart.py` | Zorgt dat elke sessie begint met het overzicht van de modellen | eigen |
 
 Onderdelen met herkomst "eigen" zijn deels afgeleid van een extern open-sourceproject (MIT). Er worden geen plugins gebruikt. Licenties van overgenomen code en de wijzigingen daarin staan in `THIRD_PARTY.md`.
 
@@ -90,6 +94,9 @@ Onderdelen met herkomst "eigen" zijn deels afgeleid van een extern open-sourcepr
 6. **Validatie:** het eindmodel fit je op álle data. Hoe betrouwbaar het is, toets je met time-slice cross-validation.
 7. **Getallen:** noem alleen getallen die uit de uitvoer komen, altijd met hun interval (bijvoorbeeld het 90%-interval), en leg het interval uit in woorden (zie Communicatie, regel 5). Verzin geen getallen.
 8. **Opslag:** samenvattingen gaan naar Supabase-project GEO, in tabellen met het voorvoegsel `website_mmm_` en herkenbare kolomnamen. Raak andere tabellen in GEO niet aan.
+   - Eén model per klant. Lokaal in `mmm-projecten/<klant>/`; in Supabase de klant, de stappen, de afspraken (spec) en per run de controles en de uitkomsten per kanaal. Ruwe data en `model.nc` gaan niet naar Supabase.
+   - Na elke poort: `projecten.py sql-opslaan` en de SQL via de Supabase-connector uitvoeren (zie `/mmm-starten`, stap 0 en 5).
+   - **Begin van elke sessie:** laat in je eerste antwoord het overzicht van de gevonden modellen zien (lokaal plus `select * from website_mmm_overzicht();`) en vraag of de gebruiker verder wil met een model of een nieuw model wil maken voor een klant. De SessionStart-hook herinnert je hieraan.
 9. **Demodata als toets:** de bekende ROAS is paid_search 2,0, social 3,5 en email 6,0. Een nieuwe opzet moet die waarden binnen de intervallen terugvinden.
 10. **Geen geheimen in de repository.** Modal-tokens en Supabase-sleutels horen alleen in de omgevingsinstellingen of in Modal Secrets.
 11. **Resultaten en presentaties altijd als artifact.** Een resultatenrapport of presentatie voor anderen maak je altijd als Claude-artifact, niet alleen als Markdown- of PowerPoint-bestand.

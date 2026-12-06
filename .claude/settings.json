@@ -4,7 +4,16 @@
       {
         "matcher": "",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" env-probe --marketing", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" env-probe --marketing",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/mmm_sessiestart.py\"",
+            "timeout": 10
+          }
         ]
       }
     ],
@@ -12,7 +21,11 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" pre-tool --marketing", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" pre-tool --marketing",
+            "timeout": 10
+          }
         ]
       }
     ],
@@ -20,7 +33,11 @@
       {
         "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" post-tool --marketing", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" post-tool --marketing",
+            "timeout": 10
+          }
         ]
       }
     ],
@@ -28,7 +45,11 @@
       {
         "matcher": "",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" stop --marketing", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pymc/pymc_hook_cli.py\" stop --marketing",
+            "timeout": 10
+          }
         ]
       }
     ]

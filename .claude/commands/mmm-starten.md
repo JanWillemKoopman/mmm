@@ -28,6 +28,33 @@ The user is new to MMM. Follow "Communicatie: MMM voor beginners" in `CLAUDE.md`
 
 ## The loop
 
+### 0. Choose the project — one model per client
+
+Every client has its own folder `mmm-projecten/<slug>/`; `mmm-workspace` is a link to the
+active one, so everything below reads and writes the active project. Summaries of all
+projects are also in Supabase-project GEO (`website_mmm_*`), so they survive a new session.
+
+1. Show the overview (the SessionStart hook `.claude/hooks/mmm_sessiestart.py` asks for this
+   at the first reply; do it here if it was not done yet in this session):
+   * local: `python3 -I lib/mmm_ai/projecten.py lijst`
+   * Supabase (Supabase connector, `execute_sql`, project GEO `kosauqzjbpweluiqgmwv`):
+     `select * from website_mmm_overzicht();`
+2. Ask: continue with one of these models, or a new model for a client? Max 3 options,
+   recommendation first. Wait for the answer.
+3. Then, by the answer:
+   * **Existing, local:** `python3 -I lib/mmm_ai/projecten.py open SLUG`
+   * **Existing, only in Supabase** (new session, folder gone): run
+     `select website_mmm_ophalen('SLUG');` via the connector, write the JSON result to
+     `mmm-projecten/SLUG.bundel.json`, run `python3 -I lib/mmm_ai/projecten.py herstel
+     mmm-projecten/SLUG.bundel.json`, then delete that file. The data and `model.nc` are not
+     in Supabase: tell the user in one sentence (see `HERSTELD.md`) and ask for the data
+     before any step that needs the model.
+   * **New:** ask the client name and whether the data is fictief, demo or echt, then
+     `python3 -I lib/mmm_ai/projecten.py nieuw --klant "NAAM" --soort fictief|demo|echt`.
+     Real client data never goes into git (`mmm-projecten/` is ignored).
+   * **Old plain `mmm-workspace/` folder** (the list says so): ask the client name, then
+     `python3 -I lib/mmm_ai/projecten.py migreer --klant "NAAM" --soort ...`.
+
 ### 1. Scan — always first, every session
 
 ```bash
@@ -74,6 +101,18 @@ python3 -I "$(git rev-parse --show-toplevel)/lib/mmm_ai/project_scan.py" record 
 Status is `passed`, `skipped` (not needed, e.g. stages 1 and 3 when the user already has a
 model-ready table) or `blocked` (say what unblocks it). Only record what the user agreed to.
 A recorded gate reopens automatically as **stale** when its inputs change later.
+
+Then save the summary to Supabase, so the next session (or a colleague) sees the progress:
+
+```bash
+python3 -I lib/mmm_ai/projecten.py sql-opslaan --kort   # steps only: after most gates
+python3 -I lib/mmm_ai/projecten.py sql-opslaan          # with spec and runs: after stages 2, 8-12 and 14
+```
+
+Run the printed SQL unchanged through the Supabase connector (`execute_sql`, project GEO).
+It only touches `website_mmm_*` tables. If the connector is missing or fails, say so in one
+sentence and carry on; nothing is lost locally. Do not mention this save to the user
+otherwise.
 
 Then scan again and continue. Report progress **against steps, not tasks**, in plain
 language: "Stap 3 staat stil: van 4% van het budget weet ik niet bij welk kanaal het hoort.
