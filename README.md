@@ -16,7 +16,7 @@ Een rapport in gewone taal ([voorbeeld](examples/demo-uitvoer/reports/rapport_nl
 ## Wat heb je nodig?
 
 - **Claude Code** (op het web of lokaal) met een eigen account. Alles loopt via Claude Code.
-- **Een eigen Supabase-account en -project** voor je bedrijfsdata. *(De koppeling met Supabase is nog in aanbouw, zie `docs/backlog-mmm.md`. Tot die tijd werk je met een CSV-bestand in `data/` dat niet in git komt.)*
+- **Een eigen Supabase-account en -project** voor je bedrijfsdata en resultaten. Instellen in 5 stappen: `docs/supabase.md`.
 - Weekdata van minimaal ongeveer 2 jaar: je uitkomst (omzet of leads) en per kanaal de besteding.
 - Een ervaren collega die je conclusies controleert voordat je ze doorgeeft.
 

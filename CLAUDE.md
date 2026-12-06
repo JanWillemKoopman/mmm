@@ -46,6 +46,7 @@ Inhoudelijke regels, zoals stoppen bij poorten en diagnostiek controleren, blijv
 | `third_party/` | Licenties en het Modal-voorbeeld | zie `THIRD_PARTY.md` |
 | `docs/begrippen.md` | Begrippenlijst in gewone taal | eigen |
 | `scripts/cv_time_slice.py` | Time-slice cross-validation | eigen |
+| `lib/agent_mmm/store.py`, `scripts/supabase_opslaan.py`, `supabase/` | Opslag in Supabase: data, runs, rapporten; tabelontwerp als sjabloon | eigen |
 | `scripts/maak_rapport_nl.py` | Nederlands rapport, volledig uit de resultaten gegenereerd | eigen |
 | `examples/demo-uitvoer/` | Complete uitvoer van de demo (spec, audit, runs, budget, experimenten, rapporten) | eigen |
 | `mmm-workspace/` | Jouw eigen werkmap (staat in `.gitignore`, bevat bedrijfsgegevens, hoort niet in git) | wordt aangemaakt |
@@ -65,6 +66,9 @@ Alles is gekopieerd, er worden geen plugins gebruikt. Wijzigingen ten opzichte v
 6. **Validatie:** het eindmodel fit je op álle data. Hoe betrouwbaar het is, toets je met time-slice cross-validation.
 7. **Getallen:** noem alleen getallen die uit de uitvoer komen, altijd met hun interval (bijvoorbeeld het 90%-interval), en leg het interval uit in woorden (zie Communicatie, regel 4). Verzin geen getallen.
 8. **Opslag:** samenvattingen gaan naar Supabase-project GEO, in tabellen met het voorvoegsel `website_mmm_` en herkenbare kolomnamen. Raak andere tabellen in GEO niet aan.
+   - De tabellen staan sinds 2026-12-06 in GEO (migratie in `supabase/migrations/`). In deze omgeving is `MMM_TABEL_PREFIX=website_mmm_`.
+   - Gebruik `scripts/supabase_opslaan.py` (zie `docs/supabase.md`) om data te uploaden of op te halen en runs en rapporten op te slaan. Bedrijfsdata hoort in Supabase en lokaal alleen in `data/` (staat in `.gitignore`).
+   - Het project met de naam "MMM" is een andere app (een gezinsapp); gebruik dat niet.
 9. **Demodata als toets:** de bekende ROAS is paid_search 2,0, social 3,5 en email 6,0. Een nieuwe opzet moet die waarden binnen de intervallen terugvinden.
 10. **Geen geheimen in de repository.** Modal-tokens en Supabase-sleutels horen alleen in de omgevingsinstellingen of in Modal Secrets.
 

@@ -89,10 +89,14 @@ Doel: junior data-analisten kunnen met deze repository een MMM van begin tot ein
 - [ ] `/mmm-uitleg <begrip of bestand>`
 
 ### Fase 3: Supabase-laag
-- [ ] `supabase/migrations/` met de tabellen (`mmm_*`, voorvoegsel instelbaar), beveiliging per rij (RLS) aan
-- [ ] Data uploaden (CSV naar tabel) en de pijplijn laten lezen uit Supabase in plaats van uit een CSV-bestand
-- [ ] Runs, resultaten en rapporten opslaan in Supabase (zodat niets verloren gaat als de cloudsessie stopt)
-- [ ] Beschrijving: eigen Supabase-project aanmaken, sleutels in omgevingsvariabelen
+- [x] Tabelontwerp als sjabloon (`supabase/mmm_tabellen.sql.tmpl`, voorvoegsel instelbaar via `scripts/supabase_sql.py`), RLS aan, geen toegang voor anon en ingelogde gebruikers
+- [x] Toegepast op GEO met voorvoegsel `website_mmm_` (8 tabellen, migratie `supabase/migrations/20261206_website_mmm_tabellen.sql`)
+- [x] Opslaglaag `lib/agent_mmm/store.py` met tests (nepverbinding) en `scripts/supabase_opslaan.py`: data uploaden en ophalen, runs, rapporten, budget en spec opslaan
+- [x] Beschrijving voor een junior: `docs/supabase.md`
+- [ ] Live getest met echte sleutel tegen GEO (kan niet vanuit de cloudsessie: alleen het project "MMM" is aan de proxy gekoppeld, en dat is een andere app)
+- [ ] `/mmm-run` laten kiezen tussen CSV en Supabase, en na elke stap de voortgang in `stappen` opslaan
+- [ ] Rapporten en runs automatisch opslaan na `/mmm-fit` en `/mmm-report`
+- [ ] Rijbeveiliging per gebruiker (nu: alleen service role) als meerdere mensen één project delen
 
 ### Fase 4: ervaring voor een junior
 - [ ] Eén startpunt: alleen `/mmm-run` zichtbaar, de rest als "geavanceerd"; bovenaan elke stap "stap x van 9"
