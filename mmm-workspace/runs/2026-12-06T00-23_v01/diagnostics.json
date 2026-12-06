@@ -1,0 +1,131 @@
+{
+  "run_id": "2026-12-06T00-23_v01",
+  "checks": {
+    "convergence": {
+      "available": true,
+      "max_rhat": 1.0087,
+      "worst_rhat_param": "yearly_seasonality_contribution[2022-10-24T00:00:00.000000000]",
+      "min_ess_bulk": 1020.9,
+      "worst_ess_param": "saturation_lam[paid_search]",
+      "min_ess_tail": 902.9,
+      "n_divergences": 0,
+      "n_chains": 4,
+      "ess_per_chain": 255.2,
+      "rhat_ok": true,
+      "ess_ok": true
+    },
+    "fit": {
+      "r2_insample": 0.966
+    },
+    "overfit": {
+      "available": false,
+      "in_sample_r2": 0.966,
+      "gap": null,
+      "note": "Run time-slice cross-validation to measure generalisation."
+    },
+    "decomposition": {
+      "available": true,
+      "original_scale": true,
+      "target_scale": 158587.56919981271,
+      "totals": {
+        "intercept": 1732168.1844,
+        "seasonality": 7911.8208,
+        "controls": 652237.6653,
+        "media": 6653500.4633
+      },
+      "shares": {
+        "intercept": 0.1915,
+        "seasonality": 0.0009,
+        "controls": 0.0721,
+        "media": 0.7355
+      },
+      "grand_total": 9045818.1339
+    },
+    "baseline": {
+      "available": true,
+      "components": [
+        "intercept",
+        "seasonality",
+        "controls"
+      ],
+      "baseline_total": 2392317.6706,
+      "baseline_share": 0.2645,
+      "component_shares": {
+        "intercept": 0.1915,
+        "seasonality": 0.0009,
+        "controls": 0.0721
+      },
+      "negative_periods": 0,
+      "negative_pct": 0.0,
+      "min_baseline": 22541.8697,
+      "trend_drift_pct": 1.5
+    },
+    "prior_contraction": {
+      "adstock_alpha": {
+        "prior_sd": 0.11373,
+        "posterior_sd": 0.0318,
+        "contraction": 0.7204,
+        "prior_dominated": false
+      },
+      "saturation_lam": {
+        "prior_sd": 1.01212,
+        "posterior_sd": 0.44889,
+        "contraction": 0.5565,
+        "prior_dominated": false
+      },
+      "saturation_beta": {
+        "prior_sd": 0.18868,
+        "posterior_sd": 0.04081,
+        "contraction": 0.7837,
+        "prior_dominated": false
+      },
+      "gamma_fourier": {
+        "prior_sd": 0.42399,
+        "posterior_sd": 0.00177,
+        "contraction": 0.9958,
+        "prior_dominated": false
+      },
+      "gamma_control": {
+        "prior_sd": 0.48587,
+        "posterior_sd": 0.01056,
+        "contraction": 0.9783,
+        "prior_dominated": false
+      },
+      "mu": {
+        "prior_sd": 0.99537,
+        "posterior_sd": 0.00411,
+        "contraction": 0.9959,
+        "prior_dominated": false
+      }
+    },
+    "attribution_plausibility": {
+      "available": true,
+      "channel_contribution_total": 6653500.4633,
+      "channel_shares_pct": {
+        "paid_search": 42.6,
+        "social": 35.5,
+        "email": 21.9
+      },
+      "media_share": 0.7355,
+      "dominant_channel": null,
+      "negative_channels": {},
+      "implied_roas": null
+    }
+  },
+  "warnings": [
+    "No cross-validation run, so generalisation is unknown. An MMM that has never been asked to predict unseen weeks has not been validated.",
+    "Baseline is only 26.5% of the target. Media rarely drives more than half of an established brand's sales; a small baseline usually means an omitted driver (distribution, price, seasonality) is being credited to media.",
+    "Media explains 73.6% of the target. Above ~60% is implausible for an established brand and usually means the baseline is being starved."
+  ],
+  "errors": [],
+  "summary": {
+    "tier": "WARN",
+    "n_errors": 0,
+    "n_warnings": 3,
+    "rhat_ok": true,
+    "ess_ok": true,
+    "divergences_ok": true,
+    "overfit_ok": true,
+    "baseline_ok": true
+  }
+}

@@ -24,7 +24,7 @@ Status: `[ ]` open · `[~]` bezig · `[x]` klaar
   - reken altijd via Modal;
   - het eindmodel gebruikt alle data, de betrouwbaarheid toetsen we met time-slice cross-validation;
   - noem getallen alleen met bandbreedte
-- [ ] Proefrun op `data/demo/example_dataset.csv` (van decision-lab) (104 weken, ROAS 2,0 / 3,5 / 6,0) en controleren of het model die waarden terugvindt
+- [x] Proefrun op `data/demo/example_dataset.csv`, lokaal met het snelle profiel (run `2026-12-06T00-23_v01`). Alle drie de werkelijke ROAS-waarden (2,0 / 3,5 / 6,0) vallen binnen het 90%-interval. Nog te doen: het definitieve profiel, time-slice CV en een fit op alle 104 weken via Modal.
 - [ ] Bekijken of Windsor.ai de bestedingen van Van den Udenhout (Meta, Google enzovoort) kan aanleveren
 
 ## Fase 2: Meridian (Google) als tweede model

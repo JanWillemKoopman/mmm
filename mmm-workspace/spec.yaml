@@ -1,0 +1,43 @@
+version: "1"
+mmm_type: greenfield
+framework: pymc-marketing
+company_name: "Demo (decision-lab synthetische data)"
+industry: retail
+region: global
+data_path: data/demo/example_dataset.csv
+date_column: date
+target_column: y
+target_unit:
+  kind: monetary
+  label: EUR
+  currency_code: EUR
+  value_per_unit: null
+channels:
+  - column: paid_search
+    label: Paid search
+    channel_type: sem
+    role: paid_media
+  - column: social
+    label: Social
+    channel_type: social
+    role: paid_media
+  - column: email
+    label: Email
+    channel_type: email
+    role: paid_media
+    notes: "In de demodata heeft email een uitgavenkolom, dus we behandelen het als betaald kanaal."
+controls:
+  - column: price_index
+    label: Prijsindex
+    category: pricing
+    expected_sign: negative
+  - column: competitor_spend
+    label: Bestedingen concurrent
+    category: competitive
+    expected_sign: negative
+granularity: weekly
+seasonality:
+  yearly_fourier_modes: 2
+geo:
+  is_panel: false
+notes: "Proefrun op demodata. De bekende ROAS (2,0 / 3,5 / 6,0) is bewust NIET in de priors gezet: het is een blinde toets."

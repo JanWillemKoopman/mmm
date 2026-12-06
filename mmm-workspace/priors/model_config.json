@@ -1,0 +1,260 @@
+{
+  "generated_at": "2026-12-06T00:22:54.301423",
+  "framework": "pymc-marketing",
+  "granularity": "weekly",
+  "n_periods": 104,
+  "n_channels": 3,
+  "model_config": {
+    "adstock_alpha": {
+      "distribution": "Beta",
+      "alpha": [
+        4.4375,
+        8.0594,
+        4.4375
+      ],
+      "beta": [
+        13.3125,
+        4.7341,
+        13.3125
+      ],
+      "dims": "channel"
+    },
+    "saturation_lam": {
+      "distribution": "Gamma",
+      "alpha": [
+        16.0,
+        14.0625,
+        11.1111
+      ],
+      "beta": [
+        4.0,
+        4.6875,
+        2.7778
+      ],
+      "dims": "channel"
+    },
+    "saturation_beta": {
+      "distribution": "HalfNormal",
+      "sigma": [
+        0.6128,
+        0.3023,
+        0.0849
+      ],
+      "dims": "channel"
+    },
+    "intercept": {
+      "distribution": "Normal",
+      "mu": 0.5,
+      "sigma": 0.3
+    },
+    "likelihood": {
+      "distribution": "StudentT",
+      "nu": 5.0,
+      "sigma": {
+        "distribution": "HalfNormal",
+        "sigma": 0.5
+      }
+    },
+    "_metadata": {
+      "n_channels": 3,
+      "channel_order": [
+        "paid_search",
+        "social",
+        "email"
+      ],
+      "link": "identity",
+      "generated_at": "2026-12-06T00:22:54.301403"
+    },
+    "gamma_control": {
+      "distribution": "Normal",
+      "mu": 0.0,
+      "sigma": 0.5,
+      "dims": "control"
+    },
+    "gamma_fourier": {
+      "distribution": "Laplace",
+      "mu": 0.0,
+      "b": 0.3,
+      "dims": "fourier_mode"
+    }
+  },
+  "roi_priors": {
+    "paid_search": {
+      "distribution": "LogNormal",
+      "mu": 0.6931,
+      "sigma": 0.8428,
+      "implied_p05": 0.5,
+      "implied_median": 2.0,
+      "implied_p95": 8.0,
+      "source": "catalog"
+    },
+    "social": {
+      "distribution": "LogNormal",
+      "mu": 0.2939,
+      "sigma": 0.9106,
+      "implied_p05": 0.3,
+      "implied_median": 1.342,
+      "implied_p95": 6.0,
+      "source": "catalog"
+    },
+    "email": {
+      "distribution": "LogNormal",
+      "mu": 0.2939,
+      "sigma": 0.9106,
+      "implied_p05": 0.3,
+      "implied_median": 1.342,
+      "implied_p95": 6.0,
+      "source": "catalog"
+    }
+  },
+  "structure": {
+    "paid_search": {
+      "channel_type": "sem",
+      "role": "paid_media",
+      "adstock": "geometric",
+      "saturation": "logistic",
+      "l_max": 3,
+      "halflife_periods": 0.5,
+      "funnel_stage": "lower"
+    },
+    "social": {
+      "channel_type": "social",
+      "role": "paid_media",
+      "adstock": "geometric",
+      "saturation": "logistic",
+      "l_max": 7,
+      "halflife_periods": 1.5,
+      "funnel_stage": "mid"
+    },
+    "email": {
+      "channel_type": "email",
+      "role": "paid_media",
+      "adstock": "geometric",
+      "saturation": "logistic",
+      "l_max": 3,
+      "halflife_periods": 0.5,
+      "funnel_stage": "lower"
+    }
+  },
+  "per_channel_audit": [
+    {
+      "column": "paid_search",
+      "spend_column": "paid_search",
+      "channel_type": "sem",
+      "role": "paid_media",
+      "halflife_periods": 0.5,
+      "alpha_mu": 0.25,
+      "alpha_sigma": 0.1,
+      "lam_mu": 4.0,
+      "lam_sigma": 1.0,
+      "alpha_beta_params": [
+        4.4375,
+        13.3125
+      ],
+      "lam_gamma_params": [
+        16.0,
+        4.0
+      ],
+      "beta_sigma": 0.6128,
+      "spend_share_pct": 61.3,
+      "l_max": 3,
+      "adstock": "geometric",
+      "saturation": "logistic",
+      "pct_zero": 0.0,
+      "spend_cv": 0.232,
+      "widened_because": [],
+      "roi_prior": {
+        "distribution": "LogNormal",
+        "mu": 0.6931,
+        "sigma": 0.8428,
+        "implied_p05": 0.5,
+        "implied_median": 2.0,
+        "implied_p95": 8.0,
+        "source": "catalog"
+      },
+      "has_experiment": false,
+      "rationale": "Blended search. Split into brand and generic whenever the data allows."
+    },
+    {
+      "column": "social",
+      "spend_column": "social",
+      "channel_type": "social",
+      "role": "paid_media",
+      "halflife_periods": 1.5,
+      "alpha_mu": 0.63,
+      "alpha_sigma": 0.13,
+      "lam_mu": 3.0,
+      "lam_sigma": 0.8,
+      "alpha_beta_params": [
+        8.0594,
+        4.7341
+      ],
+      "lam_gamma_params": [
+        14.0625,
+        4.6875
+      ],
+      "beta_sigma": 0.3023,
+      "spend_share_pct": 30.2,
+      "l_max": 7,
+      "adstock": "geometric",
+      "saturation": "logistic",
+      "pct_zero": 9.6,
+      "spend_cv": 0.564,
+      "widened_because": [],
+      "roi_prior": {
+        "distribution": "LogNormal",
+        "mu": 0.2939,
+        "sigma": 0.9106,
+        "implied_p05": 0.3,
+        "implied_median": 1.342,
+        "implied_p95": 6.0,
+        "source": "catalog"
+      },
+      "has_experiment": false,
+      "rationale": "Generic paid social."
+    },
+    {
+      "column": "email",
+      "spend_column": "email",
+      "channel_type": "email",
+      "role": "paid_media",
+      "halflife_periods": 0.5,
+      "alpha_mu": 0.25,
+      "alpha_sigma": 0.1,
+      "lam_mu": 4.0,
+      "lam_sigma": 1.2,
+      "alpha_beta_params": [
+        4.4375,
+        13.3125
+      ],
+      "lam_gamma_params": [
+        11.1111,
+        2.7778
+      ],
+      "beta_sigma": 0.0849,
+      "spend_share_pct": 8.5,
+      "l_max": 3,
+      "adstock": "geometric",
+      "saturation": "logistic",
+      "pct_zero": 0.0,
+      "spend_cv": 0.235,
+      "widened_because": [],
+      "roi_prior": {
+        "distribution": "LogNormal",
+        "mu": 0.2939,
+        "sigma": 0.9106,
+        "implied_p05": 0.3,
+        "implied_median": 1.342,
+        "implied_p95": 6.0,
+        "source": "catalog"
+      },
+      "has_experiment": false,
+      "rationale": "Model sends or delivered volume, not \"spend\". There is no media cost, so there is no ROAS \u2014 report incremental units per thousand sends instead."
+    }
+  ],
+  "calibration_targets": [],
+  "warnings": [
+    "No experiments in the spec. Every channel's effect rests on observational identification alone; ROAS point estimates should be presented as ranges and paired with a plan to run at least one geo test."
+  ],
+  "prior_predictive_guidance": "Before fitting, draw from the prior predictive and check three things:\n  1. Coverage \u2014 the 90% prior predictive band contains the observed target range. A band 10x too wide means the sampler will waste its time; too narrow means the prior will override the data.\n  2. Decomposition \u2014 the implied media share of the target is plausible (typically 5-40% for an established brand). If the priors imply media drives 90% of sales, the intercept prior is wrong, not the channel priors.\n  3. Sign and shape \u2014 sampled response curves bend the way you expect and no channel's prior contribution exceeds total observed target.\nCode: prior = mmm.sample_prior_predictive(X=X, y=y, samples=500)"
+}

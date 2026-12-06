@@ -1,0 +1,145 @@
+{
+  "audited_at": "2026-12-06T00:22:54.227427",
+  "data_path": "data/demo/example_dataset.csv",
+  "framework": "pymc-marketing",
+  "checks": {
+    "missing_columns": [],
+    "non_numeric_columns": [],
+    "unused_numeric_columns": [],
+    "dimensions": {
+      "rows": 104,
+      "periods": 104,
+      "columns": 7,
+      "date_min": "2022-01-03",
+      "date_max": "2023-12-25"
+    },
+    "date_regularity": {
+      "declared_granularity": "weekly",
+      "expected_gap_days": 7,
+      "modal_gap_days": 7.0,
+      "n_gaps": 0,
+      "max_gap_days": 7
+    },
+    "duplicate_rows": {
+      "keys": [
+        "date"
+      ],
+      "n_duplicates": 0
+    },
+    "completeness": {
+      "y": {
+        "pct_missing": 0.0
+      },
+      "paid_search": {
+        "pct_missing": 0.0,
+        "pct_zero": 0.0
+      },
+      "social": {
+        "pct_missing": 0.0,
+        "pct_zero": 9.62
+      },
+      "email": {
+        "pct_missing": 0.0,
+        "pct_zero": 0.0
+      },
+      "price_index": {
+        "pct_missing": 0.0
+      },
+      "competitor_spend": {
+        "pct_missing": 0.0
+      }
+    },
+    "negative_spend": {},
+    "target_distribution": {
+      "min": 72585.85889458579,
+      "max": 158587.56919981271,
+      "mean": 99223.73478713908,
+      "std": 13247.533116231727,
+      "cv": 0.1335,
+      "skewness": 0.994,
+      "n_zero": 0,
+      "n_negative": 0,
+      "outlier_dates": [
+        "2022-09-05"
+      ]
+    },
+    "structural_break": {
+      "break_detected": false,
+      "cusum_stat": null,
+      "p_value": null,
+      "note": "too many values to unpack (expected 2)"
+    },
+    "flat_variables": {
+      "price_index": {
+        "cv": 0.1084,
+        "constant": false
+      },
+      "competitor_spend": {
+        "cv": 0.1476,
+        "constant": false
+      }
+    },
+    "high_correlation_pairs": [],
+    "vif": {
+      "paid_search": 1.0,
+      "social": 1.02,
+      "email": 1.02
+    },
+    "parameter_budget": {
+      "n_observations": 104,
+      "n_parameters_approx": 17,
+      "obs_per_parameter": 6.12
+    },
+    "target_channel_correlations": {
+      "paid_search": {
+        "r_lag0": 0.328,
+        "best_lag": 0,
+        "r_best": 0.328
+      },
+      "social": {
+        "r_lag0": 0.908,
+        "best_lag": 0,
+        "r_best": 0.908
+      },
+      "email": {
+        "r_lag0": 0.033,
+        "best_lag": 1,
+        "r_best": 0.224
+      }
+    },
+    "seasonality": {
+      "seasonal_strength": 0.967
+    },
+    "cost_per_exposure_unit": {},
+    "confounder_coverage": {
+      "price": true,
+      "distribution": false,
+      "non_media_treatments": false,
+      "control_categories": [
+        "competitive",
+        "pricing"
+      ]
+    }
+  },
+  "warnings": [
+    "1 target periods beyond 4.0 sd: ['2022-09-05']. Identify each one before modelling \u2014 a promotion, a stockout, a data error and a genuine spike each need a different treatment, and only the data error should be removed.",
+    "'price_index' barely varies (CV=0.11). Its coefficient is determined almost entirely by the prior. Report it as an assumption, not an estimate \u2014 or run an experiment to create the variation the history lacks.",
+    "'competitor_spend' barely varies (CV=0.15). Its coefficient is determined almost entirely by the prior. Report it as an assumption, not an estimate \u2014 or run an experiment to create the variation the history lacks.",
+    "Roughly 6.1 observations per parameter (104 obs, ~17 params). Below 10 the model leans on priors for most of its answers. Cut Fourier modes, merge channels, or add geo dimensions before adding complexity.",
+    "'email' correlates best with the target 1 periods later (r=0.224 vs 0.033 at lag 0). Make sure l_max is at least 3 so the adstock can reach that far.",
+    "Seasonal strength 0.967 \u2014 very strong. Seasonality and media compete for the same variance when campaigns are flighted seasonally. Use explicit holiday/event flags alongside Fourier terms so the model attributes the sharp peaks to the calendar rather than to whatever ran during them.",
+    "No distribution/availability variable in a retail or CPG model. Store count, ACV or stock availability moves sales on its own and correlates with media plans.",
+    "No experiments recorded. Without at least one incrementality test the model has no external anchor: several very different attributions fit this data equally well, and the one it reports is the one the priors preferred."
+  ],
+  "errors": [],
+  "summary": {
+    "total_warnings": 8,
+    "total_errors": 0,
+    "rows": 104,
+    "periods": 104,
+    "channels": 3,
+    "controls": 2,
+    "experiments": 0,
+    "data_quality_tier": "WARN"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "context": {
+    "mmm_type": "greenfield",
+    "granularity": "weekly",
+    "audit_tier": "WARN",
+    "periods": 104
+  },
+  "scorecard": {
+    "history_and_grain": "good",
+    "completeness_and_integrity": "good",
+    "spend_and_delivery": "needs work",
+    "variation_and_identifiability": "needs work",
+    "business_drivers": "needs work",
+    "experiments": "needs work",
+    "events_and_context": "needs work",
+    "geo": "good"
+  },
+  "tips": [
+    {
+      "id": "no-exposure",
+      "area": "spend_and_delivery",
+      "priority": 2,
+      "title": "Channels with spend but no delivery metric",
+      "evidence": "No impressions/GRPs/clicks for: ['paid_search', 'social', 'email'].",
+      "why": "Spend mixes price and volume: a CPM rise looks like more media. Delivery metrics let the model separate the two and make cost sanity checks possible.",
+      "now": "Proceed on spend, but treat channels with big CPM swings with caution.",
+      "future": "Export impressions (digital), GRPs/TRPs (TV, radio) or clicks alongside spend, from the same source and on the same date basis.",
+      "priority_label": "high"
+    },
+    {
+      "id": "flat",
+      "area": "variation_and_identifiability",
+      "priority": 2,
+      "title": "Channels with almost no variation",
+      "evidence": "Low variation (CV<0.15): ['price_index', 'competitor_spend'].",
+      "why": "A channel that never changes cannot be measured; its coefficient is the prior.",
+      "now": "Report these as assumptions, not estimates.",
+      "future": "Run pulse tests: 2-4 week spend changes of \u00b130-50%, or a geo holdout, once a year.",
+      "priority_label": "high"
+    },
+    {
+      "id": "param-budget",
+      "area": "variation_and_identifiability",
+      "priority": 2,
+      "title": "Too many parameters for the data",
+      "evidence": "6.12 observations per parameter (104 obs, ~17 params).",
+      "why": "Below ~10 per parameter, priors drive most of the answer.",
+      "now": "Group small channels, reduce Fourier terms, drop controls that do not move the target.",
+      "future": "Collect geo-level data or a finer grain to add observations without adding parameters.",
+      "priority_label": "high"
+    },
+    {
+      "id": "no-distribution",
+      "area": "business_drivers",
+      "priority": 2,
+      "title": "No distribution data in a retail/CPG model",
+      "evidence": "Industry: retail.",
+      "why": "Store count, ACV or stock-outs move sales independently of media.",
+      "now": "Use a store-count or stock-availability series if any exists.",
+      "future": "Add weekly distribution (ACV/store count) and out-of-stock rate to the data feed.",
+      "priority_label": "high"
+    },
+    {
+      "id": "no-experiments",
+      "area": "experiments",
+      "priority": 2,
+      "title": "No incrementality experiments",
+      "evidence": "spec.experiments is empty.",
+      "why": "Without one, several very different attributions fit the data equally well.",
+      "now": "Present results as ranges; use /mmm-experiment-plan to pick the first test.",
+      "future": "Keep an experiment register: channel, design, dates, geos, lift, standard error, spend during test.",
+      "priority_label": "high"
+    },
+    {
+      "id": "events",
+      "area": "events_and_context",
+      "priority": 2,
+      "title": "Unexplained shifts and spikes in the target",
+      "evidence": "1 extreme periods, e.g. ['2022-09-05'].",
+      "why": "Anything not in the model is pushed onto whatever channel moved at the same time.",
+      "now": "Identify each spike and the break; add indicator variables for the real ones.",
+      "future": "Keep a dated event log: launches, price changes, outages, tracking changes, PR, competitor moves. It is the cheapest high-value data an MMM can have.",
+      "priority_label": "high"
+    },
+    {
+      "id": "strong-seasonality",
+      "area": "events_and_context",
+      "priority": 3,
+      "title": "Strong seasonality with limited history",
+      "evidence": "Seasonal strength 0.967.",
+      "why": "When seasons and media peaks coincide, the model struggles to tell them apart.",
+      "now": "Use informative seasonality priors; check the decomposition by eye.",
+      "future": "Shift some activity off-peak for a season to create contrast.",
+      "priority_label": "nice to have"
+    }
+  ],
+  "opportunities": []
+}
