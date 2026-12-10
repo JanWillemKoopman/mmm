@@ -13,9 +13,6 @@ Het model is een **Bayesiaans regressiemodel**. Een regressiemodel rekent uit ho
 samenhangt met dingen die je meet, zoals je uitgaven per kanaal. Bayesiaans betekent dat je niet één
 getal krijgt, maar een marge van waarschijnlijke uitkomsten. Zo zie je ook hoe zeker de uitkomst is.
 
-**Voor wie?** Voor data-analisten die goed zijn met data, SQL en dashboards. Je hoeft niet te
-programmeren en je hoeft geen statistiek te kennen.
-
 **Hoe begin je?** Kopieer deze repository naar je eigen GitHub, open hem in
 [Claude Code op het web](https://claude.ai/code) en typ `/mmm-starten`. De stappen staan hieronder
 bij [Zo begin je](#zo-begin-je).
@@ -152,7 +149,7 @@ staan in `.claude/skills/`.
 
 ## Onder de motorkap
 
-Dit stuk is voor wie meer wil weten. Je hebt het niet nodig om te beginnen.
+Dit stuk geeft meer achtergrond. Je hebt het niet nodig om te beginnen.
 
 **PyMC en pymc-marketing.** PyMC is open-source software voor Bayesiaanse statistiek in Python.
 pymc-marketing bouwt daarop voort. Het heeft kant-en-klare onderdelen voor marketing, zoals het
