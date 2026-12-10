@@ -5,15 +5,13 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# Modelbestanden zijn groot: die horen op een Modal Volume
+# Modelbestanden zijn groot
 *.nc
 *.zarr/
 
-# Nooit echte klantdata in deze (openbare) repository
+# Nooit klantdata in deze repository
 data/*
 !data/demo/
-# Fictieve proefdata Van den Udenhout (geen echte klantdata)
-!data/udenhout/
 
 # Geheimen
 .env
@@ -25,5 +23,5 @@ mmm-workspace/
 mmm-workspace
 mmm-projecten/
 
-# Persoonlijke instellingen (Modal ingericht)
+# Persoonlijke instellingen (Supabase aan/uit, setup klaar)
 mmm-instellingen.json

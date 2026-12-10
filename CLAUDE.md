@@ -1,7 +1,11 @@
-# mmm_ai: spelregels voor Claude
+# mmm-ai: spelregels voor Claude
 
-Ontwikkelomgeving voor Marketing Mix Models (MMM) met PyMC (pymc-marketing). Gemaakt voor **Claude Code op het web** (claude.ai/code): alles draait in de sessie. Alleen als het rekenwerk te zwaar wordt, raadt Claude Modal aan (zie regel 5).
-Voorlopig werken we alleen met **demodata** (`data/demo/`) en **fictieve proefdata van Van den Udenhout** (`data/udenhout/`). Echte klantdata komt niet in deze repository.
+Hulp bij het maken van een Marketing Mix Model (MMM) met PyMC (pymc-marketing), stap voor stap en in gewone taal. Gemaakt voor **Claude Code op het web** (claude.ai/code): alles draait in de sessie. Alleen als het rekenwerk te zwaar wordt, raadt Claude Modal aan (zie regel 5).
+In de repository staat alleen **demodata** (`data/demo/`). Klantdata komt nooit in git: die staat in `mmm-projecten/` (genegeerd door git) en eventueel in het eigen Supabase-project van de gebruiker.
+
+## Eerste start: de setup
+
+Is de setup nog niet gedaan (geen `.venv-mmm`, of `mmm-instellingen.json` zonder `setup_klaar_op`), dan begin je met `/mmm-setup` (`.claude/commands/mmm-setup.md`). Dat geldt ook als de gebruiker zegt "start de setup", "ik wil een media mix model maken" of iets vergelijkbaars. De starthook (`.claude/hooks/mmm_sessiestart.py`) meldt dit bij het begin van elke sessie.
 
 ## Communicatie: MMM voor beginners (gaat vóór alle andere stijlinstructies)
 
@@ -66,9 +70,10 @@ Elk bericht aan de gebruiker heeft deze vorm. Zo weet de gebruiker altijd waar h
 | `.claude/hooks/pymc/` | Bewakers die waarschuwen voor verkeerde PyMC-code | PyMC Labs |
 | `lib/mmm_ai/` | De Python-code (data, model, diagnose, budget, rapporten) | eigen |
 | `references/` | Catalogi met priors en controlevariabelen, plus onderzoeksbronnen | eigen |
-| `tests/` | 602 tests | eigen |
+| `tests/` | 609 tests | eigen |
 | `data/demo/example_dataset.csv` | 104 weken synthetische data met bekende uitkomst | decision-lab |
 | `third_party/` | Licenties en het Modal-voorbeeld | zie `THIRD_PARTY.md` |
+| `examples/demo-workspace/` | Een voorbeeld van alle uitvoer op de demodata | eigen |
 | `docs/begrippen.md` | Begrippenlijst in gewone taal | eigen |
 | `docs/stappenplan.md` | De 15 stappen in gewone taal, plus de welkomsttekst voor een nieuw project | eigen |
 | `scripts/cv_time_slice.py` | Time-slice cross-validation | eigen |
@@ -76,19 +81,21 @@ Elk bericht aan de gebruiker heeft deze vorm. Zo weet de gebruiker altijd waar h
 | `scripts/modal_fit.py` + `/mmm-modal-inrichten` | Dezelfde fit op Modal, alleen als het nodig is | eigen |
 | `mmm-projecten/<klant>/` | Eén map per klant (model). `mmm-workspace` verwijst naar het actieve project. Niet in git. | lokaal |
 | `lib/mmm_ai/projecten.py` | Projecten per klant: lijst, nieuw, open, omzetten, opslaan in en terugzetten uit Supabase | eigen |
-| `sql/website_mmm_projecten.sql` | De tabellen en functies in Supabase GEO voor de projecten | eigen |
-| `.claude/hooks/mmm_sessiestart.py` | Zorgt dat elke sessie begint met het overzicht van de modellen | eigen |
+| `sql/mmm_schema.sql` | De `mmm_`-tabellen en -functies voor wie Supabase gebruikt | eigen |
+| `mmm-instellingen.json` | Persoonlijke instellingen (Supabase aan of uit, setup klaar). Niet in git. | lokaal |
+| `.claude/commands/mmm-setup.md` | De begeleide eerste start | eigen |
+| `.claude/hooks/mmm_sessiestart.py` | Begint elke sessie met de setup of met het overzicht van de modellen | eigen |
 
 Onderdelen met herkomst "eigen" zijn deels afgeleid van een extern open-sourceproject (MIT). Er worden geen plugins gebruikt. Licenties van overgenomen code en de wijzigingen daarin staan in `THIRD_PARTY.md`.
 
 ## Regels
 
-1. **Werk via `/mmm-starten`** en stop bij elke poort tot de gebruiker akkoord geeft. Sla geen stappen over.
+1. **Werk via `/mmm-starten`** (na `/mmm-setup`) en stop bij elke poort tot de gebruiker akkoord geeft. Sla geen stappen over.
    - `/mmm-starten` draai je in het hoofdgesprek: daar is Claude de projectleider en kan het de specialisten (`mmm-modelbouwer`, `mmm-rapporteur` enzovoort) inschakelen.
    - Start `mmm-projectleider` niet als losse agent voor een heel project. Een agent kan in Claude Code zelf geen andere agents starten, dus dan valt het doorgeven aan specialisten weg. Losse specialisten en de alleen-lezen reviewers (`mmm-beoordelaar`, `pymc-codebeoordelaar`, `pymc-rekencontroleur`) mag je wel als agent inzetten.
 2. **Laad de juiste PyMC Labs-skill** (`pymc-mmm`, `pymc-rekencontroles`, `pymc-priors-kiezen`) voordat je pymc-marketing-, PyMC- of ArviZ-code schrijft.
 3. **Gebruik de vaste versies** uit `requirements-lock.txt`: pymc-marketing 1.5.0, PyMC 6.4.0, ArviZ 1.3.0, pymc-extras 0.16.0 en Python 3.12. Upgrade niet zonder akkoord, en draai na een upgrade de tests.
-   - Op 2026-12-06 zijn alle 578 tests geslaagd op deze versies, ook de test die echt een model fit.
+   - Op deze versies slagen alle tests, ook de test die echt een model fit.
    - De naslag is geschreven voor oudere versies: `mmm-pymc-marketing-naslag` voor 1.1, de PyMC Labs-skills voor 1.2. Beide hebben bovenaan een waarschuwing; de lock in deze repository gaat voor. Controleer bij twijfel een functie met `help()` of `inspect.signature()` in de geïnstalleerde versie, niet in de naslag.
 4. **Python-omgeving:** `.venv-mmm/bin/python` (de commando's lezen `$MMM_PYTHON`). Is die er niet, maak hem dan aan:
    `uv venv .venv-mmm --python 3.12 && uv pip install --python .venv-mmm/bin/python -r requirements-lock.txt -e .`
@@ -99,18 +106,18 @@ Onderdelen met herkomst "eigen" zijn deels afgeleid van een extern open-sourcepr
    - Start nooit een Modal-run zonder akkoord: het kost geld.
 6. **Validatie:** het eindmodel fit je op álle data. Hoe betrouwbaar het is, toets je met time-slice cross-validation.
 7. **Getallen:** noem alleen getallen die uit de uitvoer komen, altijd met hun interval (bijvoorbeeld het 90%-interval), en leg het interval uit in woorden (zie Communicatie, regel 5). Verzin geen getallen.
-8. **Opslag:** samenvattingen gaan naar Supabase-project GEO, in tabellen met het voorvoegsel `website_mmm_` en herkenbare kolomnamen. Raak andere tabellen in GEO niet aan.
-   - Eén model per klant. Lokaal in `mmm-projecten/<klant>/`; in Supabase de klant, de stappen, de afspraken (spec) en per run de controles en de uitkomsten per kanaal. Ruwe data en `model.nc` gaan niet naar Supabase.
-   - Na elke poort: `projecten.py sql-opslaan` en de SQL via de Supabase-connector uitvoeren (zie `/mmm-starten`, stap 0 en 5).
-   - **Begin van elke sessie:** laat in je eerste antwoord het overzicht van de gevonden modellen zien (lokaal plus `select * from website_mmm_overzicht();`) en vraag of de gebruiker verder wil met een model of een nieuw model wil maken voor een klant. De SessionStart-hook herinnert je hieraan.
+8. **Opslag:** één model per klant, lokaal in `mmm-projecten/<klant>/`. Supabase is optioneel en wordt gekozen in `/mmm-setup`.
+   - Met Supabase: alleen tabellen en functies met het voorvoegsel `mmm_` (`sql/mmm_schema.sql`), in het project dat de gebruiker koos (`projecten.py instellingen`). Raak andere tabellen in dat project niet aan. Erin gaan de klant, de stappen, de afspraken (spec) en per run de controles en de uitkomsten per kanaal; ruwe data en `model.nc` niet.
+   - Na elke poort: `projecten.py sql-opslaan` en de SQL via de Supabase-connector uitvoeren (zie `/mmm-starten`, stap 0 en 5). Staat Supabase uit, dan meldt het commando dat en sla je dit over.
+   - **Begin van elke sessie:** laat in je eerste antwoord het overzicht van de gevonden modellen zien (lokaal, plus `select * from mmm_overzicht();` als Supabase aan staat) en vraag of de gebruiker verder wil met een model of een nieuw model wil maken voor een klant. De starthook herinnert je hieraan.
 9. **Demodata als toets:** de bekende ROAS is paid_search 2,0, social 3,5 en email 6,0. Een nieuwe opzet moet die waarden binnen de intervallen terugvinden.
-10. **Geen geheimen in de repository.** Modal-tokens (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`) en Supabase-sleutels horen alleen in de omgevingsinstellingen, nooit in git of in de chat.
-11. **Resultaten en presentaties altijd als artifact.** Een resultatenrapport of presentatie voor anderen maak je altijd als Claude-artifact, niet alleen als Markdown- of PowerPoint-bestand.
+10. **Geen geheimen in de repository.** Sleutels en tokens horen nooit in git, in `mmm-instellingen.json` of in de chat. Supabase gaat via de connector van Claude; andere sleutels via de omgevingsinstellingen.
+11. **Resultaten en presentaties als artifact, als dat kan.** Heeft Claude artifacts tot zijn beschikking, maak een resultatenrapport of presentatie voor anderen dan als Claude-artifact. Anders maak je een HTML-rapport (`/mmm-rapporten`) en eventueel een PDF.
    - Een presentatie maak je met het artifacttype Slides. Een rapport of resultatenoverzicht maak je als document- of dashboard-artifact.
-   - Gebruik het ontwerpsysteem Meridian, tenzij de gebruiker iets anders kiest.
+   - Gebruik het ontwerpsysteem dat de gebruiker kiest; vraag het als er meer zijn.
    - Een artifact is eerst alleen zichtbaar voor de gebruiker; delen doet de gebruiker zelf.
    - Zet bovenaan of op de titeldia of het fictieve proefdata of echte data is.
-   - De Markdown-versie in `examples/` of `mmm-workspace/reports/` mag blijven als bron, maar het artifact is het eindproduct. Noem de link in het antwoord.
+   - De Markdown-versie in `mmm-workspace/reports/` mag blijven als bron, maar het artifact is het eindproduct. Noem de link in het antwoord.
 
 ## PyMC Labs-richtlijnen
 

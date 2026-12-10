@@ -30,22 +30,28 @@ De gebruiker is nieuw in MMM. Volg "Communicatie: MMM voor beginners" in `CLAUDE
 
 ### 0. Kies het project: één model per klant
 
+**Eerst de setup.** Ontbreekt `.venv-mmm`, of staat er in `mmm-instellingen.json` geen
+`setup_klaar_op`, dan is de setup nooit gedaan: draai eerst `/mmm-setup`
+(`.claude/commands/mmm-setup.md`) en kom dan hier terug.
+
 Elke klant heeft een eigen map `mmm-projecten/<slug>/`; `mmm-workspace` is een link naar het
-actieve project, dus alles hieronder leest en schrijft in het actieve project. Samenvattingen van
-alle projecten staan ook in Supabase-project GEO (`website_mmm_*`), zodat ze een nieuwe sessie
-overleven.
+actieve project, dus alles hieronder leest en schrijft in het actieve project. Heeft de gebruiker
+Supabase gekoppeld in `/mmm-setup`, dan staan samenvattingen van alle projecten ook in diens eigen
+Supabase-project (tabellen `mmm_*`), zodat ze een nieuwe sessie overleven.
+`python3 -I lib/mmm_ai/projecten.py instellingen` laat zien of Supabase aan staat en welk project-id je
+gebruikt.
 
 1. Laat het overzicht zien (de SessionStart-hook `.claude/hooks/mmm_sessiestart.py` vraagt hierom
    bij het eerste antwoord; doe het hier als het in deze sessie nog niet is gebeurd):
    * lokaal: `python3 -I lib/mmm_ai/projecten.py lijst`
-   * Supabase (Supabase-connector, `execute_sql`, project GEO `kosauqzjbpweluiqgmwv`):
-     `select * from website_mmm_overzicht();`
+   * Supabase, alleen als het aan staat (Supabase-connector, `execute_sql`, het project-id uit
+     `instellingen`): `select * from mmm_overzicht();`
 2. Vraag: verder met een van deze modellen, of een nieuw model voor een klant? Hoogstens 3
    opties, advies voorop. Wacht op het antwoord.
 3. Dan, naar het antwoord:
    * **Bestaand, lokaal:** `python3 -I lib/mmm_ai/projecten.py open SLUG`
    * **Bestaand, alleen in Supabase** (nieuwe sessie, map weg): draai
-     `select website_mmm_ophalen('SLUG');` via de connector, schrijf het JSON-resultaat naar
+     `select mmm_ophalen('SLUG');` via de connector, schrijf het JSON-resultaat naar
      `mmm-projecten/SLUG.bundel.json`, draai `python3 -I lib/mmm_ai/projecten.py herstel
      mmm-projecten/SLUG.bundel.json` en verwijder dat bestand daarna. De data en `model.nc`
      staan niet in Supabase: zeg dat de gebruiker in één zin (zie `HERSTELD.md`) en vraag om de
@@ -113,8 +119,9 @@ python3 -I lib/mmm_ai/projecten.py sql-opslaan --kort   # steps only: after most
 python3 -I lib/mmm_ai/projecten.py sql-opslaan          # with spec and runs: after stages 2, 8-12 and 14
 ```
 
-Voer de getoonde SQL ongewijzigd uit via de Supabase-connector (`execute_sql`, project GEO). Hij
-raakt alleen tabellen `website_mmm_*`. Ontbreekt de connector of gaat het fout, zeg dat dan in één
+Staat Supabase uit, dan print het commando een regel commentaar die dat zegt: sla dit dan over. Voer
+anders de getoonde SQL ongewijzigd uit via de Supabase-connector (`execute_sql`, op het project-id dat
+het print). Hij raakt alleen tabellen `mmm_*`. Ontbreekt de connector of gaat het fout, zeg dat dan in één
 zin en ga door; lokaal gaat niets verloren. Noem dit opslaan verder niet tegen de gebruiker.
 
 Scan daarna opnieuw en ga door. Meld de voortgang **per stap, niet per taak**, in gewone taal:

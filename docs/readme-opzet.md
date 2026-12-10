@@ -134,16 +134,9 @@ Leg dit uit met de vergelijking van een adviesteam.
 - Herkomst en licenties: PyMC Labs (skills, agents en bewakers), en onderdelen die zijn afgeleid van
   een MIT-project. Zie `THIRD_PARTY.md`.
 
-## Te doen vóór of tijdens het schrijven
+## Stand van zaken
 
-De README belooft dat een onbekende de repository meteen kan gebruiken. Nu is de repository nog
-ingericht op de eigen omgeving van de maker. Daarom moet er ook in de code iets veranderen:
-- `CLAUDE.md`, de sessiestart-hook, `/mmm-starten` en `lib/mmm_ai/projecten.py` noemen een vast
-  Supabase-project en tabellen met `website_mmm_`. Maak Supabase optioneel, met een eigen project en
-  neutrale tabelnamen (bijvoorbeeld `mmm_`).
-- Voeg een begeleide eerste setup toe (`/mmm-setup`): Python-omgeving, de keuze Supabase ja of nee,
-  de omgeving bewaren en een proefrit.
-- Haal de fictieve proefdata van de eigen organisatie (`data/udenhout/`) en klantspecifieke verwijzingen
-  weg, of maak ze neutraal.
-- Haal oude planningsdocumenten weg of werk ze bij (bijvoorbeeld `docs/plan-mmm-pymc-modal.md`).
-- Zet de instelling "Template repository" aan op GitHub (dat doet de maker zelf).
+- Main is de algemene versie: Supabase optioneel (eigen project, tabellen `mmm_*`), een begeleide
+  setup (`/mmm-setup`), geen eigen klantdata of vaste Supabase-koppeling meer.
+- Er staat al een eerste, korte `README.md`. Die schrijven we volgens deze opzet opnieuw.
+- Nog te doen door de maker: op GitHub de instelling "Template repository" aanzetten.

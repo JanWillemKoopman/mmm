@@ -35,7 +35,7 @@ def _run(d: Path, run_id: str) -> None:
 
 
 def test_slug_is_plain_ascii():
-    assert pj.slug("Van den Udenhout") == "van-den-udenhout"
+    assert pj.slug("Bakkerij De Vries") == "bakkerij-de-vries"
     assert pj.slug("Café Één (test)") == "cafe-een"
     with pytest.raises(ValueError):
         pj.slug("???")
@@ -110,11 +110,11 @@ def test_bundle_is_small_and_sql_is_safely_quoted(tmp_path):
     assert run["kanalen"][0]["besteding"] == 1000.12  # spend: cents, not significant digits
     assert run["kanalen"][0]["roas_p95"] == 0.09
     assert run["oordeel"] == "PASS"
-    assert b["dataset"]["bron_bestand"] == "data/x.csv"
+    assert b["project"]["bron_bestand"] == "data/x.csv"
 
     sql = pj.sql_opslaan(b)
-    assert sql.startswith("select website_mmm_opslaan($b") and sql.endswith("::jsonb);")
-    tag = sql[len("select website_mmm_opslaan("):].split("$")[1]
+    assert sql.startswith("select mmm_opslaan($b") and sql.endswith("::jsonb);")
+    tag = sql[len("select mmm_opslaan("):].split("$")[1]
     body = sql.split(f"${tag}$")[1]
     assert json.loads(body) == json.loads(json.dumps(b, default=str))
 
@@ -154,14 +154,69 @@ def test_cli_lijst_runs_isolated(tmp_path):
     assert "Klant (`klant`)" in out and "0 – Het doel bepalen" in out
 
 
-def test_session_start_hook_lists_projects(tmp_path):
-    pj.nieuw(tmp_path, "Klant")
+def _hook(base: Path) -> str:
     hook = ROOT / ".claude/hooks/mmm_sessiestart.py"
     out = subprocess.run([sys.executable, "-I", str(hook)], capture_output=True, text=True, check=True,
-                         env={"CLAUDE_PROJECT_DIR": str(tmp_path), "PATH": "/usr/bin:/bin"}, input="{}").stdout
+                         env={"CLAUDE_PROJECT_DIR": str(base), "PATH": "/usr/bin:/bin"}, input="{}").stdout
     ctx = json.loads(out)["hookSpecificOutput"]
     assert ctx["hookEventName"] == "SessionStart"
-    assert "Klant" in ctx["additionalContext"] and pj.SQL_OVERZICHT in ctx["additionalContext"]
+    return ctx["additionalContext"]
+
+
+def _venv(base: Path) -> None:
+    py = base / ".venv-mmm" / "bin" / "python"
+    py.parent.mkdir(parents=True)
+    py.write_text("")
+
+
+def test_session_start_offers_setup_on_a_fresh_clone(tmp_path):
+    assert "SETUP IS NOG NIET GEDAAN" in _hook(tmp_path)
+    _venv(tmp_path)
+    assert "SETUP IS NOG NIET GEDAAN" in _hook(tmp_path)  # environment, but setup not finished
+
+
+def test_session_start_lists_projects_without_supabase(tmp_path):
+    _venv(tmp_path)
+    pj.schrijf_instellingen(tmp_path, supabase_project_id=None, setup_klaar_op="2026-01-01")
+    pj.nieuw(tmp_path, "Klant")
+    ctx = _hook(tmp_path)
+    assert "Klant" in ctx and "Supabase staat uit" in ctx and pj.SQL_OVERZICHT not in ctx
+
+
+def test_session_start_uses_the_users_own_supabase_project(tmp_path):
+    _venv(tmp_path)
+    pj.schrijf_instellingen(tmp_path, supabase_project_id="abc123", setup_klaar_op="2026-01-01")
+    ctx = _hook(tmp_path)
+    assert "`abc123`" in ctx and pj.SQL_OVERZICHT in ctx
+
+
+def test_settings_cli_and_sql_save_respects_supabase_off(tmp_path):
+    cli = [sys.executable, "-I", str(ROOT / "lib/mmm_ai/projecten.py"), "--base", str(tmp_path)]
+    pj.nieuw(tmp_path, "Klant")
+    run = lambda *a: subprocess.run(cli + list(a), capture_output=True, text=True, check=True).stdout
+    run("instellingen", "--zonder-supabase", "--setup-klaar")
+    assert pj.supabase_project(tmp_path) is None and pj.lees_instellingen(tmp_path)["setup_klaar_op"]
+    assert run("sql-opslaan").startswith("-- Supabase staat uit")
+    run("instellingen", "--supabase-project", "abc123")
+    out = run("sql-opslaan", "--kort")
+    assert "abc123" in out and "select mmm_opslaan($b" in out
+
+
+def test_settings_file_is_git_ignored():
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    for path in (pj.INSTELLINGEN, "mmm-projecten/x", "mmm-workspace"):
+        rc = subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=ROOT).returncode
+        assert rc == 0, path
+
+
+def test_schema_sql_only_creates_mmm_objects():
+    import re
+    sql = (ROOT / "sql/mmm_schema.sql").read_text()
+    names = re.findall(r"create (?:table|index|or replace function)(?: if not exists)? (?:public\.)?(\w+)", sql)
+    assert names and all(n.startswith("mmm_") for n in names)
+    for fn in ("mmm_opslaan", "mmm_overzicht", "mmm_ophalen"):
+        assert f"function public.{fn}(" in sql
 
 
 def test_status_is_dutch_in_supabase_and_back(tmp_path):

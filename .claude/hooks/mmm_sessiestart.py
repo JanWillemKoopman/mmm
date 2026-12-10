@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""SessionStart hook: make Claude open every session with an overview of the MMM projects.
+"""SessionStart hook: start every session in the right place.
 
-A hook cannot call the Supabase connector, so it gives Claude two things as context:
-the local project list (mmm-projecten/) and the instruction to fetch the Supabase overview
-(website_mmm_overzicht) at its first reply, merge both, show them and ask what the user wants.
+* Setup not done yet (no Python environment or no finished setup in mmm-instellingen.json):
+  Claude offers /mmm-setup.
+* Setup done: Claude shows the MMM projects (local, plus Supabase when the user connected one)
+  and asks whether to continue one or start a new model for a client.
+
+A hook cannot call the Supabase connector, so it gives Claude instructions as context.
 Standard library only; never fails the session (exit 0 on any error).
 """
 from __future__ import annotations
@@ -16,32 +19,55 @@ from pathlib import Path
 LIB = Path(__file__).resolve().parents[2] / "lib"
 sys.path.insert(0, str(LIB))
 
+SETUP = """MMM-AI: DE SETUP IS NOG NIET GEDAAN ({reden}).
 
-def _context(base: Path) -> str:
-    from mmm_ai import projecten as pj
+Begin je eerste antwoord hiermee, wat de gebruiker ook vraagt (behalve als de vraag duidelijk
+niets met MMM te maken heeft): heet de gebruiker in 2 zinnen welkom bij mmm-ai (hulp bij het
+maken van een media mix model) en zeg dat er eerst een korte setup nodig is. Vraag of je die nu
+start. Zegt de gebruiker ja, of vroeg hij al om een MMM of om de setup, volg dan
+`.claude/commands/mmm-setup.md` (hetzelfde als /mmm-setup).
+Houd je aan "MMM voor beginners" in CLAUDE.md: kort, gewone taal.
+"""
 
-    rows = pj.lijst(base)
-    lokaal = pj._md(rows, base).strip()
-    return f"""MMM-PROJECTEN BIJ DE START VAN DEZE SESSIE (mmm_ai)
+OVERZICHT = """MMM-PROJECTEN BIJ DE START VAN DEZE SESSIE (mmm-ai)
 
 Doe dit in je eerste antwoord, vóór al het andere, wat de gebruiker ook vraagt (behalve als de vraag
 duidelijk niets met MMM te maken heeft; zet het overzicht dan kort onder je antwoord):
 
-1. Haal het overzicht uit Supabase-project GEO (id kosauqzjbpweluiqgmwv) met de Supabase-connector
-   (execute_sql): `{pj.SQL_OVERZICHT}`
-   Lukt dat niet (geen connector, fout), ga dan door met alleen de lokale lijst en zeg dat in één zin.
-2. Voeg dat samen met de lokale lijst hieronder (zelfde slug = hetzelfde model).
-3. Laat in gewone taal één klein tabelletje zien: klant, soort data (fictief/demo/echt), hoeveel van de
-   15 stappen klaar zijn, de volgende stap (naam uit docs/stappenplan.md), en of het model hier lokaal
-   staat of alleen in Supabase.
-4. Vraag dan: "Wil je verder met een van deze modellen, of een nieuw model maken voor een klant?"
-   Hoogstens 3 keuzes, advies voorop. Doe daarna niets tot de gebruiker kiest; volg /mmm-starten stap 1.
-Is er nergens een model (lokaal én Supabase leeg), zeg dat in één zin en vraag of de gebruiker een
-nieuw model voor een klant wil maken. Houd je aan "MMM voor beginners" in CLAUDE.md.
+{supabase}
+2. Laat in gewone taal één klein tabelletje zien: klant, soort data (fictief/demo/echt), hoeveel van de
+   15 stappen klaar zijn en de volgende stap (naam uit docs/stappenplan.md){waar}.
+3. Vraag dan: "Wil je verder met een van deze modellen, of een nieuw model maken voor een klant?"
+   Hoogstens 3 keuzes, advies voorop. Doe daarna niets tot de gebruiker kiest; volg /mmm-starten stap 0.
+Is er nog geen enkel model, zeg dat in één zin en vraag of de gebruiker een nieuw model wil maken
+(voor een klant, of eerst een proefrit op de demodata). Houd je aan "MMM voor beginners" in CLAUDE.md.
 
 Lokale projecten (`python3 -I lib/mmm_ai/projecten.py lijst`):
 {lokaal}
 """
+
+
+def _context(base: Path) -> str:
+    from mmm_ai import projecten as pj
+
+    venv = base / ".venv-mmm" / "bin" / "python"
+    inst = pj.lees_instellingen(base)
+    if not venv.exists() and not os.environ.get("MMM_PYTHON"):
+        return SETUP.format(reden="er is nog geen Python-omgeving .venv-mmm")
+    if not inst.get("setup_klaar_op"):
+        return SETUP.format(reden="mmm-instellingen.json meldt nog geen afgeronde setup")
+
+    sb = pj.supabase_project(base)
+    if sb:
+        supabase = (f"1. Haal het overzicht uit Supabase-project `{sb}` met de Supabase-connector (execute_sql):\n"
+                    f"   `{pj.SQL_OVERZICHT}`  Voeg het samen met de lokale lijst hieronder (zelfde slug =\n"
+                    f"   hetzelfde model). Lukt dat niet, ga dan door met de lokale lijst en zeg dat in één zin.")
+        waar = ", en of het model hier lokaal staat of alleen in Supabase"
+    else:
+        supabase = "1. Supabase staat uit (zie mmm-instellingen.json): gebruik alleen de lokale lijst hieronder."
+        waar = ""
+    lokaal = pj._md(pj.lijst(base), base).strip()
+    return OVERZICHT.format(supabase=supabase, waar=waar, lokaal=lokaal)
 
 
 def main() -> int:

@@ -3,10 +3,11 @@
 Locally every project lives in ``mmm-projecten/<slug>/``. ``mmm-workspace`` is a symlink to
 the active project, so every command that reads or writes ``mmm-workspace/`` keeps working.
 
-Supabase (project GEO, ``website_mmm_*`` tables) holds a small summary per project: the
-client, the progress per step, the spec, and per run the fit, diagnostics and the channel
-results. Raw data and model files (``model.nc``) are not stored. This module only builds the
-SQL; Claude runs it through the Supabase connector, so no key is needed here.
+Supabase is optional. When /mmm-setup connected one (``mmm-instellingen.json``), the
+``mmm_*`` tables (``sql/mmm_schema.sql``) hold a small summary per project: the client, the
+progress per step, the spec, and per run the fit, diagnostics and the channel results. Raw
+data and model files (``model.nc``) are not stored. This module only builds the SQL; Claude
+runs it through the Supabase connector, so no key is needed here.
 
 CLI::
 
@@ -16,7 +17,7 @@ CLI::
     python3 -I lib/mmm_ai/projecten.py migreer --klant "Naam" [--soort ...]   # bestaande mmm-workspace/ omzetten
     python3 -I lib/mmm_ai/projecten.py sql-opslaan [--kort]                  # SQL voor Supabase (actief project)
     python3 -I lib/mmm_ai/projecten.py herstel BUNDEL.json                    # project terugzetten uit Supabase
-    python3 -I lib/mmm_ai/projecten.py instellingen [--modal]                 # persoonlijke instellingen
+    python3 -I lib/mmm_ai/projecten.py instellingen [--supabase-project ID | --zonder-supabase] [--setup-klaar] [--modal]
 """
 from __future__ import annotations
 
@@ -39,11 +40,11 @@ from mmm_ai.project_scan import LAATSTE_STAP, SIMPEL, STAGES  # noqa: E402
 PROJECTEN = "mmm-projecten"
 WORKSPACE = "mmm-workspace"
 META = "project.json"
-INSTELLINGEN = "mmm-instellingen.json"  # per user, git-ignored
+INSTELLINGEN = "mmm-instellingen.json"  # per user, git-ignored; written by /mmm-setup
 SOORTEN = ("fictief", "demo", "echt")
-# Supabase SQL: functions created by migration website_mmm_projecten (see sql/website_mmm_projecten.sql).
-SQL_OVERZICHT = "select * from website_mmm_overzicht();"
-# Gate status in progress.json (project_scan) <-> website_mmm_stappen.status in Supabase.
+# Supabase SQL: functions created by sql/mmm_schema.sql.
+SQL_OVERZICHT = "select * from mmm_overzicht();"
+# Gate status in progress.json (project_scan) <-> mmm_stappen.status in Supabase.
 STATUS_NAAR_DB = {"passed": "akkoord", "skipped": "overgeslagen", "blocked": "geblokkeerd"}
 STATUS_UIT_DB = {v: k for k, v in STATUS_NAAR_DB.items()}
 
@@ -245,9 +246,7 @@ def bundel(base: Path, kort: bool = False) -> dict:
     b = {
         "project": {"slug": s, "klant": meta["klant"], "soort_data": meta["soort_data"],
                     "omschrijving": meta.get("omschrijving", ""), "volgende_stap": voortgang["volgende_stap"],
-                    "stappen_klaar": voortgang["stappen_klaar"], "laatste_stap": LAATSTE_STAP},
-        "dataset": {"naam": f"{meta['klant']} – modeldata", "bedrijf": meta["klant"],
-                    "granulariteit": spec.get("granularity", "weekly"),
+                    "stappen_klaar": voortgang["stappen_klaar"], "laatste_stap": LAATSTE_STAP,
                     "bron_bestand": spec.get("data_path")},
         "stappen": [{"stap": k, "status": STATUS_NAAR_DB.get(v.get("status"), v.get("status")), "notitie": v.get("note", ""),
                      "bijgewerkt_op": v.get("recorded_at") or _nu()} for k, v in sorted(stages.items(), key=lambda x: int(x[0]))],
@@ -263,11 +262,11 @@ def sql_opslaan(b: dict) -> str:
     tag = "b" + secrets.token_hex(4)
     while f"${tag}$" in tekst:
         tag = "b" + secrets.token_hex(4)
-    return f"select website_mmm_opslaan(${tag}${tekst}${tag}$::jsonb);"
+    return f"select mmm_opslaan(${tag}${tekst}${tag}$::jsonb);"
 
 
 def herstel(base: Path, b: dict) -> dict:
-    """Recreate a project folder from a Supabase bundle (website_mmm_ophalen)."""
+    """Recreate a project folder from a Supabase bundle (mmm_ophalen)."""
     p = b["project"]
     s = p["slug"]
     d = projecten_root(base) / s
@@ -369,6 +368,10 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("herstel"); a.add_argument("bundel")
     sub.add_parser("sql-overzicht")
     a = sub.add_parser("instellingen")
+    g = a.add_mutually_exclusive_group()
+    g.add_argument("--supabase-project", metavar="ID")
+    g.add_argument("--zonder-supabase", action="store_true")
+    a.add_argument("--setup-klaar", action="store_true")
     a.add_argument("--modal", action="store_true", help="Modal is ingericht (/mmm-modal-inrichten)")
     args = ap.parse_args(argv)
     base = Path(args.base).resolve()
@@ -386,7 +389,11 @@ def main(argv: list[str] | None = None) -> int:
         m = open_project(base, args.slug)
         print(f"Project '{m['slug']}' ({m['klant']}) geopend.")
     elif args.cmd == "sql-opslaan":
-        print(sql_opslaan(bundel(base, kort=args.kort)))
+        if not supabase_project(base):
+            print("-- Supabase staat uit (zie /mmm-setup): niets op te slaan, alles staat lokaal.")
+        else:
+            print(f"-- Supabase-project: {supabase_project(base)}")
+            print(sql_opslaan(bundel(base, kort=args.kort)))
     elif args.cmd == "sql-overzicht":
         print(SQL_OVERZICHT)
     elif args.cmd == "herstel":
@@ -394,7 +401,16 @@ def main(argv: list[str] | None = None) -> int:
         m = herstel(base, b)
         print(f"Project '{m['slug']}' teruggezet uit Supabase en geopend. Lees {PROJECTEN}/{m['slug']}/HERSTELD.md.")
     elif args.cmd == "instellingen":
-        data = schrijf_instellingen(base, modal_ingericht_op=_nu()) if args.modal else lees_instellingen(base)
+        wijzig = {}
+        if args.supabase_project:
+            wijzig["supabase_project_id"] = args.supabase_project
+        if args.zonder_supabase:
+            wijzig["supabase_project_id"] = None
+        if args.setup_klaar:
+            wijzig["setup_klaar_op"] = _nu()
+        if args.modal:
+            wijzig["modal_ingericht_op"] = _nu()
+        data = schrijf_instellingen(base, **wijzig) if wijzig else lees_instellingen(base)
         print(json.dumps(data, indent=2, ensure_ascii=False))
     return 0
 

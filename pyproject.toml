@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mmm-ai"
 version = "0.4.0"
-description = "Framework-agnostic Marketing Mix Model tooling for the mmm_ai project"
+description = "Guided Marketing Mix Modeling with PyMC-Marketing, step by step in Claude Code"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
