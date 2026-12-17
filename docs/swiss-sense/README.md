@@ -49,4 +49,6 @@ Twee alternatieven:
 
 Op 17 december 2026 besloot de gebruiker door te gaan met de aannames in plaats van de geblokkeerde bronnen zelf op te zoeken. Het ontwerp van de dataset staat in `ontwerp-dataset.md`.
 
-De naam Swiss Sense mag worden gebruikt (besloten 17-12-2026). **Poort 3: akkoord op het ontwerp** staat nog open. Daarna volgt poort 4: het maken van de data, de eerste stap met code.
+De naam Swiss Sense mag worden gebruikt (besloten 17-12-2026). Poort 3 (ontwerp) is akkoord. Poort 4 is uitgevoerd: de dataset staat in `data/demo/swiss_sense_synthetisch.csv`, en de audit geeft geen blokkerende fouten (zie `ontwerp-dataset.md`, paragraaf 10).
+
+**Volgende stap:** de dataset gebruiken in `/mmm-run` als blinde toets. Eerst moet worden besloten of Swiss Sense het actieve project in `mmm-workspace/` wordt (in plaats van de huidige demodata) of een eigen werkmap krijgt. Daarna volgt poort 4: het maken van de data, de eerste stap met code.

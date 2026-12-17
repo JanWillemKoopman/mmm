@@ -1,0 +1,47 @@
+version: "1"
+mmm_type: greenfield
+framework: pymc-marketing
+company_name: "Swiss Sense (synthetische oefendata)"
+industry: retail
+region: NL
+data_path: data/demo/swiss_sense_synthetisch.csv
+date_column: date
+target_column: omzet
+target_unit:
+  kind: monetary
+  label: EUR
+  currency_code: EUR
+  value_per_unit: null
+channels:
+  - {column: tv, label: Tv, channel_type: tv, role: paid_media}
+  - {column: radio, label: Radio, channel_type: radio, role: paid_media}
+  - {column: online_video, label: Online video, channel_type: olv, role: paid_media}
+  - {column: meta, label: Meta, channel_type: social, role: paid_media}
+  - {column: tiktok, label: TikTok, channel_type: social, role: paid_media}
+  - {column: search_brand, label: Search merk, channel_type: sem, role: paid_media}
+  - {column: search_generic, label: Search algemeen, channel_type: sem, role: paid_media}
+  - {column: shopping_pmax, label: Shopping en PMax, channel_type: sem, role: paid_media}
+  - {column: display, label: Display, channel_type: display, role: paid_media}
+  - {column: affiliate, label: Affiliate, channel_type: affiliate, role: paid_media}
+  - {column: folders, label: Folders, channel_type: print, role: paid_media}
+  - {column: pr_influencers, label: PR en influencers, channel_type: influencer, role: paid_media}
+  - {column: kameo_media, label: Kameo media, channel_type: other, role: paid_media}
+  - {column: email_sends, label: Email, channel_type: email, role: organic_media}
+controls:
+  - {column: korting_basis_pct, label: Vaste korting, category: pricing, expected_sign: positive}
+  - {column: extra_korting_pct, label: Extra korting, category: pricing, expected_sign: positive}
+  - {column: black_friday_week, label: Black Friday, category: calendar, expected_sign: positive}
+  - {column: winkels_nl, label: Winkels NL, category: distribution, expected_sign: positive}
+  - {column: consumentenvertrouwen_grote_aankopen, label: Consumentenvertrouwen grote aankopen, category: macro, expected_sign: positive}
+  - {column: prijsindex_woninginrichting, label: Prijsindex meubelen, category: pricing, expected_sign: unconstrained}
+  - {column: temperatuur_gem, label: Temperatuur, category: other, expected_sign: unconstrained}
+  - {column: feestdag_week, label: Feestdag, category: calendar, expected_sign: unconstrained}
+  - {column: schoolvakantie_aandeel, label: Schoolvakantie, category: calendar, expected_sign: negative}
+  - {column: salarisweek, label: Salarisweek, category: calendar, expected_sign: positive}
+  - {column: concurrent_mediadruk, label: Concurrentie, category: competitive, expected_sign: negative}
+granularity: weekly
+seasonality:
+  yearly_fourier_modes: 2
+geo:
+  is_panel: false
+notes: "Conceptspec alleen voor de data-audit van poort 4. Synthetische oefendata."

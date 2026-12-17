@@ -141,3 +141,34 @@ De opzet is geslaagd als het model:
 1. **De naam in deze openbare repository: besloten op 17 december 2026.** De gebruiker vindt het goed dat de naam Swiss Sense wordt gebruikt. De bestanden heten `swiss_sense_synthetisch.csv` en `swiss_sense_waarheid.md`. Bovenaan de waarheid en in de README komt dat het een **synthetische oefendataset** is, losjes gebaseerd op openbare informatie, en dat er geen echte cijfers van Swiss Sense in staan.
 2. **De overige open vragen** (Kameo, winkel en online, productgroepen, regio's) heb ik ingevuld volgens de voorstellen uit de opzet: Kameo apart, één omzetkolom met opsplitsingen ernaast, slapen en beddengoed apart, alleen landelijk.
 3. **Het downloaden van de echte CBS- en KNMI-reeksen** gebeurt bij poort 4. Lukt dat vanuit deze omgeving niet, dan bootsen we ze na en melden we dat.
+
+---
+
+## 10. Uitvoering (poort 4, 17 december 2026)
+
+De gebruiker ging op 17 december 2026 akkoord met dit ontwerp. De dataset is gemaakt met `scripts/genereer_swiss_sense.py`:
+
+- `data/demo/swiss_sense_synthetisch.csv`: 208 weken en 48 kolommen.
+- `data/demo/swiss_sense_waarheid.md`: de werkelijke effecten. Niet openen of gebruiken bij het opstellen van de priors.
+- `data/demo/bronnen/`: de echte reeksen van het CBS en het KNMI (CC BY 4.0).
+
+**Waar de uitvoering afwijkt van het ontwerp, of het verder invult:**
+
+| Onderwerp | Wat er gebeurde |
+|---|---|
+| Echte reeksen | Het CBS heeft de prijsindex in 2026 op een nieuw basisjaar gezet. We gebruiken de nieuwe tabel 86141NED (2025=100, categorie "Meubelen voor het huis"). December 2026 was nog niet gepubliceerd: daar is de waarde van november doorgetrokken, voor zowel het consumentenvertrouwen als de prijsindex. |
+| Samenhang tussen kanalen | De eerste versie faalde in de audit. Online video liep vrijwel gelijk op met tv (r = 0,97), en Meta, email, display en Shopping volgden exact dezelfde actieweken. Dat was strakker dan het ontwerp bedoelde. Deze kanalen hebben daarom eigen variatie gekregen: budgetten die per blok van een paar weken verschuiven, eigen golven voor online video en display, en niet elke actie krijgt een extra mail. De bewust ingebouwde samenhang van tv en radio is gebleven (r = 0,76; het ontwerp noemde ongeveer 0,8). |
+| Koopavonden | 4 per jaar. Effect: 2 procentpunt extra korting en 5 procentpunt meer online aandeel in die week. |
+| Tv | Het effect loopt via het bereik (`tv_grp`). De prijs per GRP is in het vierde kwartaal 25% hoger en in de zomer 15% lager. Zo zie je prijsschommelingen terug in de verhouding tussen besteding en bereik. De golf van 2023 begint op de echte startdatum van de merkcampagne, 8 mei 2023. |
+| Overige aannames | Prijzen per GRP en per 1.000 vertoningen, klikprijzen, de data van de winkelopeningen en de data van de zomervakanties zijn benaderingen. Ze staan in het script en in de waarheid. |
+
+**Uitkomst van de audit (poort 4):** het oordeel is **WARN**: **geen blokkerende fouten**, wel 16 waarschuwingen. De rapporten staan in `docs/swiss-sense/poort4-audit/`. De belangrijkste waarschuwingen zijn precies de problemen die we bewust hebben ingebouwd:
+
+- **Te veel parameters voor de data**: ongeveer 3,5 waarnemingen per parameter, terwijl de vuistregel minstens 10 is. Samenvoegen van kanalen is dus nodig.
+- **Kameo en het aantal winkels starten tegelijk** (r = 0,86). Dat is de drukke jaarwisseling.
+- **Weinig variatie** in het aantal winkels, de prijsindex en het consumentenvertrouwen. Het model leunt voor deze factoren grotendeels op de priors.
+- **Ontbrekende weken bij folders.**
+- **Een sterk seizoen.**
+- **Geen experimenten** om het model aan te ijken.
+
+Wat de audit **niet** vond: de bewust ingebouwde piek in de week van 16 juni 2025. Die valt binnen het normale schommelbereik. De audit markeert wel de twee Black Friday-weken van 2024 en 2025 als uitschieters; die hebben een bekende oorzaak (de actie).

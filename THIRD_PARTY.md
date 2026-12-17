@@ -35,3 +35,12 @@ Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhan
   - `decision-packs/mmm/example-data/example_dataset.csv` → `data/demo/`. Synthetisch, 104 weken; de bekende ROAS is paid_search 2,0, social 3,5 en email 6,0.
   - `decision-packs/mmm/docker/modal_app/mmm_sampler.py` → `third_party/decision-lab/`, als voorbeeld voor `modal_fit.py`
 - **Wijzigingen:** geen.
+
+## Open data: CBS en KNMI (Swiss Sense-oefendataset)
+
+- **Bron:**
+  - CBS StatLine 83693NED (consumentenvertrouwen) en 86141NED (CPI 2025=100, categorie 051110 "Meubelen voor het huis"), via de OData-API van opendata.cbs.nl
+  - KNMI daggegevens, station 260 De Bilt, etmaalgemiddelde temperatuur (TG)
+- **Licentie:** CC BY 4.0, met bronvermelding CBS en KNMI.
+- **Overgenomen:** de reeksen voor 2022 tot en met 2026 → `data/demo/bronnen/`, opgehaald op 17-12-2026.
+- **Wijzigingen:** omgezet naar CSV. Bij KNMI is de temperatuur van tienden van graden omgerekend naar graden. Verder ongewijzigd.
