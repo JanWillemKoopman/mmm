@@ -1,0 +1,74 @@
+version: "1"
+mmm_type: greenfield
+framework: pymc-marketing
+company_name: "Swiss Sense (synthetische oefendata)"
+industry: retail
+region: NL
+data_path: mmm-workspace/data/swiss_sense_modeldata.csv
+date_column: date
+target_column: omzet_online
+target_unit:
+  kind: monetary
+  label: EUR
+  currency_code: EUR
+  value_per_unit: null
+channels:
+  - {column: tv, label: Tv, channel_type: tv, role: paid_media}
+  - {column: radio, label: Radio, channel_type: radio, role: paid_media}
+  - {column: online_video, label: Online video, channel_type: olv, role: paid_media}
+  - {column: meta, label: Meta (Facebook en Instagram), channel_type: social, role: paid_media}
+  - {column: tiktok, label: TikTok, channel_type: social, role: paid_media}
+  - {column: search_generic, label: Google zoeken algemeen, channel_type: sem, role: paid_media}
+  - {column: shopping_pmax, label: Google Shopping en PMax, channel_type: sem, role: paid_media}
+  - {column: display, label: Display, channel_type: display, role: paid_media}
+  - {column: folders, label: Folders, channel_type: print, role: paid_media}
+  - {column: pr_influencers, label: PR en influencers, channel_type: influencer, role: paid_media}
+  - {column: kameo_media, label: Kameo Sleep-campagnes, channel_type: other, role: paid_media}
+  - {column: email_sends, label: Email, channel_type: email, role: organic_media}
+controls:
+  - {column: korting_basis_pct_z, label: Vaste korting, category: pricing, expected_sign: positive}
+  - {column: extra_korting_pct_z, label: Extra korting, category: pricing, expected_sign: positive}
+  - {column: black_friday_week, label: Black Friday, category: calendar, expected_sign: positive}
+  - {column: winkels_nl_z, label: Winkels NL, category: distribution, expected_sign: positive}
+  - {column: consumentenvertrouwen_grote_aankopen_z, label: Consumentenvertrouwen grote aankopen, category: macro, expected_sign: positive}
+  - {column: prijsindex_woninginrichting_z, label: Prijsindex meubelen, category: pricing, expected_sign: unconstrained}
+  - {column: temperatuur_gem_z, label: Temperatuur, category: other, expected_sign: unconstrained}
+  - {column: feestdag_week, label: Feestdag, category: calendar, expected_sign: unconstrained}
+  - {column: schoolvakantie_aandeel, label: Schoolvakantie, category: calendar, expected_sign: negative}
+  - {column: salarisweek, label: Salarisweek, category: calendar, expected_sign: positive}
+  - {column: trend_z, label: Trend (jaren), category: other, expected_sign: unconstrained}
+  - {column: concurrent_mediadruk_z, label: Concurrentie, category: competitive, expected_sign: negative}
+  - {column: maand_feb, label: Maand feb, category: calendar, expected_sign: unconstrained}
+  - {column: maand_mrt, label: Maand mrt, category: calendar, expected_sign: unconstrained}
+  - {column: maand_apr, label: Maand apr, category: calendar, expected_sign: unconstrained}
+  - {column: maand_mei, label: Maand mei, category: calendar, expected_sign: unconstrained}
+  - {column: maand_jun, label: Maand jun, category: calendar, expected_sign: unconstrained}
+  - {column: maand_jul, label: Maand jul, category: calendar, expected_sign: unconstrained}
+  - {column: maand_aug, label: Maand aug, category: calendar, expected_sign: unconstrained}
+  - {column: maand_sep, label: Maand sep, category: calendar, expected_sign: unconstrained}
+  - {column: maand_okt, label: Maand okt, category: calendar, expected_sign: unconstrained}
+  - {column: maand_nov, label: Maand nov, category: calendar, expected_sign: unconstrained}
+  - {column: maand_dec, label: Maand dec, category: calendar, expected_sign: unconstrained}
+experiments:
+  - channel: meta
+    design: geo_holdout
+    start_date: 2025-04-07
+    end_date: 2025-05-18
+    baseline_spend: 28815.76
+    spend_during_test: 7203.94
+    lift_absolute: 5047.0
+    lift_se: 1072.0
+    scope: channel
+    source: data/demo/swiss_sense_experimenten.csv
+    notes: "Meta uit in 20% van de regio's, 6 weken. Per testweek: ingehouden Meta-besteding (delta_x, in de eenheden van de kolom meta) en extra online omzet (delta_y) over de testweken plus 4 naweken. Synthetische proef."
+granularity: weekly
+seasonality:
+  yearly_fourier_modes: 1
+  holiday_country: NL
+  expected_peaks: [Januarisale, Voorjaar (maart-april), Najaar (september-november), Black Friday, Zomerdip, Dip voor kerst]
+trend:
+  kind: time_varying_intercept
+  notes: "Langzaam meebewegend basisniveau (HSGP, lengteschaal rond een jaar), zodat verschuivingen in de vraag niet aan media worden toegeschreven."
+geo:
+  is_panel: false
+notes: "Swiss Sense NL, synthetische oefendata (docs/swiss-sense/). Intake: mmm-workspace/intake.md (17-12-2026). Hoofdvraag: hoeveel winkelomzet leveren de online activiteiten op, en welke het meest; budgetronde Q1 2027. Hoofdmodel op omzet_winkel; tweede model op omzet_online (zelfde kanalen en controls). Samenlopend: tv en radio samen ingekocht; tv stuwt merkzoeken; affiliatekosten zijn commissie op verkoop (ROAS eerder te hoog); meta/display/search harder in actieweken. Folders ontbreken 3 weken maar liepen wel: invullen met gemiddelde van naburige weken, niet 0. Tussenstappen (merkzoekopdrachten, website_sessies, afspraken, winkelbezoek, affiliate_omzet) en *_platform_omzet zijn GEEN invoer. Blinde toets: niets uit data/demo/swiss_sense_waarheid.md in de priors; de Meta-proef uit swiss_sense_experimenten.csv wel. Stap 13 (experimentenplan) overgeslagen op verzoek gebruiker."

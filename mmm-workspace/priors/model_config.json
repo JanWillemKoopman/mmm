@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T15:25:34.513412",
+  "generated_at": "2026-12-17T16:25:33.947123",
   "framework": "pymc-marketing",
   "granularity": "weekly",
   "n_periods": 208,
@@ -117,7 +117,7 @@
         "email_sends"
       ],
       "link": "identity",
-      "generated_at": "2026-12-17T15:25:34.513388"
+      "generated_at": "2026-12-17T16:25:33.947097"
     },
     "gamma_control": {
       "distribution": "Normal",
@@ -368,7 +368,7 @@
       "adstock": "delayed",
       "saturation": "logistic",
       "pct_zero": 59.1,
-      "spend_cv": 1.235,
+      "spend_cv": 1.234,
       "widened_because": [
         "sparse (59% zero periods)"
       ],
@@ -407,10 +407,10 @@
       "l_max": 11,
       "adstock": "delayed",
       "saturation": "logistic",
-      "pct_zero": 59.6,
-      "spend_cv": 1.252,
+      "pct_zero": 59.1,
+      "spend_cv": 1.239,
       "widened_because": [
-        "sparse (60% zero periods)"
+        "sparse (59% zero periods)"
       ],
       "roi_prior": {
         "distribution": "LogNormal",
@@ -448,7 +448,7 @@
       "adstock": "geometric",
       "saturation": "logistic",
       "pct_zero": 0.0,
-      "spend_cv": 0.614,
+      "spend_cv": 0.621,
       "widened_because": [],
       "roi_prior": {
         "distribution": "LogNormal",
@@ -486,7 +486,7 @@
       "adstock": "geometric",
       "saturation": "logistic",
       "pct_zero": 0.0,
-      "spend_cv": 0.297,
+      "spend_cv": 0.299,
       "widened_because": [],
       "roi_prior": {
         "distribution": "LogNormal",
@@ -564,7 +564,7 @@
       "adstock": "geometric",
       "saturation": "logistic",
       "pct_zero": 0.0,
-      "spend_cv": 0.28,
+      "spend_cv": 0.346,
       "widened_because": [],
       "roi_prior": {
         "distribution": "LogNormal",
@@ -602,7 +602,7 @@
       "adstock": "geometric",
       "saturation": "logistic",
       "pct_zero": 0.0,
-      "spend_cv": 0.383,
+      "spend_cv": 0.411,
       "widened_because": [],
       "roi_prior": {
         "distribution": "LogNormal",
@@ -640,7 +640,7 @@
       "adstock": "geometric",
       "saturation": "logistic",
       "pct_zero": 0.0,
-      "spend_cv": 0.733,
+      "spend_cv": 0.731,
       "widened_because": [],
       "roi_prior": {
         "distribution": "LogNormal",
@@ -677,8 +677,8 @@
       "l_max": 13,
       "adstock": "delayed",
       "saturation": "logistic",
-      "pct_zero": 5.8,
-      "spend_cv": 0.395,
+      "pct_zero": 5.3,
+      "spend_cv": 0.387,
       "widened_because": [],
       "roi_prior": {
         "distribution": "LogNormal",
@@ -715,8 +715,8 @@
       "l_max": 7,
       "adstock": "geometric",
       "saturation": "logistic",
-      "pct_zero": 88.5,
-      "spend_cv": 2.86,
+      "pct_zero": 87.5,
+      "spend_cv": 2.731,
       "widened_because": [
         "sparse (88% zero periods)"
       ],
@@ -796,7 +796,7 @@
       "adstock": "geometric",
       "saturation": "logistic",
       "pct_zero": 0.0,
-      "spend_cv": 0.367,
+      "spend_cv": 0.365,
       "widened_because": [],
       "roi_prior": null,
       "has_experiment": false,

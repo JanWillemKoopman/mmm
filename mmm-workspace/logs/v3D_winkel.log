@@ -1,0 +1,71 @@
+# Priorcontrole ROAS (`omzet_winkel`)
+
+Uitgangspunt: voor elk betaald kanaal een ROAS-mediaan van 1.0 met LogNormaal-breedte 0.8. Hieronder de ROAS die volgt als naijleffect, verzadiging en sterkte samen uit hun prior worden getrokken (2.000 trekkingen).
+
+| Kanaal | Mediaan | 5% | 95% |
+|---|---|---|---|
+| tv | 0.89 | 0.17 | 3.97 |
+| radio | 0.84 | 0.18 | 3.92 |
+| online_video | 0.93 | 0.24 | 3.53 |
+| meta | 0.95 | 0.25 | 3.58 |
+| tiktok | 0.93 | 0.22 | 3.57 |
+| search_generic | 1.00 | 0.27 | 3.70 |
+| shopping_pmax | 0.95 | 0.26 | 3.73 |
+| display | 0.96 | 0.23 | 3.57 |
+| folders | 0.95 | 0.22 | 3.57 |
+| pr_influencers | 0.88 | 0.17 | 3.89 |
+| kameo_media | 0.84 | 0.21 | 3.51 |
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter alpha to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter beta to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter mu to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━━ ━━━━   500     3       0.039   127     50.04 draws…   0:00…   0:00…  
+  ━━━━━━━━ ━━━━   500     1       0.048   127     52.53 draws…   0:00…   0:00…  
+  ━━━━━━━━ ━━━━   500     1       0.041   127     51.36 draws…   0:00…   0:00…  
+  ━━━━━━━━ ━━━━   500     3       0.044   127     51.51 draws…   0:00…   0:00…  
+                                                                                
+ERROR:pymc.stats.convergence:There were 8 divergences after tuning. Increase `target_accept` or reparameterize.
+ERROR:pymc.stats.convergence:The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+Sampling ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00 / 0:00:00
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+tijd 87 s
+{
+ "r2_insample": 0.7699,
+ "mape_insample": 0.0749,
+ "holdout_fit": {
+  "r2_holdout": 0.8099706253604406,
+  "mape_holdout": 0.07104727121560996,
+  "wmape_holdout": 0.0717016720676627
+ },
+ "results_path": "/home/user/mmm/mmm-workspace/runs/v3D_winkel/results.json",
+ "results_error": null,
+ "metrics_error": null
+}

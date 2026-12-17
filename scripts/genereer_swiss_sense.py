@@ -32,7 +32,6 @@ OUT_TRUTH = ROOT / "data" / "demo" / "swiss_sense_waarheid.md"
 # --- Omvang (ontwerp §1) ---------------------------------------------------------------------
 OMZET_PER_JAAR = 200e6
 AANDEEL_SLAPEN = 0.85
-GROEI_PER_JAAR = 0.02
 MEDIA_INFLATIE = 0.04
 RUIS_SIGMA = {"slapen": 0.05, "beddengoed": 0.07}
 ONLINE_AANDEEL = {"slapen": 0.15, "beddengoed": 0.45}
@@ -124,7 +123,17 @@ KERSTVAKANTIE = [("2022-12-24", "2023-01-08"), ("2023-12-23", "2024-01-07"),
                  ("2024-12-21", "2025-01-05"), ("2025-12-20", "2026-01-04"),
                  ("2026-12-19", "2027-01-03")]
 
-# Seizoen per maand (ontwerp §3, aanname A13)
+# Google Trends: zoekinteresse in "swiss sense", Nederland, per maand (aangeleverd door de gebruiker,
+# 17-12-2026). Seizoen en jaarniveau van de omzet volgen deze reeks (ontwerp §12).
+TRENDS = BRONNEN / "google_trends_swiss_sense_nl.csv"
+TRENDS_NIVEAU_ELASTICITEIT = 0.5   # omzet beweegt half zo sterk mee met het jaarniveau van de zoekinteresse
+# Correctie per kalendermaand (jan..dec), zodat de totale omzet (basis + media) per maand het
+# Trends-patroon volgt. Media dempen het seizoen iets; deze factoren zijn in twee rondes bepaald
+# door de maandomzet naast Trends te leggen (zie ontwerp §12).
+SEIZOEN_CORRECTIE = [1.084, 1.003, 0.934, 0.98, 1.045, 0.889, 1.073, 1.069, 0.891, 0.953, 1.121, 0.867]
+
+# Oorspronkelijk seizoen per maand (ontwerp §3, aanname A13). Wordt alleen nog gebruikt voor het
+# verschil tussen beddengoed en slapen; de vorm zelf komt uit Google Trends.
 SEIZOEN = {
     "slapen":     [1.15, 0.97, 1.08, 1.05, 0.95, 0.88, 0.85, 0.92, 1.05, 1.08, 1.10, 0.92],
     "beddengoed": [1.05, 0.92, 0.98, 0.95, 0.90, 0.85, 0.85, 0.92, 1.05, 1.12, 1.15, 1.20],
@@ -206,6 +215,16 @@ def logistic(x: np.ndarray, lam: float) -> np.ndarray:
     return (1 - np.exp(-lam * x)) / (1 + np.exp(-lam * x))
 
 
+def trends_naar_weken(weeks: pd.DatetimeIndex) -> np.ndarray:
+    """Maandreeks Google Trends -> week, lineair geïnterpoleerd tussen de midden van de maanden."""
+    t = pd.read_csv(TRENDS)
+    t.columns = ["maand", "index"]
+    t["maand"] = pd.to_datetime(t["maand"])
+    mid = (t["maand"] + pd.Timedelta(days=14)).map(pd.Timestamp.toordinal).to_numpy(float)
+    x = np.array([(w + pd.Timedelta(days=3)).toordinal() for w in weeks], dtype=float)
+    return np.interp(x, mid, t["index"].to_numpy(float))
+
+
 def maandreeks_naar_weken(weeks: pd.DatetimeIndex, pad: Path, kolom: str) -> np.ndarray:
     df = pd.read_csv(pad)
     df["maand"] = pd.PeriodIndex(
@@ -223,7 +242,17 @@ def main() -> None:
     weeks = pd.date_range(START, periods=N_WEEKS, freq="W-MON")
     n = len(weeks)
     jaren = np.arange(n) / WEEKS_PER_YEAR
-    groei = (1 + GROEI_PER_JAAR) ** jaren
+    # Google Trends: seizoen (binnen het jaar) en jaarniveau (tussen de jaren)
+    trends = trends_naar_weken(weeks)
+    jaar_van = np.array([(w + pd.Timedelta(days=3)).year for w in weeks])
+    jaargem = {j: trends[jaar_van == j].mean() for j in set(jaar_van)}
+    # jaarniveau vloeiend: interpolatie tussen de midden van de jaren
+    jm = sorted(j for j in jaargem if (jaar_van == j).sum() >= 26)
+    xj = np.array([pd.Timestamp(j, 7, 1).toordinal() for j in jm], float)
+    xw = np.array([w.toordinal() for w in weeks], float)
+    trends_niveau = np.interp(xw, xj, [jaargem[j] for j in jm])
+    trends_seizoen = trends / trends_niveau
+    groei = (trends_niveau / trends_niveau.mean()) ** TRENDS_NIVEAU_ELASTICITEIT
     media_infl = (1 + MEDIA_INFLATIE) ** jaren
 
     # ---- Kalender ---------------------------------------------------------------------------
@@ -256,7 +285,7 @@ def main() -> None:
             extra_actie[i], extra_korting[i] = "eindejaar", 8
         elif (m == 3 and 9 <= d <= 29):
             extra_actie[i], extra_korting[i] = "voorjaar", 8
-        elif (m == 6 and d >= 22) or (m == 7 and d <= 12):
+        elif (m == 7 and d >= 20) or (m == 8 and d <= 24):
             extra_actie[i], extra_korting[i] = "zomer", 8
         elif (m == 9 and d >= 21) or (m == 10 and d <= 11):
             extra_actie[i], extra_korting[i] = "najaar", 8
@@ -308,20 +337,32 @@ def main() -> None:
             concurrent[start:start + lengte] += rng.uniform(20, 35)
 
     # ---- Basis (zonder media) ---------------------------------------------------------------
-    seizoen = {p: seizoen_factor(weeks, SEIZOEN[p]) for p in SEIZOEN}
+    kalender_actie = (
+        np.exp(EFFECT["temperatuur_boven_20"] * np.clip(temp - 20, 0, None))
+        * (1 + EFFECT["feestdag_week"] * feestdag_week)
+        * (1 + EFFECT["schoolvakantie"] * vakantie)
+        * (1 + EFFECT["salarisweek"] * salarisweek)
+        * np.exp(EFFECT["korting_basis_per_punt"] * (korting_basis - 30))
+        * np.exp(EFFECT["extra_korting_per_punt"] * extra_korting)
+        * (1 + EFFECT["black_friday_week"] * black_friday_week)
+    )
+    # De zoekinteresse bevat de acties al. Deel per kalendermaand het gemiddelde actie- en
+    # kalendereffect eruit, zodat basis x acties per maand weer het Trends-patroon geeft.
+    maand_sleutel = np.array([f"{(w + pd.Timedelta(days=3)):%Y-%m}" for w in weeks])
+    maandgem_ka = pd.Series(kalender_actie).groupby(maand_sleutel).transform("mean").to_numpy()
+    maand_nr = np.array([(w + pd.Timedelta(days=3)).month for w in weeks])
+    seizoen_trends = trends_seizoen / maandgem_ka * np.array(SEIZOEN_CORRECTIE)[maand_nr - 1]
+    oud = {p: seizoen_factor(weeks, SEIZOEN[p]) for p in SEIZOEN}
+    seizoen = {"slapen": seizoen_trends,
+               "beddengoed": seizoen_trends * oud["beddengoed"] / oud["slapen"]}
+    seizoen["beddengoed"] *= seizoen["slapen"].mean() / seizoen["beddengoed"].mean()
     gemeenschappelijk = (
         groei
         * (1 + EFFECT["winkel"] * (winkels_effectief - WINKELS_START))
         * np.exp(EFFECT["consumentenvertrouwen"] * (cv - cv.mean()))
         * (cpi / cpi[0]) ** EFFECT["prijs_elasticiteit_omzet"]
-        * np.exp(EFFECT["temperatuur_boven_20"] * np.clip(temp - 20, 0, None))
-        * (1 + EFFECT["feestdag_week"] * feestdag_week)
-        * (1 + EFFECT["schoolvakantie"] * vakantie)
-        * (1 + EFFECT["salarisweek"] * salarisweek)
         * (1 + EFFECT["concurrent_per_punt_boven_100"] * np.clip(concurrent - 100, 0, None))
-        * np.exp(EFFECT["korting_basis_per_punt"] * (korting_basis - 30))
-        * np.exp(EFFECT["extra_korting_per_punt"] * extra_korting)
-        * (1 + EFFECT["black_friday_week"] * black_friday_week)
+        * kalender_actie
     )
     vorm = {p: seizoen[p] * gemeenschappelijk for p in SEIZOEN}
 
@@ -362,14 +403,14 @@ def main() -> None:
             (maandag_rond(jaar, 1, 2, 0), 4),
             (maandag_rond(jaar, 3, 2), 5),
             ((DEPT_CAMPAGNE_START, 6) if jaar == 2023 else (maandag_rond(jaar, 5, 18), 3)),
-            (maandag_rond(jaar, 9, 14), 5),
+            (maandag_rond(jaar, 8, 17), 5),
             (bf_maandag - pd.Timedelta(weeks=2), 3),
         ]
     tv_patroon = golven(tv_golven) * ruis()
 
     radio_eigen = []
     for jaar in (2023, 2024, 2025, 2026):
-        radio_eigen += [(maandag_rond(jaar, 6, 22, 0), 2), (maandag_rond(jaar, 12, 21, 0), 1)]
+        radio_eigen += [(maandag_rond(jaar, 7, 27, 0), 2), (maandag_rond(jaar, 12, 21, 0), 1)]
     radio_patroon = np.maximum(golven(tv_golven) * (rng.uniform(0, 1, n) > 0.12),
                                golven(radio_eigen)) * ruis()
     ov_eigen = []
@@ -382,7 +423,7 @@ def main() -> None:
     tiktok_golven = []
     for jaar in (2024, 2025, 2026):
         bf = pd.Timestamp(BLACK_FRIDAY[jaar])
-        tiktok_golven += [(maandag_rond(jaar, 3, 9, 0), 4), (maandag_rond(jaar, 6, 22, 0), 4),
+        tiktok_golven += [(maandag_rond(jaar, 3, 9, 0), 4), (maandag_rond(jaar, 7, 27, 0), 4),
                           (maandag_rond(jaar, 9, 21, 0), 4),
                           (bf - pd.Timedelta(days=bf.weekday() + 7), 3)]
     tiktok_patroon = golven(tiktok_golven) * (weeks >= TIKTOK_START) * ruis()
@@ -427,10 +468,9 @@ def main() -> None:
     cpp_tv = 1_500 * media_infl * seizoen_tvprijs * rng.uniform(0.92, 1.08, n)
     tv_grp = spend["tv"] / cpp_tv
     tv_grp_ad = adstock(tv_grp, ROUTE["tv"][2])
-    merkzoek = (60_000 * seizoen["slapen"] * groei
-                * (1 + 0.6 * tv_grp_ad / tv_grp_ad[tv_grp_ad > 0].mean())
-                * (1 + 0.2 * is_actie)
-                * (1 + EFFECT["winkel"] * (winkels_effectief - WINKELS_START))
+    tv_factor = 1 + 0.6 * tv_grp_ad / tv_grp_ad[tv_grp_ad > 0].mean()
+    tv_factor_maand = pd.Series(tv_factor).groupby(maand_sleutel).transform("mean").to_numpy()
+    merkzoek = (60_000 * trends / trends.mean() * tv_factor / tv_factor_maand
                 * rng.lognormal(0, 0.05, n))
     brand_klikken = 0.35 * merkzoek
     cpc_brand_ruw = 0.25 * media_infl * rng.uniform(0.95, 1.05, n)
@@ -870,8 +910,8 @@ def schrijf_waarheid(weeks, spend, gerapporteerd, bijdrage, techniek, basis_rout
     w(f"| `schoolvakantie_aandeel` | {nl(100 * EFFECT['schoolvakantie'], 0)}% × aandeel |")
     w(f"| `salarisweek` | +{nl(100 * EFFECT['salarisweek'], 0)}% |")
     w(f"| `concurrent_mediadruk` | {nl(100 * EFFECT['concurrent_per_punt_boven_100'], 2)}% per punt boven 100 |")
-    w(f"| Trend | +{nl(100 * GROEI_PER_JAAR, 0)}% per jaar |")
-    w("| Seizoen | per maand, zie `SEIZOEN` in het script (hoog jan, mrt-apr, sep-nov; laag zomer) |")
+    w(f"| Trend | volgt het jaarniveau van Google Trends 'swiss sense' (elasticiteit {nl(TRENDS_NIVEAU_ELASTICITEIT, 1)}) |")
+    w("| Seizoen | volgt Google Trends 'swiss sense' per maand (hoog januari, augustus en november; laag juni en december); acties en kalender zitten daar per maand al in |")
     w("")
     w("Winkelopeningen: " + "; ".join(f"{d.date()} {plaats}" for d, plaats in WINKELOPENINGEN) + ".")
     w("")

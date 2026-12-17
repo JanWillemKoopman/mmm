@@ -14,6 +14,8 @@ Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhan
   - één verwijzing in een commentaar in `lib/agent_mmm/project_scan.py` aangepast
   - alle bestanden in `.claude/agents/` (ook die van PyMC Labs): een blok "Doelgroep en toon (mmm_ai)" direct na de frontmatter (2026-12-06)
   - `lib/agent_mmm/meridian_runner.py` (2026-12-06): een landelijk model krijgt de jaarlijkse Fourier-termen uit de spec als controles, en `ModelSpec(knots=spec.trend.n_knots)` wordt doorgegeven. Zonder deze wijziging heeft Meridian geen seizoen
+  - `lib/agent_mmm/fit_runner.py` (2026-12-17): de passing in de trainingsperiode gebruikt de voorspelde variabele `y` (of de doelkolom). Zonder deze wijziging pakte de functie de eerste variabele uit de posterior predictive; met een liftmeting in het model was dat `lift_measurements` in plaats van de omzet.
+  - `lib/agent_mmm/backends/pymc_backend.py` (2026-12-17): `intercept_tvp_config` en `media_tvp_config` uit de modelconfiguratie worden omgezet naar `HSGPKwargs`, zodat een tijdsafhankelijk basisniveau met eigen instellingen (zoals een lengteschaal van 52 weken) vanuit een JSON-bestand kan worden opgegeven.
 
 ## PyMC Labs: pymc-modeling (plugins `pymc-core` en `pymc-marketing`)
 
@@ -44,3 +46,11 @@ Alles hieronder is in december 2026 gekopieerd, zodat deze repository niet afhan
 - **Licentie:** CC BY 4.0, met bronvermelding CBS en KNMI.
 - **Overgenomen:** de reeksen voor 2022 tot en met 2026 → `data/demo/bronnen/`, opgehaald op 17-12-2026.
 - **Wijzigingen:** omgezet naar CSV. Bij KNMI is de temperatuur van tienden van graden omgerekend naar graden. Verder ongewijzigd.
+
+## Google Trends: zoekinteresse "swiss sense" (Swiss Sense-oefendataset)
+
+- **Bestand:** `data/demo/bronnen/google_trends_swiss_sense_nl.csv`
+- **Bron:** Google Trends, zoekterm "swiss sense", Nederland, per maand, 2004 tot en met december 2026. Op 17-12-2026 door de gebruiker gedownload en aangeleverd.
+- **Wat de waarde betekent:** relatieve zoekinteresse (0–100, het hoogste punt in de periode is 100), geen absoluut aantal zoekopdrachten.
+- **Gebruik:** alleen om het seizoen en het jaarniveau van de synthetische omzet en de merkzoekopdrachten vorm te geven (`scripts/genereer_swiss_sense.py`). Bronvermelding: "Bron: Google Trends (www.google.com/trends)".
+- **Wijzigingen:** geen.

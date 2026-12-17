@@ -27,18 +27,18 @@ body { margin: 0; font-family: "Raleway", Arial, sans-serif; color: var(--ink); 
 .omslag .merk { position: absolute; top: 22mm; left: 20mm; font-weight: 800; letter-spacing: .32em;
   font-size: 10pt; text-transform: uppercase; }
 .omslag .merk span { color: var(--red); }
-.omslag .rood { position: absolute; top: 66mm; left: 20mm; width: 26mm; height: 3mm; background: var(--red); }
+.omslag .balk { position: absolute; top: 66mm; left: 20mm; width: 26mm; height: 3mm; background: var(--red); }
 .omslag h1 { position: absolute; top: 76mm; left: 20mm; right: 20mm; margin: 0; font-size: 36pt;
   line-height: 1.08; font-weight: 800; letter-spacing: -.01em; }
 .omslag .sub { position: absolute; top: 140mm; left: 20mm; right: 30mm; font-size: 13pt; font-weight: 500;
   color: #D9D9D9; line-height: 1.45; }
-.omslag .meta { position: absolute; bottom: 24mm; left: 20mm; right: 20mm; color: var(--ink);
+.omslag .meta { position: absolute; bottom: 18mm; left: 20mm; right: 20mm; color: var(--ink);
   font-size: 9.5pt; display: flex; justify-content: space-between; align-items: flex-end; }
 .omslag .meta b { display: block; font-size: 11pt; }
-.omslag .stempel { position: absolute; bottom: 60mm; left: 20mm; right: 20mm; color: var(--ink);
+.omslag .stempel { position: absolute; bottom: 42mm; left: 20mm; right: 20mm; color: var(--ink);
   border: 1.5px solid var(--ink); border-radius: 4px; padding: 4mm 5mm; font-size: 9pt; background: #fff; }
 .omslag .stempel b { color: var(--red); }
-.omslag .kpi { position: absolute; top: 182mm; left: 20mm; right: 20mm; display: grid;
+.omslag .kpi { position: absolute; top: 184mm; left: 20mm; right: 20mm; display: grid;
   grid-template-columns: repeat(3, 1fr); gap: 5mm; color: var(--ink); }
 
 /* ---------- algemene pagina-indeling ---------- */
@@ -100,7 +100,7 @@ td { border-bottom: 1px solid var(--line); padding: 1.6mm 2mm; vertical-align: t
 td.r, th.r { text-align: right; white-space: nowrap; }
 tr.som td { font-weight: 700; border-top: 1.5px solid var(--ink); }
 tr.groep td { background: var(--grey); font-weight: 700; }
-.status { display: inline-block; font-weight: 700; font-size: 7.8pt; padding: .3mm 1.8mm; border-radius: 3px; }
+.status { display: inline-block; white-space: nowrap; font-weight: 700; font-size: 7.8pt; padding: .3mm 1.8mm; border-radius: 3px; }
 .status.ok { background: #E3EFE6; color: #0D6B3A; }
 .status.let { background: #FCEFD9; color: #8A5300; }
 .status.nee { background: #FDE3E6; color: #A1000E; }
@@ -131,6 +131,26 @@ tr.groep td { background: var(--grey); font-weight: 700; }
   margin: 0 0 5mm; }
 .disclaimer-balk b { color: #fff; }
 .disclaimer-balk .r { color: var(--red); font-weight: 800; }
+
+
+/* ---------- aanvullingen ---------- */
+.mk { font-size: 1px; line-height: 0; color: transparent; letter-spacing: 0; }
+.iv-in { font-size: .86em; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.kader.donker .iv-in { color: #C9CBCD; }
+table.smal { font-size: 8.1pt; }
+table.smal td, table.smal th { padding: 1.3mm 1.6mm; }
+table.profiel thead { display: none; }
+table.profiel td:first-child { width: 48%; color: var(--ink-2); }
+.kanaalprofiel { break-inside: avoid; page-break-inside: avoid; margin-bottom: 6mm; }
+.kanaalprofiel h2 { margin-top: 4mm; display: flex; align-items: baseline; gap: 3mm; }
+.kanaalprofiel img { width: 100%; display: block; margin: 1mm 0 1mm; }
+.kanaalprofiel table { margin-top: 1mm; }
+.soort { font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .5mm 2mm;
+  border-radius: 3px; background: var(--grey); color: var(--ink); }
+.formule p { font-family: "Raleway", Arial, sans-serif; font-size: 9.2pt; margin-bottom: 2mm; }
+.formule sub, .formule sup { font-size: 70%; }
+.hoofdstuk .voor { margin: -2mm 0 5mm; }
+.bijlage > .hnr { color: var(--muted); }
 
 /* ---------- scherm ---------- */
 @media screen {

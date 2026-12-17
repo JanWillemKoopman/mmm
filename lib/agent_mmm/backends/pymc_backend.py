@@ -63,6 +63,11 @@ def build_model_config_priors(model_config_dict: dict) -> dict:
     for key, value in model_config_dict.items():
         if key.startswith("_"):
             continue
+        if key in ("intercept_tvp_config", "media_tvp_config") and isinstance(value, dict):
+            # HSGP settings for a time-varying intercept or media effect (no distribution key)
+            from pymc_marketing.hsgp_kwargs import HSGPKwargs
+            out[key] = HSGPKwargs(**value)
+            continue
         if isinstance(value, dict) and "distribution" in value:
             out[key] = _dict_to_prior(value)
     return out

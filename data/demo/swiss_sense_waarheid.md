@@ -11,18 +11,18 @@ Gemaakt met `scripts/genereer_swiss_sense.py`, startgetal toeval 20261217. Opnie
 | Wat | Waarde |
 |---|---|
 | Periode | 2022-12-19 t/m de week van 2026-12-07 (208 weken) |
-| Omzet per jaar (gemiddeld) | € 200,31 mln |
+| Omzet per jaar (gemiddeld) | € 200,28 mln |
 | waarvan winkel | € 165,28 mln (82,5%) |
-| waarvan online | € 35,03 mln (17,5%) |
-| Omzet 2022 (2 weken) | € 6,69 mln |
-| Omzet 2023 (52 weken) | € 194,42 mln |
-| Omzet 2024 (53 weken) | € 206,15 mln |
-| Omzet 2025 (52 weken) | € 201,95 mln |
-| Omzet 2026 (49 weken) | € 189,29 mln |
+| waarvan online | € 35,00 mln (17,5%) |
+| Omzet 2022 (2 weken) | € 6,36 mln |
+| Omzet 2023 (52 weken) | € 198,37 mln |
+| Omzet 2024 (53 weken) | € 207,35 mln |
+| Omzet 2025 (52 weken) | € 197,50 mln |
+| Omzet 2026 (49 weken) | € 188,79 mln |
 | Mediabudget per jaar (werkelijk, incl. affiliate) | € 16,04 mln |
-| Aandeel van de omzet dat door media komt (verwacht) | 17,6% |
-| Aandeel van de winkelomzet dat door media komt | 15,9% |
-| Aandeel van de online omzet dat door media komt | 25,6% |
+| Aandeel van de omzet dat door media komt (verwacht) | 17,7% |
+| Aandeel van de winkelomzet dat door media komt | 16,0% |
+| Aandeel van de online omzet dat door media komt | 25,7% |
 
 ## 2. Hoofdvraag: wat levert elk kanaal op in de winkel en online?
 
@@ -45,7 +45,7 @@ ROAS = extra omzet (incl. naijleffect) per euro **werkelijke** besteding over de
 | `kameo_media` | online | € 0,89 mln | 0,18 | 0,12 | **0,30** | 60% | 0 / 1 | sterk |
 | `email_sends` | online | geen kosten | – | – | – | 50% | 0 / 1 | geen |
 
-**Samen leveren de online kanalen € 38,83 mln winkelomzet en € 26,56 mln online omzet op** (incl. email). Van elke euro die online kanalen opleveren, landt 59% in de winkel. Per euro online besteding: ROAS winkel 1,24, online 0,85.
+**Samen leveren de online kanalen € 39,03 mln winkelomzet en € 26,76 mln online omzet op** (incl. email). Van elke euro die online kanalen opleveren, landt 59% in de winkel. Per euro online besteding: ROAS winkel 1,24, online 0,85.
 
 **Meta en de meetbreuk:** op de gerapporteerde kolom `meta` (vanaf 2024-06-03 10% te hoog) is de totale ROAS 2,06. Op de werkelijke besteding is hij 2,20.
 
@@ -63,29 +63,29 @@ Per kanaal en route: bijdrage(t) = beta × logistic(adstock(invoer)(t) / schaal,
 
 | Kanaal | Route | Invoer | alpha | lam | schaal | beta (€) |
 |---|---|---|---|---|---|---|
-| `tv` | winkel | `tv_grp` | 0,841 | 0,5 | 66,2 | 1.014.260 |
-| `tv` | online | `tv_grp` | 0,707 | 0,5 | 66,7 | 139.833 |
-| `radio` | winkel | `radio` | 0,707 | 1,0 | 24.499,2 | 87.086 |
-| `radio` | online | `radio` | 0,500 | 1,0 | 24.620,1 | 16.434 |
-| `online_video` | winkel | `online_video` | 0,794 | 1,0 | 21.106,5 | 56.914 |
-| `online_video` | online | `online_video` | 0,500 | 1,0 | 21.389,5 | 14.508 |
-| `meta` | winkel | `meta` | 0,707 | 1,0 | 36.212,9 | 123.225 |
-| `meta` | online | `meta` | 0,000 | 1,0 | 36.583,3 | 53.168 |
-| `tiktok` | winkel | `tiktok` | 0,707 | 2,0 | 6.103,7 | 5.036 |
-| `tiktok` | online | `tiktok` | 0,000 | 2,0 | 19.761,2 | 8.397 |
-| `search_brand` | winkel | `search_brand` | 0,500 | 2,0 | 9.141,6 | 5.575 |
-| `search_brand` | online | `search_brand` | 0,000 | 2,0 | 9.199,2 | 1.872 |
-| `search_generic` | winkel | `search_generic` | 0,707 | 2,0 | 24.173,8 | 60.508 |
-| `search_generic` | online | `search_generic` | 0,000 | 2,0 | 24.531,1 | 32.620 |
-| `shopping_pmax` | winkel | `shopping_pmax` | 0,500 | 2,0 | 24.431,5 | 35.724 |
-| `shopping_pmax` | online | `shopping_pmax` | 0,000 | 2,0 | 24.531,1 | 66.677 |
-| `display` | winkel | `display` | 0,707 | 1,0 | 15.019,3 | 20.291 |
-| `display` | online | `display` | 0,000 | 1,0 | 15.332,0 | 14.750 |
-| `folders` | winkel | `folders` | 0,500 | 1,0 | 24.378,8 | 97.168 |
-| `folders` | online | `folders` | 0,000 | 1,0 | 26.033,0 | 11.471 |
-| `pr_influencers` | winkel | `pr_influencers` | 0,707 | 1,0 | 9.855,9 | 26.754 |
-| `pr_influencers` | online | `pr_influencers` | 0,500 | 1,0 | 10.006,1 | 13.930 |
-| `kameo_media` | winkel | `kameo_media` | 0,500 | 2,0 | 15.062,7 | 3.633 |
+| `tv` | winkel | `tv_grp` | 0,841 | 0,5 | 66,2 | 975.276 |
+| `tv` | online | `tv_grp` | 0,707 | 0,5 | 66,6 | 134.739 |
+| `radio` | winkel | `radio` | 0,707 | 1,0 | 24.412,6 | 86.938 |
+| `radio` | online | `radio` | 0,500 | 1,0 | 24.504,1 | 16.427 |
+| `online_video` | winkel | `online_video` | 0,794 | 1,0 | 21.127,2 | 56.735 |
+| `online_video` | online | `online_video` | 0,500 | 1,0 | 21.390,4 | 14.478 |
+| `meta` | winkel | `meta` | 0,707 | 1,0 | 36.220,6 | 123.268 |
+| `meta` | online | `meta` | 0,000 | 1,0 | 36.587,0 | 53.187 |
+| `tiktok` | winkel | `tiktok` | 0,707 | 2,0 | 6.827,7 | 5.437 |
+| `tiktok` | online | `tiktok` | 0,000 | 2,0 | 19.761,2 | 8.396 |
+| `search_brand` | winkel | `search_brand` | 0,500 | 2,0 | 9.150,9 | 5.489 |
+| `search_brand` | online | `search_brand` | 0,000 | 2,0 | 9.199,2 | 1.836 |
+| `search_generic` | winkel | `search_generic` | 0,707 | 2,0 | 24.157,2 | 61.089 |
+| `search_generic` | online | `search_generic` | 0,000 | 2,0 | 24.531,1 | 33.113 |
+| `shopping_pmax` | winkel | `shopping_pmax` | 0,500 | 2,0 | 24.434,1 | 35.843 |
+| `shopping_pmax` | online | `shopping_pmax` | 0,000 | 2,0 | 24.531,1 | 67.044 |
+| `display` | winkel | `display` | 0,707 | 1,0 | 15.031,9 | 20.348 |
+| `display` | online | `display` | 0,000 | 1,0 | 15.332,0 | 14.720 |
+| `folders` | winkel | `folders` | 0,500 | 1,0 | 24.379,6 | 97.115 |
+| `folders` | online | `folders` | 0,000 | 1,0 | 25.900,9 | 11.412 |
+| `pr_influencers` | winkel | `pr_influencers` | 0,707 | 1,0 | 11.811,3 | 30.544 |
+| `pr_influencers` | online | `pr_influencers` | 0,500 | 1,0 | 11.811,3 | 14.929 |
+| `kameo_media` | winkel | `kameo_media` | 0,500 | 2,0 | 15.056,1 | 3.633 |
 | `kameo_media` | online | `kameo_media` | 0,000 | 2,0 | 15.332,0 | 2.430 |
 | `email_sends` | winkel | `email_sends` | 0,500 | – | – | – |
 | `email_sends` | online | `email_sends` | 0,000 | – | – | – |
@@ -101,9 +101,9 @@ De kolommen `*_platform_omzet` bootsen de conversiewaarde na die Meta Ads en Goo
 | Kolom | Kanaal | Platform-ROAS | Werkelijke ROAS online | Werkelijke ROAS totaal |
 |---|---|---|---|---|
 | `meta_platform_omzet` | `meta` | 1,28 | 0,66 | 2,20 |
-| `google_search_brand_platform_omzet` | `search_brand` | 17,08 | 0,15 | 0,60 |
+| `google_search_brand_platform_omzet` | `search_brand` | 16,94 | 0,15 | 0,60 |
 | `google_search_generic_platform_omzet` | `search_generic` | 1,81 | 0,98 | 2,80 |
-| `google_shopping_platform_omzet` | `shopping_pmax` | 3,40 | 1,95 | 3,00 |
+| `google_shopping_platform_omzet` | `shopping_pmax` | 3,41 | 1,95 | 3,00 |
 
 Platform-ROAS is gerekend op de besteding zoals die in de dataset staat (bij Meta dus inclusief de meetbreuk).
 
@@ -113,11 +113,11 @@ Van 2025-04-07 tot en met de week van 2025-05-12 (6 weken) stond Meta uit in 20%
 
 | Uitkomst | Werkelijk verschil (hele venster) | Per testweek | Gemeten per testweek (in csv) | Standaardfout |
 |---|---|---|---|---|
-| `omzet_winkel` | € 53.392 | € 8.899 | € 10.474 | € 2.225 |
+| `omzet_winkel` | € 52.968 | € 8.828 | € 10.391 | € 2.207 |
 | `omzet_online` | € 25.728 | € 4.288 | € 5.047 | € 1.072 |
-| `omzet` | € 79.121 | € 13.187 | € 15.522 | € 3.297 |
+| `omzet` | € 78.696 | € 13.116 | € 15.438 | € 3.279 |
 
-Ingehouden Meta-besteding: gemiddeld € 8.137 per testweek (in de eenheden van de kolom `meta`), bij een besteding van € 32.548 per week tijdens de test.
+Ingehouden Meta-besteding: gemiddeld € 7.996 per testweek (in de eenheden van de kolom `meta`), bij een besteding van € 31.985 per week tijdens de test.
 
 De gemeten waarde heeft één meetfout (dezelfde voor alle drie de uitkomsten), net als bij een echte proef.
 
@@ -138,8 +138,8 @@ Deze werken vermenigvuldigend op de basisomzet (niet op de media-bijdrage), in d
 | `schoolvakantie_aandeel` | -8% × aandeel |
 | `salarisweek` | +2% |
 | `concurrent_mediadruk` | -0,07% per punt boven 100 |
-| Trend | +2% per jaar |
-| Seizoen | per maand, zie `SEIZOEN` in het script (hoog jan, mrt-apr, sep-nov; laag zomer) |
+| Trend | volgt het jaarniveau van Google Trends 'swiss sense' (elasticiteit 0,5) |
+| Seizoen | volgt Google Trends 'swiss sense' per maand (hoog januari, augustus en november; laag juni en december); acties en kalender zitten daar per maand al in |
 
 Winkelopeningen: 2025-12-08 Maastricht; 2026-01-12 Assen; 2026-01-26 Emmen; 2026-05-11 nieuwe winkel (aanname).
 
@@ -147,8 +147,8 @@ Winkelopeningen: 2025-12-08 Maastricht; 2026-01-12 Assen; 2026-01-26 Emmen; 2026
 
 | Probleem | Waar |
 |---|---|
-| Tv en radio lopen samen | correlatie tussen de bestedingen 0,76 |
-| Merkzoeken komt door tv | `search_brand`-kosten volgen `merkzoekopdrachten`, die stijgen met tv (correlatie tv en search_brand 0,55) |
+| Tv en radio lopen samen | correlatie tussen de bestedingen 0,78 |
+| Merkzoeken komt door tv | `search_brand`-kosten volgen `merkzoekopdrachten`, die stijgen met tv (correlatie tv en search_brand 0,33) |
 | Affiliatekosten volgen de omzet | `affiliate` = 7% van `affiliate_omzet` (10% van de online omzet) |
 | Reclame valt samen met acties | meta, display, folders, tiktok en search hoger in actieweken |
 | Drukke jaarwisseling 2025-2026 | Kameo vanaf 2025-11-03, winkelopeningen dec 2025 – jan 2026 |
@@ -160,7 +160,7 @@ Winkelopeningen: 2025-12-08 Maastricht; 2026-01-12 Assen; 2026-01-26 Emmen; 2026
 | Platformcijfers | `*_platform_omzet` overschatten het online effect en missen de winkel |
 | Proef in de data | `meta` 20% lager van 2025-04-07 t/m 2025-05-12 |
 
-Tv-golven (start, aantal weken): 2022-12-19 (2); 2023-01-02 (4); 2023-02-20 (5); 2023-05-08 (6); 2023-09-04 (5); 2023-11-06 (3); 2024-01-01 (4); 2024-03-04 (5); 2024-05-06 (3); 2024-09-02 (5); 2024-11-11 (3); 2024-12-30 (4); 2025-02-24 (5); 2025-05-19 (3); 2025-09-08 (5); 2025-11-10 (3); 2025-12-29 (4); 2026-03-02 (5); 2026-05-25 (3); 2026-09-21 (5); 2026-11-09 (3).
+Tv-golven (start, aantal weken): 2022-12-19 (2); 2023-01-02 (4); 2023-02-20 (5); 2023-05-08 (6); 2023-08-07 (5); 2023-11-06 (3); 2024-01-01 (4); 2024-03-04 (5); 2024-05-06 (3); 2024-08-05 (5); 2024-11-11 (3); 2024-12-30 (4); 2025-02-24 (5); 2025-05-19 (3); 2025-08-11 (5); 2025-11-10 (3); 2025-12-29 (4); 2026-03-02 (5); 2026-05-25 (3); 2026-08-24 (5); 2026-11-09 (3).
 
 ## 5. Bronnen van de echte reeksen
 

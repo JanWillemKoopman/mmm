@@ -12,7 +12,7 @@
     "variation_and_identifiability": "needs work",
     "business_drivers": "good",
     "experiments": "minor",
-    "events_and_context": "good",
+    "events_and_context": "needs work",
     "geo": "good"
   },
   "tips": [
@@ -21,7 +21,7 @@
       "area": "spend_and_delivery",
       "priority": 2,
       "title": "Channels with spend but no delivery metric",
-      "evidence": "No impressions/GRPs/clicks for: ['tv', 'radio', 'online_video', 'meta', 'tiktok', 'search_brand', 'search_generic', 'shopping_pmax', 'display', 'affiliate', 'folders', 'pr_influencers', 'kameo_media'].",
+      "evidence": "No impressions/GRPs/clicks for: ['tv', 'radio', 'online_video', 'meta', 'tiktok', 'search_generic', 'shopping_pmax', 'display', 'folders', 'pr_influencers', 'kameo_media'].",
       "why": "Spend mixes price and volume: a CPM rise looks like more media. Delivery metrics let the model separate the two and make cost sanity checks possible.",
       "now": "Proceed on spend, but treat channels with big CPM swings with caution.",
       "future": "Export impressions (digital), GRPs/TRPs (TV, radio) or clicks alongside spend, from the same source and on the same date basis.",
@@ -32,7 +32,7 @@
       "area": "variation_and_identifiability",
       "priority": 2,
       "title": "Channels move together",
-      "evidence": "correlated pairs kameo_media~winkels_nl (r=0.857).",
+      "evidence": "correlated pairs kameo_media~winkels_nl_z (r=0.859).",
       "why": "The data cannot split credit between channels that always move together; the split comes from priors.",
       "now": "Group the correlated channels or report them jointly.",
       "future": "Plan variation on purpose: stagger launches, alternate flighting between channels, or run geo splits. Independent variation is the raw material of MMM.",
@@ -43,7 +43,7 @@
       "area": "variation_and_identifiability",
       "priority": 2,
       "title": "Channels with almost no variation",
-      "evidence": "Low variation (CV<0.15): ['winkels_nl', 'consumentenvertrouwen_grote_aankopen', 'prijsindex_woninginrichting', 'concurrent_mediadruk'].",
+      "evidence": "Low variation (CV<0.15): ['consumentenvertrouwen_grote_aankopen_z', 'prijsindex_woninginrichting_z', 'trend_z', 'concurrent_mediadruk_z'].",
       "why": "A channel that never changes cannot be measured; its coefficient is the prior.",
       "now": "Report these as assumptions, not estimates.",
       "future": "Run pulse tests: 2-4 week spend changes of \u00b130-50%, or a geo holdout, once a year.",
@@ -54,10 +54,21 @@
       "area": "variation_and_identifiability",
       "priority": 2,
       "title": "Too many parameters for the data",
-      "evidence": "3.47 observations per parameter (208 obs, ~60 params).",
+      "evidence": "3.3 observations per parameter (208 obs, ~63 params).",
       "why": "Below ~10 per parameter, priors drive most of the answer.",
       "now": "Group small channels, reduce Fourier terms, drop controls that do not move the target.",
       "future": "Collect geo-level data or a finer grain to add observations without adding parameters.",
+      "priority_label": "high"
+    },
+    {
+      "id": "events",
+      "area": "events_and_context",
+      "priority": 2,
+      "title": "Unexplained shifts and spikes in the target",
+      "evidence": "1 extreme periods, e.g. ['2025-11-24'].",
+      "why": "Anything not in the model is pushed onto whatever channel moved at the same time.",
+      "now": "Identify each spike and the break; add indicator variables for the real ones.",
+      "future": "Keep a dated event log: launches, price changes, outages, tracking changes, PR, competitor moves. It is the cheapest high-value data an MMM can have.",
       "priority_label": "high"
     },
     {
@@ -65,7 +76,7 @@
       "area": "experiments",
       "priority": 3,
       "title": "Channels never tested",
-      "evidence": "['affiliate', 'display', 'folders', 'kameo_media', 'online_video', 'pr_influencers', 'radio', 'search_brand', 'search_generic', 'shopping_pmax', 'tiktok', 'tv'].",
+      "evidence": "['display', 'folders', 'kameo_media', 'online_video', 'pr_influencers', 'radio', 'search_generic', 'shopping_pmax', 'tiktok', 'tv'].",
       "why": "Their effects rest on observational data alone.",
       "now": "Show them with wider ranges than tested channels.",
       "future": "Rotate tests across the largest untested channels, biggest spend first.",
@@ -79,8 +90,13 @@
       "action": "Looks like a delivery metric \u2014 pair it with its spend column as the channel's exposure input."
     },
     {
+      "title": "Unused external columns",
+      "evidence": "['temperatuur_gem'] are in the data but not the spec.",
+      "action": "Looks like an external factor \u2014 candidate control."
+    },
+    {
       "title": "Other unused numeric columns",
-      "evidence": "['omzet', 'omzet_slapen', 'omzet_beddengoed', 'omzet_online', 'search_brand_klikken', 'search_generic_klikken', 'shopping_klikken', 'folders_oplage', 'kameo_live', 'merkzoekopdrachten']....",
+      "evidence": "['omzet', 'omzet_slapen', 'omzet_beddengoed', 'omzet_online', 'search_brand', 'affiliate', 'search_brand_klikken', 'search_generic_klikken', 'shopping_klikken', 'folders_oplage']....",
       "action": "Confirm each is not a driver. An omitted driver is credited to whatever correlates with it."
     }
   ]

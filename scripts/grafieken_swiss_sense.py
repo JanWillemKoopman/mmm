@@ -180,19 +180,29 @@ def decompositie(naam):
 
 # 6. bijdrage per kanaal: winkel + online -----------------------------------------------
 def bijdrage():
-    cs = sorted(A["kanalen"], key=lambda c: K[c]["bijdrage_totaal_per_jaar"]["gem"])
+    cs = sorted(A["kanalen"], key=lambda c: K[c]["bijdrage_totaal_per_jaar"]["med"])
+    grens = 16.0
     fig, ax = plt.subplots(figsize=(6.6, 4.4))
     for yi, c in enumerate(cs):
-        w = K[c]["bijdrage_winkel_per_jaar"]["gem"] / 1e6
-        o = K[c]["bijdrage_online_per_jaar"]["gem"] / 1e6
         t = K[c]["bijdrage_totaal_per_jaar"]
+        tot = t["med"] / 1e6
+        aw = K[c]["aandeel_winkel"]["med"]
+        w, o = tot * aw, tot * (1 - aw)
         ax.barh(yi, w, color=WINKEL, height=0.62, label="winkelomzet" if yi == 0 else None)
         ax.barh(yi, o, left=w, color=ONLINE, height=0.62, edgecolor="white", linewidth=1.2,
                 label="online omzet" if yi == 0 else None)
-        ax.plot([t["p05"] / 1e6, t["p95"] / 1e6], [yi + 0.42] * 2, color=MUTED, lw=1)
-        ax.text(t["p95"] / 1e6 + 0.2, yi, eur(t["gem"]), va="center", fontsize=7.5)
+        hi = min(t["p95"] / 1e6, grens)
+        ax.plot([t["p05"] / 1e6, hi], [yi, yi], color=INK, lw=0.9)
+        ax.plot([t["p05"] / 1e6] * 2, [yi - 0.12, yi + 0.12], color=INK, lw=0.9)
+        if t["p95"] / 1e6 > grens:
+            ax.text(grens + 0.2, yi, f"{eur(t['med'])}  (bovengrens {num(t["p95"] / 1e6, 1)})", va="center", fontsize=7)
+        else:
+            ax.plot([hi] * 2, [yi - 0.12, yi + 0.12], color=INK, lw=0.9)
+            ax.text(hi + 0.25, yi, eur(t["med"]), va="center", fontsize=7.5)
+    ax.set_xlim(0, grens * 1.32)
     ax.set_yticks(range(len(cs)), [L[c] for c in cs])
-    ax.set_xlabel("extra omzet per jaar door het kanaal (€ mln); lijntje = 90%-interval totaal")
+    ax.set_xlabel("extra omzet per jaar door het kanaal (€ mln): middenschatting, verdeeld naar winkel en online;\n"
+                  "lijntje = 90%-interval van het totaal")
     ax.grid(axis="y", visible=False)
     ax.legend(loc="lower right")
     save(fig, "f06_bijdrage_kanaal")
@@ -203,14 +213,19 @@ def roas():
     cs = sorted(PAID, key=lambda c: K[c]["roas_totaal"]["med"])
     fig, axs = plt.subplots(1, 2, figsize=(6.8, 4.0), sharey=True)
     for ax, key, titel in ((axs[0], "roas_winkel", "Alleen winkelomzet"), (axs[1], "roas_totaal", "Winkel + online")):
+        grens = 7.0  # lange staarten afkappen, anders wordt de rest onleesbaar
         for yi, c in enumerate(cs):
             r = K[c][key]
-            ax.plot([r["p05"], r["p95"]], [yi, yi], color=kleur(c), lw=2.2, solid_capstyle="round", alpha=0.45)
+            hi = min(r["p95"], grens)
+            ax.plot([r["p05"], hi], [yi, yi], color=kleur(c), lw=2.2, solid_capstyle="round", alpha=0.45)
             ax.plot(r["med"], yi, "o", color=kleur(c), ms=6, mec="white", mew=1.2)
-            ax.text(r["p95"] + 0.15, yi, num(r["med"], 1), va="center", fontsize=7.5)
+            if r["p95"] > grens:
+                ax.text(grens + 0.1, yi, f"{num(r['med'], 1)}  (bovengrens {num(r["p95"], 1)})", va="center", fontsize=7)
+            else:
+                ax.text(hi + 0.15, yi, num(r["med"], 1), va="center", fontsize=7.5)
         ax.axvline(1, color=INK, lw=0.8, ls=":")
         ax.set_title(titel, fontsize=9)
-        ax.set_xlim(0, max(K[c][key]["p95"] for c in cs) * 1.18)
+        ax.set_xlim(0, grens * 1.45)
         ax.grid(axis="y", visible=False)
     axs[0].set_yticks(range(len(cs)), [L[c] for c in cs])
     fig.text(0.5, -0.02, "omzet per uitgegeven euro (punt = middenschatting, balk = 90%-interval; stippellijn = € 1 terug)",
@@ -317,6 +332,8 @@ def platform():
     ax.set_yticks(range(len(cs)), [L[c] for c in cs[::-1]])
     ax.set_xlabel("omzet per euro: wat het platform zelf meldt (grijs) en wat het MMM schat, winkel + online (rood)")
     ax.grid(axis="y", visible=False)
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(min(lo, hi) - 0.5, max(lo, hi)) if lo < hi else ax.set_ylim(lo + 0.5, hi)
     save(fig, "f12_platform")
 
 
@@ -335,7 +352,7 @@ def ladder():
         if tf != 1.0:
             nr = A["budget"]["naar_rato"][str(tf)]
             ax.axhline(nr["med"] / 1e6, color=MUTED, lw=1, ls="--")
-            ax.text(3.4, nr["med"] / 1e6, "naar rato", fontsize=7, color=MUTED, ha="right", va="bottom")
+            ax.text(-0.45, nr["med"] / 1e6 - 0.25, "naar rato", fontsize=7, color=MUTED, ha="left", va="top")
         ax.axhline(0, color=INK, lw=0.8)
         ax.set_xticks(range(len(ss)), [labels[s["vangrail"]] for s in ss])
         ax.set_title({0.9: "Budget −10%", 1.0: "Zelfde budget", 1.1: "Budget +10%"}[tf], fontsize=9)
@@ -348,21 +365,28 @@ def ladder():
 
 
 # 14. huidige vs aanbevolen verdeling -----------------------------------------------------
-def allocatie(g=0.25):
-    s = [x for x in A["budget"]["scenarios"] if x["budgetfactor"] == 1.0 and x["vangrail"] == g][0]
+def allocatie():
+    # zelfde keuze als het rapport: de grootste stap (10% of 25%) met >= 90% kans op verbetering
+    kand = [x for x in A["budget"]["scenarios"] if x["budgetfactor"] == 1.0 and x["vangrail"] in (0.1, 0.25)]
+    kand.sort(key=lambda x: x["vangrail"])
+    goed = [x for x in kand if x["kans_beter"] >= 0.9]
+    s = goed[-1] if goed else kand[0]
+    g = s["vangrail"]
     cur = A["budget"]["huidig_besteding"]
-    cs = sorted(PAID, key=lambda c: s["factor"][c])
+    cs = sorted(PAID, key=lambda c: s["besteding"][c] - cur[c])
     fig, ax = plt.subplots(figsize=(6.6, 3.8))
     for yi, c in enumerate(cs):
-        a, b = cur[c] / 1e6, s["besteding"][c] / 1e6
-        ax.annotate("", xy=(b, yi), xytext=(a, yi),
-                    arrowprops=dict(arrowstyle="-|>", color=kleur(c), lw=1.4, shrinkA=3, shrinkB=0))
-        ax.plot(a, yi, "o", color="white", mec=MUTED, mew=1.2, ms=5)
-        d = s["factor"][c] - 1
-        ax.text(max(a, b) + 0.08, yi, (f"+{d:.0%}" if d > 0.005 else f"{d:.0%}" if d < -0.005 else "gelijk")
-                .replace(".", ","), va="center", fontsize=7.5)
+        d = (s["besteding"][c] - cur[c]) / 1e3
+        ax.barh(yi, d, color=RED if d > 0 else "#B9B3AB", height=0.62)
+        f = s["factor"][c] - 1
+        tekst = (f"+{f:.0%}" if f > 0.005 else f"{f:.0%}" if f < -0.005 else "gelijk").replace(".", ",")
+        tekst += f"  ({'+' if d > 0 else '−'}€ {abs(d):,.0f}k)".replace(",", ".")
+        ax.text(d + (8 if d >= 0 else -8), yi, tekst, va="center", ha="left" if d >= 0 else "right", fontsize=7.2)
+    ax.axvline(0, color=INK, lw=0.8)
+    lim = max(abs((s["besteding"][c] - cur[c]) / 1e3) for c in cs) * 1.9
+    ax.set_xlim(-lim, lim)
     ax.set_yticks(range(len(cs)), [L[c] for c in cs])
-    ax.set_xlabel("besteding per jaar (€ mln): open punt = nu, pijlpunt = voorstel (zelfde budget, max. ±25% per kanaal)")
+    ax.set_xlabel(f"verandering in besteding per jaar (€ duizend), zelfde totaalbudget, max. ±{g:.0%} per kanaal")
     ax.grid(axis="y", visible=False)
     save(fig, "f14_allocatie")
 
@@ -375,6 +399,7 @@ def seizoen():
         d = datum(dd["datum"])
         s = pd.Series(np.array(dd["seizoen"]) / 1e3, index=d)
         jaar = s[s.index.year == 2025]
+        jaar = jaar - jaar.mean()   # seizoen = maandniveaus + golf; t.o.v. het jaargemiddelde
         ax.plot(jaar.index.day_of_year, jaar.values, color=kl, lw=1.6, label=f"{naam}omzet" if naam == "winkel" else "online omzet")
     ax.axhline(0, color=INK, lw=0.6)
     ax.set_xticks([1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335],
@@ -382,6 +407,33 @@ def seizoen():
     ax.set_ylabel("t.o.v. jaargemiddelde (€ duizend/week)")
     ax.legend(loc="upper right")
     save(fig, "f15_seizoen")
+
+
+def trends():
+    """Omzet per maand naast de zoekinteresse in 'swiss sense' (Google Trends), beide geïndexeerd."""
+    t = pd.read_csv(ROOT / "data" / "demo" / "bronnen" / "google_trends_swiss_sense_nl.csv")
+    t.columns = ["maand", "index"]
+    t["maand"] = pd.to_datetime(t["maand"])
+    w = A["weekreeks"]
+    df = pd.DataFrame({"d": datum(w["datum"]), "o": np.array(A["fit"]["winkel"]["reeks"]["werkelijk"])
+                       + np.array(A["fit"]["online"]["reeks"]["werkelijk"])})
+    df["maand"] = (df.d + pd.Timedelta(days=3)).dt.to_period("M").dt.to_timestamp()
+    m = df.groupby("maand").o.mean().to_frame().join(t.set_index("maand"))
+    m = m[(m.index >= "2023-01-01") & (m.index < "2026-12-01")]
+    fig, ax = plt.subplots(figsize=(6.8, 2.6))
+    ax.plot(m.index, 100 * m["index"] / m["index"].mean(), color=MUTED, lw=1.4, ls="--",
+            label="zoekinteresse 'swiss sense' (Google Trends)")
+    ax.plot(m.index, 100 * m.o / m.o.mean(), color=INK, lw=2.0, label="omzet per week, gemiddeld per maand")
+    for x, y_, tekst in ((pd.Timestamp("2025-01-01"), None, "januarisale"),
+                         (pd.Timestamp("2025-08-01"), None, "augustus"),
+                         (pd.Timestamp("2025-11-01"), None, "Black Friday")):
+        ax.annotate(tekst, (x, 100 * m.loc[x, "index"] / m["index"].mean()), textcoords="offset points",
+                    xytext=(0, 7), ha="center", fontsize=7, color=INK,
+                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
+    fmt_tijd(ax)
+    ax.set_ylabel("index (gemiddelde = 100)")
+    ax.legend(loc="upper left", ncol=2, bbox_to_anchor=(0, 1.18))
+    save(fig, "f00_trends")
 
 
 def controls():
@@ -449,7 +501,7 @@ def kanaalpaginas():
         ax2.set_title("Extra omzet per week (€ duizend)", fontsize=8.5)
         ax2.xaxis.set_major_locator(mdates.YearLocator())
         ax2.xaxis.set_major_formatter(mdates.DateFormatter("'%y"))
-        ax2.legend(loc="lower right", bbox_to_anchor=(1.0, 0.98), fontsize=7, ncol=2, handlelength=1.0, borderaxespad=0)
+        ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=7, ncol=2, handlelength=1.0, borderaxespad=0)
         ax3 = fig.add_subplot(gs[1, 1])
         if c in A["curves"]:
             cv = A["curves"][c]
@@ -474,7 +526,7 @@ def main():
     fit("winkel", WINKEL); fit("online", ONLINE)
     decompositie("winkel"); decompositie("online")
     bijdrage(); roas(); aandeel_winkel(); curves(); halfwaarde(); mroas(); platform()
-    ladder(); allocatie(); seizoen(); controls(); cv(); kanaalpaginas()
+    ladder(); allocatie(); seizoen(); trends(); controls(); cv(); kanaalpaginas()
     print("grafieken:", len(list(FIG.glob("*.png"))))
 
 

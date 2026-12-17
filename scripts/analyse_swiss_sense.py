@@ -23,6 +23,7 @@ Gebruik: .venv-mmm/bin/python scripts/analyse_swiss_sense.py
 from __future__ import annotations
 
 import json
+import os
 import warnings
 from pathlib import Path
 
@@ -37,6 +38,8 @@ RUNS = ROOT / "mmm-workspace" / "runs"
 OUT = ROOT / "docs" / "swiss-sense" / "rapport"
 OUT.mkdir(parents=True, exist_ok=True)
 RNG = np.random.default_rng(20261217)
+RUN_W = os.environ.get("RUN_W", "eind3_winkel")    # eindmodellen (spec_v3)
+RUN_O = os.environ.get("RUN_O", "eind3b_online")
 N_DRAWS = 1000          # trekkingen per model voor de nabewerking
 Q = (0.05, 0.95)        # 90%-interval
 
@@ -97,7 +100,13 @@ class Model:
         self.mu = thin(stack(p["mu"]), N_DRAWS) * self.ts
         self.seas = thin(stack(p["yearly_seasonality_contribution"]), N_DRAWS) * self.ts
         self.ctrl = thin(stack(p["control_contribution"]), N_DRAWS) * self.ts       # S,T,K
-        self.icpt = thin(stack(p["intercept_contribution"]), N_DRAWS) * self.ts
+        icpt = thin(stack(p["intercept_contribution"]), N_DRAWS) * self.ts
+        # met een meebewegend basisniveau is het intercept per week verschillend: altijd (S, T)
+        self.icpt = icpt if icpt.ndim == 2 else np.repeat(icpt[:, None], len(self.dates), axis=1)
+        # seizoen = Fourier-golven + de maandniveaus (controls maand_*); overige controls apart
+        self.maand_idx = [j for j, c in enumerate(self.controls) if c.startswith("maand_")]
+        self.ctrl_idx = [j for j, c in enumerate(self.controls) if not c.startswith("maand_")]
+        self.seas = self.seas + self.ctrl[:, :, self.maand_idx].sum(2)
         self.gamma = thin(stack(p["gamma_control"]), N_DRAWS)
         self.l_max = self._find_lmax()
 
@@ -126,8 +135,10 @@ class Model:
 
     def diagnostics(self) -> dict:
         dt = self.dt
-        names = ["saturation_lam", "saturation_beta", "adstock_alpha", "gamma_fourier",
-                 "gamma_control", "intercept_contribution", "y_sigma"]
+        names = [v for v in ("saturation_lam", "saturation_beta", "adstock_alpha", "gamma_fourier",
+                             "gamma_control", "intercept_baseline", "intercept_latent_process_raw_ls",
+                             "intercept_latent_process_raw_eta", "y_sigma")
+                 if v in dt["posterior"]]
         s = az.summary(dt, var_names=names, kind="diagnostics")
         ss = dt["sample_stats"]
         energy = ss["energy"].values
@@ -169,7 +180,7 @@ class Model:
 
 def main() -> None:
     df = pd.read_csv(ROOT / "mmm-workspace" / "data" / "swiss_sense_modeldata.csv", parse_dates=["date"])
-    W, O = Model("eind_winkel"), Model("eind_online")
+    W, O = Model(RUN_W), Model(RUN_O)
     assert W.channels == O.channels and W.l_max == O.l_max
     ch = W.channels
     paid = [c for c in ch if c != "email_sends"]
@@ -243,22 +254,26 @@ def main() -> None:
 
     # ---- decompositie per week (gemiddelde over trekkingen) ----
     def decomp(M: Model) -> dict:
-        ctrl = M.ctrl.mean(0)
-        basis = M.icpt.mean() + M.seas.mean(0) + ctrl.sum(1)
+        ctrl = M.ctrl[:, :, M.ctrl_idx].mean(0)
+        basis = M.icpt.mean(0) + M.seas.mean(0) + ctrl.sum(1)
         off = M.cc[:, :, off_idx].sum(2).mean(0)
         on = M.cc[:, :, on_idx].sum(2).mean(0)
         return {"datum": [d.strftime("%Y-%m-%d") for d in M.dates], "basis": basis.tolist(),
                 "offline": off.tolist(), "online": on.tolist(), "werkelijk": M.y.tolist(),
-                "intercept": float(M.icpt.mean()),
+                "intercept": M.icpt.mean(0).tolist(),
                 "seizoen": M.seas.mean(0).tolist(),
-                "controls": {k: ctrl[:, j].tolist() for j, k in enumerate(M.controls)},
-                "basis_aandeel": q((M.icpt * len(M.dates) + M.seas.sum(1) + M.ctrl.sum((1, 2))) / M.y.sum())}
+                "controls": {M.controls[j]: ctrl[:, n].tolist() for n, j in enumerate(M.ctrl_idx)},
+                "basis_aandeel": q((M.icpt.sum(1) + M.seas.sum(1)
+                                    + M.ctrl[:, :, M.ctrl_idx].sum((1, 2))) / M.y.sum())}
     res["decompositie"] = {"winkel": decomp(W), "online": decomp(O)}
 
     # ---- controlevariabelen: gemiddeld effect per week per standaardafwijking / per aan-week ----
     res["controls"] = {}
     for M, naam in ((W, "winkel"), (O, "online")):
-        res["controls"][naam] = {k: q(M.gamma[:, j] * M.ts) for j, k in enumerate(M.controls)}
+        res["controls"][naam] = {k: q(M.gamma[:, j] * M.ts) for j, k in enumerate(M.controls)
+                                 if not k.startswith("maand_")}
+        res.setdefault("maandniveau", {})[naam] = {k[6:]: q(M.gamma[:, j] * M.ts)
+                                                   for j, k in enumerate(M.controls) if k.startswith("maand_")}
 
     # ---- responscurves (constante weekbesteding) en marginale ROAS ----
     curves = {}
@@ -355,7 +370,7 @@ def main() -> None:
                        for c, col in plat.items()}
 
     # ---- priors tegenover posteriors ----
-    pr = json.loads((ROOT / "mmm-workspace" / "priors" / "eind_winkel.json").read_text())
+    pr = json.loads((ROOT / "mmm-workspace" / "priors" / f"{RUN_W}.json").read_text())
     mc = pr["model_config"]
     pp = {}
     for i, c in enumerate(ch):
@@ -363,8 +378,16 @@ def main() -> None:
         pp[c] = {"alpha_prior_gem": a_ / (a_ + b_), "alpha_post": q(W.alpha[:, i]),
                  "lam_prior_gem": mc["saturation_lam"]["alpha"][i] / mc["saturation_lam"]["beta"][i],
                  "lam_post": q(W.lam[:, i]),
-                 "beta_prior_sigma": mc["saturation_beta"]["sigma"][i], "beta_post": q(W.beta[:, i]),
+                 "beta_prior": ({"mediaan": float(np.exp(mc["saturation_beta"]["mu"][i])),
+                                 "sigma": mc["saturation_beta"]["sigma"]}
+                                if mc["saturation_beta"]["distribution"] == "LogNormal"
+                                else {"sigma": mc["saturation_beta"]["sigma"][i]}),
+                 "beta_post": q(W.beta[:, i]),
                  "structuur": pr.get("structure", {}).get(c, {})}
+    res["runs"] = {"winkel": RUN_W, "online": RUN_O}
+    res["roas_prior"] = {"winkel": pr.get("roas_prior"),
+                         "online": json.loads((ROOT / "mmm-workspace" / "priors" / f"{RUN_O}.json")
+                                              .read_text()).get("roas_prior")}
     res["priors"] = {"kanaal": pp, "overig": {k: v for k, v in mc.items()
                                               if k not in ("adstock_alpha", "saturation_lam", "saturation_beta")}}
 

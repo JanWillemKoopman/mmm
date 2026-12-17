@@ -66,3 +66,142 @@ Sampling: []
 Initializing NUTS using jitter+adapt_diag...
 Multiprocess sampling (4 chains in 2 jobs)
 NUTS: [saturation_lam, saturation_beta, adstock_alpha, gamma_fourier, gamma_control, intercept_contribution, y_sigma]
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━ ━━━━━   1000    0       0.023   127     46.51 draws…   0:00…   0:00…  
+  ━━━━━━━ ━━━━━   1000    1       0.027   255     54.55 draws…   0:00…   0:00…  
+  ━━━━━━━ ━━━━━   1000    0       0.023   127     44.88 draws…   0:00…   0:00…  
+  ━━━━━━━ ━━━━━   1000    69      0.023   255     45.69 draws…   0:00…   0:00…  
+                                                                                
+Sampling 4 chains for 1_500 tune and 1_000 draw iterations (6_000 + 4_000 draws total) took 109 seconds.
+There were 70 divergences after tuning. Increase `target_accept` or reparameterize.
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+Sampling: [lift_measurements, y]
+Sampling ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00 / 0:00:00
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+[fold 3/3] train 1..182 (2022-12-19..2026-06-08), test 183..195
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter alpha to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter beta to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter sigma to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+Initializing NUTS using jitter+adapt_diag...
+Multiprocess sampling (4 chains in 2 jobs)
+NUTS: [saturation_lam, saturation_beta, adstock_alpha, gamma_fourier, gamma_control, intercept_contribution, y_sigma]
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━ ━━━━━   1000    0       0.027   255     45.25 draws…   0:00…   0:00…  
+  ━━━━━━━ ━━━━━   1000    0       0.028   255     46.34 draws…   0:00…   0:00…  
+  ━━━━━━━ ━━━━━   1000    0       0.026   127     50.83 draws…   0:00…   0:00…  
+  ━━━━━━━ ━━━━━   1000    0       0.025   127     47.98 draws…   0:00…   0:00…  
+                                                                                
+Sampling 4 chains for 1_500 tune and 1_000 draw iterations (6_000 + 4_000 draws total) took 107 seconds.
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+Sampling: [lift_measurements, y]
+Sampling ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00 / 0:00:00
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+# Time-slice cross-validation `2026-12-17T15-35_cv`
+
+3 folds · eerste trainingsperiode 130 · horizon 13 · stap 26 · sampler {'draws': 1000, 'tune': 1500, 'chains': 4, 'target_accept': 0.95}
+
+| Fold | Training t/m | Test | R² train | R² test | MAPE test |
+|---|---|---|---|---|---|
+| 1 | 2025-06-09 | 2025-06-16 – 2025-09-08 | 0.781 | 0.575 | 6.7% |
+| 2 | 2025-12-08 | 2025-12-15 – 2026-03-09 | 0.768 | 0.735 | 6.2% |
+| 3 | 2026-06-08 | 2026-06-15 – 2026-09-07 | 0.775 | 0.411 | 4.7% |
+
+**Gemiddeld:** R² test 0.574, MAPE test 5.9%, verschil train−test 0.202
+
+## ROAS per fold (gemiddelde [5% – 95%])
+
+| Kanaal | Fold 1 | Fold 2 | Fold 3 |
+|---|---|---|---|
+| tv | 2.41 [1.29 – 3.77] | 2.47 [1.32 – 3.84] | 2.26 [1.44 – 3.30] |
+| radio | 2.87 [0.31 – 7.08] | 3.23 [0.39 – 7.92] | 2.83 [0.27 – 7.16] |
+| online_video | 2.71 [0.21 – 6.89] | 2.74 [0.22 – 7.20] | 2.62 [0.18 – 7.18] |
+| meta | 1.84 [1.12 – 2.76] | 1.83 [1.09 – 2.78] | 1.84 [1.10 – 2.79] |
+| tiktok | 2.24 [0.15 – 6.14] | 1.59 [0.11 – 4.36] | 1.53 [0.11 – 4.28] |
+| search_generic | 7.71 [0.60 – 19.65] | 10.00 [0.60 – 35.94] | 6.37 [0.44 – 17.08] |
+| shopping_pmax | 6.16 [0.42 – 15.99] | 3.87 [0.24 – 10.35] | 5.17 [0.46 – 12.84] |
+| display | 1.56 [0.08 – 4.45] | 1.37 [0.08 – 3.87] | 1.29 [0.08 – 3.61] |
+| folders | 4.84 [0.41 – 12.09] | 4.68 [0.35 – 11.57] | 5.46 [0.44 – 12.83] |
+| pr_influencers | 1.31 [0.08 – 3.89] | 1.23 [0.07 – 3.77] | 1.40 [0.08 – 4.04] |
+| kameo_media | – | 2.94 [0.26 – 7.88] | 3.53 [0.30 – 8.65] |
+| email_sends | – | – | – |
+
+CV_SUMMARY mmm-workspace/cv/2026-12-17T15-35_cv/cv_summary.json

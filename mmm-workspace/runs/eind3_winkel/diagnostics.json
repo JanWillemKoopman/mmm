@@ -1,0 +1,187 @@
+{
+  "run_id": "eind3_winkel",
+  "checks": {
+    "convergence": {
+      "available": true,
+      "max_rhat": 1.0049,
+      "worst_rhat_param": "intercept_contribution[2024-08-26T00:00:00.000000000]",
+      "min_ess_bulk": 1136.2,
+      "worst_ess_param": "gamma_control[maand_jul]",
+      "min_ess_tail": 1962.0,
+      "n_divergences": 0,
+      "n_chains": 4,
+      "ess_per_chain": 284.1,
+      "rhat_ok": true,
+      "ess_ok": true
+    },
+    "fit": {
+      "r2_insample": 0.7946
+    },
+    "overfit": {
+      "available": false,
+      "in_sample_r2": 0.7946,
+      "gap": null,
+      "note": "Run time-slice cross-validation to measure generalisation."
+    },
+    "decomposition": {
+      "available": true,
+      "original_scale": true,
+      "target_scale": 6178141.0,
+      "totals": {
+        "intercept": 548762966.9022,
+        "seasonality": -864726.3266,
+        "controls": -32841431.3625,
+        "media": 141947531.3495
+      },
+      "shares": {
+        "intercept": 0.8353,
+        "seasonality": -0.0013,
+        "controls": -0.05,
+        "media": 0.2161
+      },
+      "grand_total": 657004340.5626
+    },
+    "baseline": {
+      "available": true,
+      "components": [
+        "intercept",
+        "seasonality",
+        "controls"
+      ],
+      "baseline_total": 515056809.2131,
+      "baseline_share": 0.7839,
+      "component_shares": {
+        "intercept": 0.8353,
+        "seasonality": -0.0013,
+        "controls": -0.05
+      },
+      "negative_periods": 0,
+      "negative_pct": 0.0,
+      "min_baseline": 1011496.8956,
+      "trend_drift_pct": 7.1
+    },
+    "prior_contraction": {
+      "saturation_lam": {
+        "prior_sd": 0.98344,
+        "posterior_sd": 0.97392,
+        "contraction": 0.0097,
+        "prior_dominated": true
+      },
+      "saturation_beta": {
+        "prior_sd": 0.01901,
+        "posterior_sd": 0.02102,
+        "contraction": -0.1059,
+        "prior_dominated": true
+      },
+      "adstock_alpha": {
+        "prior_sd": 0.15354,
+        "posterior_sd": 0.1483,
+        "contraction": 0.0342,
+        "prior_dominated": true
+      },
+      "gamma_fourier": {
+        "prior_sd": 0.40545,
+        "posterior_sd": 0.0281,
+        "contraction": 0.9307,
+        "prior_dominated": false
+      },
+      "gamma_control": {
+        "prior_sd": 0.4984,
+        "posterior_sd": 0.02616,
+        "contraction": 0.9475,
+        "prior_dominated": false
+      },
+      "intercept_latent_process_raw_hsgp_coefs_offset": {
+        "prior_sd": 0.99816,
+        "posterior_sd": 0.92312,
+        "contraction": 0.0752,
+        "prior_dominated": true
+      },
+      "intercept_latent_process_raw_eta": {
+        "prior_sd": 1.09642,
+        "posterior_sd": 0.28048,
+        "contraction": 0.7442,
+        "prior_dominated": false
+      },
+      "intercept_latent_process_raw_ls": {
+        "prior_sd": 9.44838,
+        "posterior_sd": 9.12851,
+        "contraction": 0.0339,
+        "prior_dominated": true
+      },
+      "intercept_baseline": {
+        "prior_sd": 0.29267,
+        "posterior_sd": 0.04633,
+        "contraction": 0.8417,
+        "prior_dominated": false
+      },
+      "mu": {
+        "prior_sd": 1.59914,
+        "posterior_sd": 0.01284,
+        "contraction": 0.992,
+        "prior_dominated": false
+      },
+      "intercept_latent_process": {
+        "prior_sd": 0.47151,
+        "posterior_sd": 0.12029,
+        "contraction": 0.7449,
+        "prior_dominated": false
+      },
+      "intercept_latent_process_f_mean": {
+        "prior_sd": 0.61501,
+        "posterior_sd": 0.27371,
+        "contraction": 0.555,
+        "prior_dominated": false
+      },
+      "intercept_latent_process_raw": {
+        "prior_sd": 1.4481,
+        "posterior_sd": 0.44203,
+        "contraction": 0.6947,
+        "prior_dominated": false
+      },
+      "intercept_latent_process_raw_hsgp_coefs": {
+        "prior_sd": 2.26152,
+        "posterior_sd": 0.59203,
+        "contraction": 0.7382,
+        "prior_dominated": false
+      }
+    },
+    "attribution_plausibility": {
+      "available": true,
+      "channel_contribution_total": 141947531.3495,
+      "channel_shares_pct": {
+        "tv": 32.4,
+        "radio": 5.5,
+        "online_video": 4.1,
+        "meta": 9.2,
+        "tiktok": 0.7,
+        "search_generic": 13.3,
+        "shopping_pmax": 10.3,
+        "display": 3.6,
+        "folders": 6.6,
+        "pr_influencers": 0.9,
+        "kameo_media": 1.0,
+        "email_sends": 12.3
+      },
+      "media_share": 0.2161,
+      "dominant_channel": null,
+      "negative_channels": {},
+      "implied_roas": null
+    }
+  },
+  "warnings": [
+    "No cross-validation run, so generalisation is unknown. An MMM that has never been asked to predict unseen weeks has not been validated.",
+    "Prior-dominated parameters (posterior barely narrower than prior): saturation_lam, saturation_beta, adstock_alpha, intercept_latent_process_raw_hsgp_coefs_offset, intercept_latent_process_raw_ls. The data did not identify these; their posteriors restate your assumptions. Say so in the report rather than presenting them as findings."
+  ],
+  "errors": [],
+  "summary": {
+    "tier": "PASS",
+    "n_errors": 0,
+    "n_warnings": 2,
+    "rhat_ok": true,
+    "ess_ok": true,
+    "divergences_ok": true,
+    "overfit_ok": true,
+    "baseline_ok": true
+  }
+}

@@ -2,7 +2,7 @@
 
 **Company**: Swiss Sense (synthetische oefendata) | **Industry**: retail | **Region**: NL  
 **Framework**: pymc-marketing | **Granularity**: weekly | **Periods**: 208  
-**Generated**: 2026-12-17T15:25:34
+**Generated**: 2026-12-17T16:25:33
 
 ---
 
@@ -13,7 +13,7 @@ Half-life is the interpretable form of the carryover prior: after this many peri
 | Channel | Type | Role | Half-life | alpha mu | alpha sd | lam mu | lam sd | Spend % | l_max | Widened |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `tv` | tv | paid_media | 3.5 | 0.820 | 0.150 | 1.50 | 0.75 | 36.6% | 16 | sparse (59% zero periods) |
-| `radio` | radio | paid_media | 2.5 | 0.758 | 0.180 | 1.80 | 0.90 | 8.4% | 11 | sparse (60% zero periods) |
+| `radio` | radio | paid_media | 2.5 | 0.758 | 0.180 | 1.80 | 0.90 | 8.4% | 11 | sparse (59% zero periods) |
 | `online_video` | olv | paid_media | 1.5 | 0.630 | 0.150 | 2.50 | 0.80 | 7.3% | 7 | - |
 | `meta` | social | paid_media | 1.5 | 0.630 | 0.130 | 3.00 | 0.80 | 12.4% | 7 | - |
 | `tiktok` | social | paid_media | 1.5 | 0.630 | 0.195 | 3.00 | 1.20 | 1.5% | 7 | sparse (78% zero periods) |

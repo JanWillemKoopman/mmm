@@ -1,4 +1,4 @@
 kanaal,ontwerp,start,einde,regio_aandeel_zonder_meta,uitkomstmaat,besteding_per_week_tijdens_test,extra_besteding_per_week_zonder_holdout,gemeten_extra_omzet_per_testweek,standaardfout_per_testweek,toelichting
-meta,geo_holdout,2025-04-07,2025-05-12,0.2,omzet_winkel,32547.52,8136.88,10474.0,2225.0,"Extra omzet door Meta in de testregio's, gemeten over de 6 testweken plus 4 naweken, gedeeld door het aantal testweken."
-meta,geo_holdout,2025-04-07,2025-05-12,0.2,omzet_online,32547.52,8136.88,5047.0,1072.0,"Extra omzet door Meta in de testregio's, gemeten over de 6 testweken plus 4 naweken, gedeeld door het aantal testweken."
-meta,geo_holdout,2025-04-07,2025-05-12,0.2,omzet,32547.52,8136.88,15522.0,3297.0,"Extra omzet door Meta in de testregio's, gemeten over de 6 testweken plus 4 naweken, gedeeld door het aantal testweken."
+meta,geo_holdout,2025-04-07,2025-05-12,0.2,omzet_winkel,31985.49,7996.37,10391.0,2207.0,"Extra omzet door Meta in de testregio's, gemeten over de 6 testweken plus 4 naweken, gedeeld door het aantal testweken."
+meta,geo_holdout,2025-04-07,2025-05-12,0.2,omzet_online,31985.49,7996.37,5047.0,1072.0,"Extra omzet door Meta in de testregio's, gemeten over de 6 testweken plus 4 naweken, gedeeld door het aantal testweken."
+meta,geo_holdout,2025-04-07,2025-05-12,0.2,omzet,31985.49,7996.37,15438.0,3279.0,"Extra omzet door Meta in de testregio's, gemeten over de 6 testweken plus 4 naweken, gedeeld door het aantal testweken."

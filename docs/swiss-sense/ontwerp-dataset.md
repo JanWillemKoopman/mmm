@@ -225,3 +225,28 @@ Dit is de enige "waarheid" die wél in het model mag. Swiss Sense zou zo'n metin
 ### Audit na de aanpassing
 
 De audit (`mmm-workspace/audit/audit_report.md`) geeft weer **WARN, 0 blokkerende fouten en 16 waarschuwingen**. De waarschuwingen zijn dezelfde als in paragraaf 10, met één verschil: de proef met Meta telt nu mee. De waarschuwing over experimenten geldt dus alleen nog voor de andere kanalen. De samenhang tussen kanalen blijft laag: de hoogste VIF (een maat voor hoeveel een kanaal overlapt met de andere; boven 10 is een probleem) is 4,2 voor merkzoeken.
+
+## 12. Afstemming op Google Trends (17 december 2026)
+
+**De omzet volgt nu per maand het echte patroon van de zoekinteresse in "swiss sense".** De gebruiker leverde de Google Trends-reeks aan (Nederland, per maand, 2004 tot en met december 2026; `data/demo/bronnen/google_trends_swiss_sense_nl.csv`). Daarmee is de dataset herkenbaarder: wie Swiss Sense kent, ziet de bekende pieken terug.
+
+Wat de reeks laat zien (2023–2025, maand ten opzichte van het jaargemiddelde):
+
+| Jan | Feb | Mrt | Apr | Mei | Jun | Jul | Aug | Sep | Okt | Nov | Dec |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1,26 | 1,02 | 0,95 | 0,85 | 0,88 | 0,75 | 0,97 | 1,14 | 0,91 | 1,00 | 1,40 | 0,89 |
+
+Pieken in januari (sale), augustus en november (Black Friday); dalen in juni en december. Het jaarniveau zakt licht: 51,9 (2023), 52,5 (2024), 49,8 (2025), 47,9 (2026).
+
+**Wat er in het script is veranderd:**
+
+1. **Seizoen:** het oude maandpatroon (aanname A13) is vervangen door de Trends-reeks. Omdat de zoekinteresse de acties al bevat, wordt per maand het gemiddelde effect van acties en kalender eruit gedeeld; basis × acties geeft dan weer het Trends-patroon. Het verschil tussen beddengoed en slapen blijft zoals in het oude patroon.
+2. **Jaarniveau:** de vaste groei van 2% per jaar is vervangen door het jaarniveau van Trends, met elasticiteit 0,5 (de omzet beweegt half zo sterk mee als de zoekinteresse).
+3. **Correctie per maand:** media dempen het seizoen iets. Met een correctiefactor per kalendermaand (`SEIZOEN_CORRECTIE`, in twee rondes bepaald) volgt de totale omzet het Trends-patroon.
+4. **Merkzoekopdrachten** volgen per maand de Trends-reeks; tv bepaalt binnen de maand welke weken hoger zijn.
+5. **Zomeractie** verschoven van eind juni–half juli naar eind juli–augustus, omdat de zoekinteresse in augustus piekt. De radio- en TikTok-golf van de zomer en de tv-golf van half september schuiven mee (naar eind juli en half augustus).
+
+**Controle:** de omzet per maand en de Trends-reeks hangen nu samen met een correlatie van 0,97 (was 0,45). De merkzoekopdrachten volgen Trends met 0,96. Het patroon per maand van de omzet is gelijk aan dat van Trends (zie de tabel hierboven).
+
+**Wat gelijk blijft:** de werkelijke effecten per kanaal (paragraaf 2 en 11), de omzet van gemiddeld € 200 miljoen per jaar, het mediabudget en de proef met Meta. De waarheid staat opnieuw in `swiss_sense_waarheid.md`.
+
