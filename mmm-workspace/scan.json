@@ -23,9 +23,22 @@
       "mmm-workspace/audit/audit_report.md",
       "mmm-workspace/audit/data_quality_tips.json",
       "mmm-workspace/audit/data_quality_tips.md",
-      "mmm-workspace/progress.json",
-      "mmm-workspace/scan.json",
-      "mmm-workspace/spec.yaml"
+      "mmm-workspace/causale-opzet.md",
+      "mmm-workspace/data/swiss_sense_modeldata.csv",
+      "mmm-workspace/data/voorbereiding.md",
+      "mmm-workspace/intake.md",
+      "mmm-workspace/logs/analyse3.log",
+      "mmm-workspace/logs/cv3_winkel.log",
+      "mmm-workspace/logs/cv_winkel.log",
+      "mmm-workspace/logs/eind3_online.log",
+      "mmm-workspace/logs/eind3_winkel.log",
+      "mmm-workspace/logs/eind3b_online.log",
+      "mmm-workspace/logs/eind_online.log",
+      "mmm-workspace/logs/eind_winkel.log",
+      "mmm-workspace/logs/final_online.log",
+      "mmm-workspace/logs/final_winkel.log",
+      "mmm-workspace/logs/smoke_winkel.log",
+      "mmm-workspace/logs/v1_winkel.log"
     ]
   },
   "data_files": [
@@ -133,7 +146,7 @@
     },
     {
       "path": "data/demo/swiss_sense_synthetisch.csv",
-      "size_kb": 73.7,
+      "size_kb": 73.6,
       "columns": [
         "date",
         "omzet",
@@ -237,6 +250,15 @@
         "tg_graden"
       ],
       "kind": "unknown"
+    },
+    {
+      "path": "data/demo/bronnen/google_trends_swiss_sense_nl.csv",
+      "size_kb": 4.3,
+      "columns": [
+        "Time",
+        "swiss sense"
+      ],
+      "kind": "unknown"
     }
   ],
   "model_code": {
@@ -318,52 +340,65 @@
       "num": 4,
       "title": "Audit and improvement plan",
       "command": "/mmm-analyze-data",
-      "status": "unconfirmed",
+      "status": "passed",
       "optional": false,
       "artifacts_found": [
         "audit/audit.json",
         "audit/data_quality_tips.json"
       ],
-      "note": "",
-      "recorded_at": ""
+      "note": "Audit WARN, 0 fouten, 15 waarschuwingen; geaccepteerd (gebruiker gaf 17-12-2026 akkoord om zelfstandig door te gaan). Voorbereiding: folders ingevuld, Meta-meetbreuk jun 2024 gecorrigeerd (factor 1,11 uit de data), controls gestandaardiseerd: mmm-workspace/data/voorbereiding.md",
+      "recorded_at": "2026-12-17T10:31:05+00:00"
     },
     {
       "num": 5,
       "title": "Research",
       "command": "/mmm-research",
-      "status": "todo",
+      "status": "skipped",
       "optional": true,
       "artifacts_found": [],
-      "note": "",
-      "recorded_at": ""
+      "note": "Geen extra onderzoek nodig: priors komen uit de catalogus van de prior-engine; strategie al onderzocht in docs/swiss-sense/strategie.md",
+      "recorded_at": "2026-12-17T10:31:05+00:00"
     },
     {
       "num": 6,
       "title": "Causal specification",
       "command": "/mmm-recommend-controls",
-      "status": "todo",
+      "status": "passed",
       "optional": false,
       "artifacts_found": [],
-      "note": "",
-      "recorded_at": ""
+      "note": "mmm-workspace/causale-opzet.md: 14 kanalen, 12 controls incl. trend, 2 Fourier-paren; mediators (website, afspraken, winkelbezoek, merkzoekopdrachten) eruit",
+      "recorded_at": "2026-12-17T10:31:05+00:00"
     },
     {
       "num": 7,
       "title": "Priors",
       "command": "/mmm-recommend-priors",
-      "status": "todo",
+      "status": "passed",
       "optional": false,
-      "artifacts_found": [],
-      "note": "",
-      "recorded_at": ""
+      "artifacts_found": [
+        "priors/model_config.json"
+      ],
+      "note": "Priors uit de catalogus (geen waarheid gebruikt). Prior predictive: 100% dekking, band 8,9x het databereik (<10x): mmm-workspace/priors/prior_audit_report.md",
+      "recorded_at": "2026-12-17T10:31:05+00:00"
     },
     {
       "num": 8,
       "title": "Fit",
       "command": "/mmm-fit",
-      "status": "todo",
+      "status": "unconfirmed",
       "optional": false,
-      "artifacts_found": [],
+      "artifacts_found": [
+        "runs/eind3_online/metrics.json",
+        "runs/eind3_winkel/metrics.json",
+        "runs/eind3b_online/metrics.json",
+        "runs/eind_online/metrics.json",
+        "runs/eind_winkel/metrics.json",
+        "runs/final_winkel/metrics.json",
+        "runs/smoke_winkel/metrics.json",
+        "runs/v1_winkel/metrics.json",
+        "runs/v2_winkel/metrics.json",
+        "runs/v3A_winkel/metrics.json"
+      ],
       "note": "",
       "recorded_at": ""
     },
@@ -371,9 +406,15 @@
       "num": 9,
       "title": "Diagnose",
       "command": "/mmm-diagnose",
-      "status": "todo",
+      "status": "unconfirmed",
       "optional": false,
-      "artifacts_found": [],
+      "artifacts_found": [
+        "runs/eind3_online/diagnostics_report.md",
+        "runs/eind3_winkel/diagnostics_report.md",
+        "runs/eind3b_online/diagnostics_report.md",
+        "runs/eind_winkel/diagnostics_report.md",
+        "runs/final_winkel/diagnostics_report.md"
+      ],
       "note": "",
       "recorded_at": ""
     },
@@ -411,11 +452,11 @@
       "num": 13,
       "title": "Experiment roadmap",
       "command": "/mmm-experiment-plan",
-      "status": "todo",
+      "status": "skipped",
       "optional": false,
       "artifacts_found": [],
-      "note": "",
-      "recorded_at": ""
+      "note": "Op verzoek van de gebruiker (17-12-2026): geen experimentenplan; alleen de uitkomst van de MMM in een rapport. De bestaande Meta-proef blijft als ijkpunt in de spec.",
+      "recorded_at": "2026-12-17T10:20:03+00:00"
     },
     {
       "num": 14,
@@ -428,10 +469,8 @@
       "recorded_at": ""
     }
   ],
-  "next_stage": 4,
-  "stale": [
-    "audit/audit.json is older than ['spec.yaml'] \u2014 re-run before relying on it"
-  ],
+  "next_stage": 8,
+  "stale": [],
   "questions": [
     {
       "topic": "project",

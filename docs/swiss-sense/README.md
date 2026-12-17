@@ -20,6 +20,28 @@
   - De omzet.
 - **Waarom nog niet:** de bronnen die dit laten zien, zijn vanuit deze omgeving geblokkeerd. Het gaat om de advertentiebibliotheken van Meta, Google en TikTok, YouTube, Instagram, het webarchief met oude versies van de website, en de persruimte van Swiss Sense.
 
+## Het rapport
+
+Het eindproduct staat in `rapport/rapport.pdf` (A4, met omslag, inhoudsopgave, 11 hoofdstukken en 7 bijlagen) en
+`rapport/rapport.html` (zelfde inhoud, voor op het scherm). Het is een **fictief voorbeeld op synthetische data**: het laat
+zien wat een Media Mix Model kan, met de werkwijze en opmaak die je ook bij echte data zou gebruiken.
+
+Opnieuw maken, in deze volgorde:
+
+```bash
+.venv-mmm/bin/python scripts/genereer_swiss_sense.py            # dataset
+.venv-mmm/bin/python scripts/voorbereiding_swiss_sense.py       # modeldata
+.venv-mmm/bin/python scripts/fit_swiss_sense.py mmm-workspace/spec_v3.yaml eind3_winkel --roas-mediaan 1.0
+.venv-mmm/bin/python scripts/fit_swiss_sense.py mmm-workspace/spec_v3_online.yaml eind3b_online --roas-mediaan 0.5 \
+    --strak search_generic=0.5,shopping_pmax=0.5
+.venv-mmm/bin/python scripts/cv_time_slice.py --spec mmm-workspace/spec_v3.yaml \
+    --priors mmm-workspace/priors/eind3_winkel.json --n-init 130 --horizon 13 --step 26
+.venv-mmm/bin/python scripts/analyse_swiss_sense.py
+.venv-mmm/bin/python scripts/grafieken_swiss_sense.py
+.venv-mmm/bin/python scripts/blinde_toets_swiss_sense.py
+PYTHONPATH=<map met pypdf> .venv-mmm/bin/python scripts/rapport_swiss_sense.py   # PDF via node + Playwright
+```
+
 ## De bestanden
 
 | Bestand | Inhoud |

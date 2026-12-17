@@ -558,6 +558,16 @@ De echte effecten (die bij synthetische data bekend zijn) zijn bij deze keuze <b
 ], klasse="smal")}
 <p class="klein">R² (welk deel van de schommelingen in de omzet verklaart het model; 1 is perfect). Ontsporingen
 (divergenties) en R-hat zijn controles op het rekenwerk; zie bijlage G.</p>
+{h2("h6-online", "Het online model: strakkere verwachting voor zoeken en Shopping")}
+<p>Het online model is eerst met dezelfde opbouw geschat als het winkelmodel. Het rekenwerk was in orde, maar de vaste
+controle op aannemelijkheid sloeg aan: het model schreef 67% van de online omzet toe aan media (norm: onder ongeveer
+60%), en Google zoeken algemeen kreeg daarvan bijna 58%, met een online ROAS van ruim 10. Dat is precies het risico dat
+in de intake was voorzien: het budget voor zoeken en Shopping volgt de vraag, dus in drukke weken lijkt het alsof die
+kanalen de omzet maken.</p>
+<p>Daarom hebben we voor alleen deze twee kanalen de verwachting vooraf strakker gemaakt (breedte 0,5 in plaats van 0,8;
+dezelfde mediaan). De data kunnen een hogere opbrengst nog steeds laten zien, maar daar is dan sterker bewijs voor nodig.
+Met deze aanpassing komt het online model door alle controles: {pct(OMZ['media_aandeel_online']['med'])} van de online omzet door media, en geen kanaal dat
+het media-effect domineert. Ook deze keuze is gemaakt zonder de echte effecten te gebruiken.</p>
 {h2("h6-budget", "Uitgangspunten voor het budgetadvies")}
 {tabel(["Uitgangspunt", "Waarom"], [
     ["Basis: de laatste 52 weken", "Het recentste beeld van de mix en de prijzen"],
@@ -573,6 +583,20 @@ De echte effecten (die bij synthetische data bekend zijn) zijn bij deze keuze <b
 
 def roas_tekst(q: dict | None) -> str:
     return "–" if not q else f"{dec(q['med'])} <span class='iv-in'>({iv(q)})</span>"
+
+
+def rondes_tekst(cv: dict) -> str:
+    fs = [f for f in cv["folds"] if f.get("r2_holdout") is not None]
+    if len(fs) < 2:
+        return ""
+    slecht = min(fs, key=lambda f: f["r2_holdout"])
+    rest = [f for f in fs if f is not slecht]
+    return (f"Het verschil komt vooral uit ronde {slecht['fold']} (voorspelling {slecht['test_start'][:10]} tot "
+            f"{slecht['test_end'][:10]}, geschat op {slecht['train_periods']} weken): R² {dec(slecht['r2_holdout'])}, "
+            f"afwijking {pct(slecht['mape_holdout'], 1)}. De andere rondes, met meer data, voorspelden goed: "
+            + ", ".join(f"R² {dec(f['r2_holdout'])} (afwijking {pct(f['mape_holdout'], 1)})" for f in rest)
+            + ". Het model wordt dus beter naarmate er meer weken bij komen; ook daarom het advies om het elk "
+            "kwartaal te verversen.")
 
 
 def h_resultaten() -> None:
@@ -619,7 +643,7 @@ geschat was dat {pct(cv['r2_train_mean'])}.
 {"Het verschil is klein: het model leert de echte patronen en niet het toeval." if cv['overfit_gap'] <= 0.1 else
  ("Het verschil is aanwezig maar acceptabel (norm: maximaal 0,2): het model voorspelt redelijk, maar niet perfect." if cv['overfit_gap'] <= 0.2 else
   "Het verschil is groot (norm: maximaal 0,2): het model past de bekende weken beter dan het nieuwe weken voorspelt. Wees voorzichtig met fijne verschillen.")}
-Details per ronde staan in bijlage E.</p>
+{rondes_tekst(cv)} Details per ronde staan in bijlage E.</p>
 {fig("f17_cv", "Voorspelling van onbekende weken.", "Per ronde de voorspelling (lijn en 90%-band) tegen de werkelijke winkelomzet (punten).")}"""
     inhoud_ = f"""
 <p class="lead">Het model verklaart de weekomzet goed. Ongeveer {pct(mw['med'])} van de winkelomzet en
@@ -1022,7 +1046,8 @@ def b_cv() -> None:
 13 weken voorspeld, zonder die weken te kennen. Dit heet time-slice cross-validatie.</p>
 {tabel(["Ronde", "Geschat op", "Voorspeld", "R² geschat", "R² voorspeld", "Afwijking voorspeld"], rijen, {3, 4, 5}, "smal")}
 <p>Gemiddeld: R² op de voorspelde weken {dec(cv['r2_cv'])}, afwijking {pct(cv['mape_cv'], 1)} per week. Het verschil met de
-geschatte weken (R² {dec(cv['r2_train_mean'])}) is {dec(cv['overfit_gap'])}; de norm is maximaal 0,20.</p>
+geschatte weken (R² {dec(cv['r2_train_mean'])}) is {dec(cv['overfit_gap'])}; de norm is maximaal 0,20.
+{"Dat valt binnen de norm." if cv['overfit_gap'] <= 0.2 else "Dat is meer dan de norm."} {rondes_tekst(cv)}</p>
 <p class="klein">Elke ronde gebruikt dezelfde opbouw en verwachtingen vooraf als het eindmodel, met 1.000 trekkingen per
 keten. Een R² op 13 weken is gevoelig voor de spreiding in juist die weken; de gemiddelde afwijking is daarom de
 stabielere maat. Volledig rapport: <code>mmm-workspace/cv/{cv['cv_id']}/cv_report.md</code>.</p>

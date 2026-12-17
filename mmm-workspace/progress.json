@@ -27,8 +27,8 @@
     },
     "4": {
       "status": "passed",
-      "note": "Audit WARN, 0 fouten, 15 waarschuwingen; geaccepteerd (gebruiker gaf 17-12-2026 akkoord om zelfstandig door te gaan). Voorbereiding: folders ingevuld, Meta-meetbreuk jun 2024 gecorrigeerd (factor 1,11 uit de data), controls gestandaardiseerd: mmm-workspace/data/voorbereiding.md",
-      "recorded_at": "2026-12-17T10:31:05+00:00"
+      "note": "Audit opnieuw op spec_v3 (Trends-data): WARN, 0 fouten, 16 waarschuwingen; voorbereiding: mmm-workspace/data/voorbereiding.md (folders, Meta-breuk 2024-06-03 factor 1,11, z-scores, maandkolommen)",
+      "recorded_at": "2026-12-17T16:37:46+00:00"
     },
     "5": {
       "status": "skipped",
@@ -37,13 +37,33 @@
     },
     "6": {
       "status": "passed",
-      "note": "mmm-workspace/causale-opzet.md: 14 kanalen, 12 controls incl. trend, 2 Fourier-paren; mediators (website, afspraken, winkelbezoek, merkzoekopdrachten) eruit",
-      "recorded_at": "2026-12-17T10:31:05+00:00"
+      "note": "spec_v3: zelfde kanalen en mediators eruit; seizoen = 11 maandvariabelen + Fourier 1; tijdsafhankelijk basisniveau (HSGP, lengteschaal 52 wk); Meta-proef als liftmeting",
+      "recorded_at": "2026-12-17T16:37:46+00:00"
     },
     "7": {
       "status": "passed",
-      "note": "Priors uit de catalogus (geen waarheid gebruikt). Prior predictive: 100% dekking, band 8,9x het databereik (<10x): mmm-workspace/priors/prior_audit_report.md",
-      "recorded_at": "2026-12-17T10:31:05+00:00"
+      "note": "ROAS-priors (LogNormal) zonder waarheid: winkel mediaan 1,0, online 0,5, breedte 0,8; online zoeken/Shopping 0,5 (vraagvolgend). Priorcontrole: mmm-workspace/priors/eind3_*_roas_prior.md",
+      "recorded_at": "2026-12-17T16:37:46+00:00"
+    },
+    "8": {
+      "status": "passed",
+      "note": "Eindmodellen: runs/eind3_winkel en runs/eind3b_online, 4x2000 trekkingen. eind3_online afgewezen (media 67%, zoeken 58% van media-effect)",
+      "recorded_at": "2026-12-17T16:37:46+00:00"
+    },
+    "9": {
+      "status": "passed",
+      "note": "Beide PASS: 0 divergenties, R-hat <= 1,006, ESS bulk >= 1076; media-aandeel winkel 20%, online 31%. Aandachtspunt: alpha/lambda/beta afzonderlijk door prior bepaald; ROAS wel bijgesteld",
+      "recorded_at": "2026-12-17T16:37:46+00:00"
+    },
+    "11": {
+      "status": "passed",
+      "note": "Varianten A-D winkelmodel (13 wk holdout, zonder waarheid gekozen): C gekozen (0 div., R-hat 1,008, holdout R2 0,84, MAPE 6,6%)",
+      "recorded_at": "2026-12-17T16:37:46+00:00"
+    },
+    "12": {
+      "status": "passed",
+      "note": "analyse.json + budgetladder (laatste 52 wk; \u00b110/25/50%/vrij bij 0,9/1,0/1,1). Gelijk budget \u00b110%: +0,47 mln (75% kans); +10% budget \u00b125%: +3,94 mln (100%)",
+      "recorded_at": "2026-12-17T16:37:46+00:00"
     }
   }
 }

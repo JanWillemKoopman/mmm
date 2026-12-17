@@ -1,0 +1,102 @@
+{
+  "run_id": "2026-12-17T16-36_cv_fold3",
+  "started_at": "2026-12-17T16:44:25.612832",
+  "framework": "pymc-marketing",
+  "sampler_config": {
+    "draws": 1000,
+    "tune": 1500,
+    "chains": 4,
+    "target_accept": 0.95
+  },
+  "spec": {
+    "company": "Swiss Sense (synthetische oefendata)",
+    "channels": [
+      "tv",
+      "radio",
+      "online_video",
+      "meta",
+      "tiktok",
+      "search_generic",
+      "shopping_pmax",
+      "display",
+      "folders",
+      "pr_influencers",
+      "kameo_media",
+      "email_sends"
+    ],
+    "controls": [
+      "korting_basis_pct_z",
+      "extra_korting_pct_z",
+      "black_friday_week",
+      "winkels_nl_z",
+      "consumentenvertrouwen_grote_aankopen_z",
+      "prijsindex_woninginrichting_z",
+      "temperatuur_gem_z",
+      "feestdag_week",
+      "schoolvakantie_aandeel",
+      "salarisweek",
+      "trend_z",
+      "concurrent_mediadruk_z",
+      "maand_feb",
+      "maand_mrt",
+      "maand_apr",
+      "maand_mei",
+      "maand_jun",
+      "maand_jul",
+      "maand_aug",
+      "maand_sep",
+      "maand_okt",
+      "maand_nov",
+      "maand_dec"
+    ],
+    "target": "omzet_winkel",
+    "granularity": "weekly"
+  },
+  "holdout_periods": 13,
+  "provenance": {
+    "data_path": "mmm-workspace/cv/2026-12-17T16-36_cv/fold3_data.csv",
+    "data_fingerprint": "84e9ced361001fee",
+    "random_seed": 42,
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+      "pymc_marketing": "1.5.0",
+      "pymc": "6.4.0",
+      "arviz": "1.3.0",
+      "pytensor": "3.3.8",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2"
+    }
+  },
+  "calibration": {
+    "applied": true,
+    "n_tests": 1,
+    "channels": [
+      "meta"
+    ]
+  },
+  "r2_insample": 0.7957,
+  "r2_insample_hdi": {
+    "mean": 0.7957,
+    "p05": 0.7404,
+    "p95": 0.8393
+  },
+  "mape_insample": 0.0713,
+  "mape_insample_hdi": {
+    "mean": 0.0713,
+    "p05": 0.0635,
+    "p95": 0.0803
+  },
+  "wmape_insample": 0.0701,
+  "target_scale": 6178141.0,
+  "metric_note": "Computed per posterior-predictive draw then averaged. This includes observation noise, so it is stricter than R2 of the posterior mean \u2014 and it is the honest number, because the mean of many draws cancels noise the model never actually removed. Compare like with like across runs.",
+  "completed_at": "2026-12-17T16:47:29.946653",
+  "model_path": "mmm-workspace/runs/2026-12-17T16-36_cv_fold3/model.nc",
+  "idata_path": "mmm-workspace/runs/2026-12-17T16-36_cv_fold3/model.nc",
+  "results_path": "mmm-workspace/runs/2026-12-17T16-36_cv_fold3/results.json",
+  "holdout_fit": {
+    "r2_holdout": 0.832229918437859,
+    "mape_holdout": 0.04423600263995675,
+    "wmape_holdout": 0.04602521052246226
+  }
+}
