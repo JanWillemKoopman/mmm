@@ -1,0 +1,58 @@
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter alpha to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter beta to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter sigma to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━ ━━━━━   200     0       0.031   127     24.20 draws…   0:00…   0:00…  
+  ━━━━━━━ ━━━━━   200     0       0.029   127     21.73 draws…   0:00…   0:00…  
+                                                                                
+ERROR:pymc.stats.convergence:The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+Sampling ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00 / 0:00:01
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+tijd 89 s
+{
+ "prior_pc": {
+  "ran": true,
+  "coverage_90": 1.0,
+  "band_width_vs_data_range": 8.9,
+  "notes": []
+ },
+ "calibration": {
+  "applied": true,
+  "n_tests": 1,
+  "channels": [
+   "meta"
+  ]
+ },
+ "r2_insample": null,
+ "mape_insample": null,
+ "results_path": "mmm-workspace/runs/smoke_winkel/results.json",
+ "results_error": null
+}

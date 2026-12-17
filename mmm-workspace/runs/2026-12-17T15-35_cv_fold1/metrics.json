@@ -1,0 +1,91 @@
+{
+  "run_id": "2026-12-17T15-35_cv_fold1",
+  "started_at": "2026-12-17T15:35:47.112045",
+  "framework": "pymc-marketing",
+  "sampler_config": {
+    "draws": 1000,
+    "tune": 1500,
+    "chains": 4,
+    "target_accept": 0.95
+  },
+  "spec": {
+    "company": "Swiss Sense (synthetische oefendata)",
+    "channels": [
+      "tv",
+      "radio",
+      "online_video",
+      "meta",
+      "tiktok",
+      "search_generic",
+      "shopping_pmax",
+      "display",
+      "folders",
+      "pr_influencers",
+      "kameo_media",
+      "email_sends"
+    ],
+    "controls": [
+      "korting_basis_pct_z",
+      "extra_korting_pct_z",
+      "black_friday_week",
+      "winkels_nl_z",
+      "consumentenvertrouwen_grote_aankopen_z",
+      "prijsindex_woninginrichting_z",
+      "temperatuur_gem_z",
+      "feestdag_week",
+      "schoolvakantie_aandeel",
+      "salarisweek",
+      "trend_z",
+      "concurrent_mediadruk_z"
+    ],
+    "target": "omzet_winkel",
+    "granularity": "weekly"
+  },
+  "holdout_periods": 13,
+  "provenance": {
+    "data_path": "mmm-workspace/cv/2026-12-17T15-35_cv/fold1_data.csv",
+    "data_fingerprint": "83e0c6ae7af5a4d8",
+    "random_seed": 42,
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+      "pymc_marketing": "1.5.0",
+      "pymc": "6.4.0",
+      "arviz": "1.3.0",
+      "pytensor": "3.3.8",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2"
+    }
+  },
+  "calibration": {
+    "applied": true,
+    "n_tests": 1,
+    "channels": [
+      "meta"
+    ]
+  },
+  "r2_insample": 0.7812,
+  "r2_insample_hdi": {
+    "mean": 0.7812,
+    "p05": 0.7079,
+    "p95": 0.8387
+  },
+  "mape_insample": 0.0613,
+  "mape_insample_hdi": {
+    "mean": 0.0613,
+    "p05": 0.0534,
+    "p95": 0.0699
+  },
+  "wmape_insample": 0.0596,
+  "target_scale": 5074414.0,
+  "metric_note": "Computed per posterior-predictive draw then averaged. This includes observation noise, so it is stricter than R2 of the posterior mean \u2014 and it is the honest number, because the mean of many draws cancels noise the model never actually removed. Compare like with like across runs.",
+  "completed_at": "2026-12-17T15:39:07.131834",
+  "model_path": "mmm-workspace/runs/2026-12-17T15-35_cv_fold1/model.nc",
+  "idata_path": "mmm-workspace/runs/2026-12-17T15-35_cv_fold1/model.nc",
+  "results_path": "mmm-workspace/runs/2026-12-17T15-35_cv_fold1/results.json",
+  "holdout_fit": {
+    "r2_holdout": 0.5750616312915624,
+    "mape_holdout": 0.06707087783655222,
+    "wmape_holdout": 0.0705289031336042
+  }
+}

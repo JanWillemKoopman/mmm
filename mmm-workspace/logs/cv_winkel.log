@@ -1,0 +1,68 @@
+[fold 1/3] train 1..130 (2022-12-19..2025-06-09), test 131..143
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter alpha to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter beta to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter sigma to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+Initializing NUTS using jitter+adapt_diag...
+Multiprocess sampling (4 chains in 2 jobs)
+NUTS: [saturation_lam, saturation_beta, adstock_alpha, gamma_fourier, gamma_control, intercept_contribution, y_sigma]
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━ ━━━━━   1000    0       0.009   511     26.30 draws…   0:01…   0:00…  
+  ━━━━━━━ ━━━━━   1000    0       0.008   511     26.22 draws…   0:01…   0:00…  
+  ━━━━━━━ ━━━━━   1000    0       0.009   511     24.80 draws…   0:01…   0:00…  
+  ━━━━━━━ ━━━━━   1000    0       0.009   511     24.83 draws…   0:01…   0:00…  
+                                                                                
+Sampling 4 chains for 1_500 tune and 1_000 draw iterations (6_000 + 4_000 draws total) took 196 seconds.
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+Sampling: [lift_measurements, y]
+Sampling ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00 / 0:00:00
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pytensor/tensor/type.py:691: RuntimeWarning: invalid value encountered in divide
+  f"numpy allclose failed for abs_err {np.max(abs(a - b))} and rel_err {np.max(abs(a - b) / (abs(a) + abs(b)))}"
+Sampling: []
+[fold 2/3] train 1..156 (2022-12-19..2025-12-08), test 157..169
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter alpha to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter beta to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+/home/user/mmm/.venv-mmm/lib/python3.12/site-packages/pymc_extras/prior.py:875: UserWarning: Implicit conversion of array-like parameter sigma to DataArray with dims ('channel',). Use DataArray with explicit dims to avoid this warning
+  return _param_value_with_dims(param, value, dims=self.dims)
+Initializing NUTS using jitter+adapt_diag...
+Multiprocess sampling (4 chains in 2 jobs)
+NUTS: [saturation_lam, saturation_beta, adstock_alpha, gamma_fourier, gamma_control, intercept_contribution, y_sigma]

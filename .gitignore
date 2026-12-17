@@ -16,3 +16,6 @@ data/*
 # Geheimen
 .env
 .env.*
+
+# tijdelijke dataplakken van de cross-validatie (worden na elke ronde verwijderd)
+mmm-workspace/cv/*/fold*_data.csv
