@@ -84,7 +84,7 @@ def main() -> None:
             "test_end": str(df[spec.date_column][cut + horizon - 1].date()),
             "r2_train": m.get("r2_insample"),
             **{k: v for k, v in (m.get("holdout_fit") or {}).items()},
-            "roas": {ch: s["roas"] for ch, s in res["channel_summary"].items()},
+            "roas": {ch: s["roas"] for ch, s in res["channel_summary"].items() if s.get("roas")},
             "baseline_share": res.get("baseline_share"),
             "run_id": run_id,
         })
@@ -115,9 +115,9 @@ def main() -> None:
              "|---|---|---|---|---|---|"]
     for f in folds:
         lines.append(f"| {f['fold']} | {f['train_end']} | {f['test_start']} – {f['test_end']} | "
-                     f"{f['r2_train']:.3f} | {f.get('r2_holdout', float('nan')):.3f} | "
+                     f"{(f['r2_train'] if f['r2_train'] is not None else float('nan')):.3f} | {f.get('r2_holdout', float('nan')):.3f} | "
                      f"{f.get('mape_holdout', float('nan')):.1%} |")
-    lines += ["", f"**Gemiddeld:** R² test {summary['r2_cv']:.3f}, MAPE test {summary['mape_cv']:.1%}, "
+    lines += ["", f"**Gemiddeld:** R² test {summary['r2_cv'] or float('nan'):.3f}, MAPE test {summary['mape_cv'] or float('nan'):.1%}, "
                   f"verschil train−test {summary.get('overfit_gap', float('nan')):.3f}", "",
               "## ROAS per fold (gemiddelde [5% – 95%])", "",
               "| Kanaal | " + " | ".join(f"Fold {f['fold']}" for f in folds) + " |",

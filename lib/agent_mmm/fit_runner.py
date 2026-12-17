@@ -291,7 +291,8 @@ def compute_insample_metrics(model: Any, y: pd.Series, spec: MMMSpec) -> dict[st
     """
     try:
         pp = model.idata["posterior_predictive"]
-        var = spec.target_column if spec.target_column in pp else list(pp.data_vars)[0]
+        var = (spec.target_column if spec.target_column in pp
+               else "y" if "y" in pp else list(pp.data_vars)[0])
         draws = np.asarray(pp[var])
         scale = float(model.get_scales_as_xarray()["target_scale"])
         obs = y.to_numpy(dtype=float)

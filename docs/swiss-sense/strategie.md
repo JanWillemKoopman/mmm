@@ -35,7 +35,17 @@ Omzet, mediabudgetten, het aandeel online en de huidige verdeling over de kanale
 
 ## Huisstijl
 
-De website van Swiss Sense blokkeert geautomatiseerd ophalen (Cloudflare). Daarom konden we de exacte kleurcodes en lettertypes niet uitlezen. Het rapport gebruikt een **door Swiss Sense geïnspireerde** stijl: rustig en warm, met veel wit, een donkere hoofdkleur en een warme accentkleur, en de "je"-toon van de website. Er wordt geen logo van Swiss Sense gebruikt. Elk rapport vermeldt dat het om synthetische oefendata gaat.
+De website blokkeert geautomatiseerd ophalen (Cloudflare). De gebruiker heeft daarom op 17-12-2026 zelf de CSS van swisssense.nl en een schermafbeelding van de pagina "Over Swiss Sense" aangeleverd. Daaruit komen de vaste elementen van het rapport:
+
+| Element | Waarde | Waar in de CSS |
+|---|---|---|
+| Lettertype | Raleway | `@font-face` en `--font-body` |
+| Hoofdkleur (knoppen, accenten) | rood `#E30414` (hover `#E72A37`) | `.button-primary` |
+| Tekst en donkere vlakken | antraciet `#1C2125` (ook `#33373B`) | `.button-secondary-primary`, tekstkleur |
+| Lichte achtergrond | grijs `#F2F2F1`, randen `#E4E4E4` | `.dropdown-item:hover`, `.input` |
+| Afronding | 4 px | `border-radius: .25rem` |
+
+Van de schermafbeelding komen de warme beige vlakken en de rustige, witte opbouw met vette koppen. Het rapport gebruikt **geen logo** van Swiss Sense: het merk staat alleen als tekst op de omslag. Elke pagina vermeldt dat het om synthetische oefendata gaat. Het lettertype komt uit het npm-pakket `@fontsource-variable/raleway` (SIL Open Font License, zie `docs/swiss-sense/rapport/fonts/OFL.txt`).
 
 ## Bronnen
 

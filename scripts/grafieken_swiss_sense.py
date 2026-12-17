@@ -419,6 +419,8 @@ def cv():
     ax.plot(datum(f["datum"]), np.array(f["werkelijk"]) / 1e6, color=INK, lw=0.8, label="werkelijk")
     for i, fo in enumerate(folds):
         fc = fo["forecast"]
+        ax.fill_between(datum(fc["date"]), np.array(fc["p05"]) / 1e6, np.array(fc["p95"]) / 1e6,
+                        color=RED, alpha=0.18, linewidth=0)
         ax.plot(datum(fc["date"]), np.array(fc["mean"]) / 1e6, color=RED, lw=1.6,
                 label="voorspelling (niet gezien)" if i == 0 else None)
         ax.axvline(datum([fc["date"][0]])[0], color=MUTED, lw=0.6, ls=":")
@@ -447,7 +449,7 @@ def kanaalpaginas():
         ax2.set_title("Extra omzet per week (€ duizend)", fontsize=8.5)
         ax2.xaxis.set_major_locator(mdates.YearLocator())
         ax2.xaxis.set_major_formatter(mdates.DateFormatter("'%y"))
-        ax2.legend(loc="upper left", fontsize=7, ncol=2)
+        ax2.legend(loc="lower right", bbox_to_anchor=(1.0, 0.98), fontsize=7, ncol=2, handlelength=1.0, borderaxespad=0)
         ax3 = fig.add_subplot(gs[1, 1])
         if c in A["curves"]:
             cv = A["curves"][c]

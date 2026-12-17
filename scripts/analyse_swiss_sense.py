@@ -371,6 +371,16 @@ def main() -> None:
     # ---- cross-validatie ----
     cvs = sorted((ROOT / "mmm-workspace" / "cv").glob("*/cv_summary.json"))
     res["cv"] = json.loads(cvs[-1].read_text()) if cvs else None
+    if res["cv"]:
+        for fo in res["cv"]["folds"]:
+            rp = ROOT / "mmm-workspace" / "runs" / fo["run_id"] / "results.json"
+            if not rp.exists():
+                continue
+            se = json.loads(rp.read_text())["series"]
+            idx = [i for i, h in enumerate(se["holdout"]) if h]
+            fo["forecast"] = {k: [se[src][i] for i in idx] for k, src in
+                              (("date", "dates"), ("mean", "expected_mean"), ("p05", "expected_p05"),
+                               ("p95", "expected_p95"), ("actual", "actual"))}
 
     # ---- data voor kanaalpagina's ----
     res["weekreeks"] = {"datum": df.date.dt.strftime("%Y-%m-%d").tolist(),

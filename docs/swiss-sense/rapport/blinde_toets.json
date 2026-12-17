@@ -1,0 +1,264 @@
+{
+ "bron": "data/demo/swiss_sense_waarheid.md",
+ "kanalen": {
+  "tv": {
+   "winkel": 2.2,
+   "online": 0.3,
+   "totaal": 2.5,
+   "aandeel_winkel": 0.88,
+   "besteding_totaal": 22320000.0,
+   "besteding_per_jaar": 5580835.050000001,
+   "bijdrage_winkel_per_jaar": 12277837.110000003,
+   "bijdrage_online_per_jaar": 1674250.5150000001
+  },
+  "radio": {
+   "winkel": 1.53,
+   "online": 0.27,
+   "totaal": 1.8,
+   "aandeel_winkel": 0.85,
+   "besteding_totaal": 5100000.0,
+   "besteding_per_jaar": 1275619.44,
+   "bijdrage_winkel_per_jaar": 1951697.7432,
+   "bijdrage_online_per_jaar": 344417.2488
+  },
+  "online_video": {
+   "winkel": 1.2,
+   "online": 0.3,
+   "totaal": 1.5,
+   "aandeel_winkel": 0.8,
+   "besteding_totaal": 4460000.0,
+   "besteding_per_jaar": 1116167.0125,
+   "bijdrage_winkel_per_jaar": 1339400.4149999998,
+   "bijdrage_online_per_jaar": 334850.10374999995
+  },
+  "meta": {
+   "winkel": 1.54,
+   "online": 0.66,
+   "totaal": 2.2,
+   "aandeel_winkel": 0.7,
+   "besteding_totaal": 7610000.0,
+   "besteding_per_jaar": 1902333.4243181816,
+   "bijdrage_winkel_per_jaar": 2929593.47345,
+   "bijdrage_online_per_jaar": 1255540.06005
+  },
+  "tiktok": {
+   "winkel": 0.48,
+   "online": 0.32,
+   "totaal": 0.8,
+   "aandeel_winkel": 0.6,
+   "besteding_totaal": 890000.0,
+   "besteding_per_jaar": 222313.4775,
+   "bijdrage_winkel_per_jaar": 106710.4692,
+   "bijdrage_online_per_jaar": 71140.3128
+  },
+  "search_brand": {
+   "winkel": 0.45,
+   "online": 0.15,
+   "totaal": 0.6,
+   "aandeel_winkel": 0.75,
+   "besteding_totaal": 1910000.0,
+   "besteding_per_jaar": 478357.2875,
+   "bijdrage_winkel_per_jaar": 215260.77937499998,
+   "bijdrage_online_per_jaar": 71753.593125
+  },
+  "search_generic": {
+   "winkel": 1.82,
+   "online": 0.98,
+   "totaal": 2.8,
+   "aandeel_winkel": 0.65,
+   "besteding_totaal": 5100000.0,
+   "besteding_per_jaar": 1275619.45,
+   "bijdrage_winkel_per_jaar": 2321627.399,
+   "bijdrage_online_per_jaar": 1250107.061
+  },
+  "shopping_pmax": {
+   "winkel": 1.05,
+   "online": 1.95,
+   "totaal": 3.0,
+   "aandeel_winkel": 0.35,
+   "besteding_totaal": 5100000.0,
+   "besteding_per_jaar": 1275619.4625,
+   "bijdrage_winkel_per_jaar": 1339400.435625,
+   "bijdrage_online_per_jaar": 2487457.951875
+  },
+  "display": {
+   "winkel": 0.6,
+   "online": 0.4,
+   "totaal": 1.0,
+   "aandeel_winkel": 0.6,
+   "besteding_totaal": 3190000.0,
+   "besteding_per_jaar": 797262.1475,
+   "bijdrage_winkel_per_jaar": 478357.28849999997,
+   "bijdrage_online_per_jaar": 318904.859
+  },
+  "affiliate": {
+   "winkel": 0.04,
+   "online": 0.36,
+   "totaal": 0.4,
+   "aandeel_winkel": 0.1,
+   "besteding_totaal": 970000.0,
+   "besteding_per_jaar": 242728.70500000002,
+   "bijdrage_winkel_per_jaar": 9709.148200000001,
+   "bijdrage_online_per_jaar": 87382.33380000001
+  },
+  "folders": {
+   "winkel": 1.8,
+   "online": 0.2,
+   "totaal": 2.0,
+   "aandeel_winkel": 0.9,
+   "besteding_totaal": 5100000.0,
+   "besteding_per_jaar": 1255525.6275,
+   "bijdrage_winkel_per_jaar": 2259946.1295,
+   "bijdrage_online_per_jaar": 251105.1255
+  },
+  "pr_influencers": {
+   "winkel": 1.05,
+   "online": 0.45,
+   "totaal": 1.5,
+   "aandeel_winkel": 0.7,
+   "besteding_totaal": 1280000.0,
+   "besteding_per_jaar": 318904.86,
+   "bijdrage_winkel_per_jaar": 334850.103,
+   "bijdrage_online_per_jaar": 143507.187
+  },
+  "kameo_media": {
+   "winkel": 0.18,
+   "online": 0.12,
+   "totaal": 0.3,
+   "aandeel_winkel": 0.6,
+   "besteding_totaal": 890000.0,
+   "besteding_per_jaar": 222313.485,
+   "bijdrage_winkel_per_jaar": 40016.427299999996,
+   "bijdrage_online_per_jaar": 26677.618199999997
+  }
+ },
+ "groepen": {
+  "online": {
+   "winkel": 9482530.072425,
+   "online": 6480864.073075,
+   "totaal": 15963394.1455,
+   "aandeel_winkel": 0.5940171611372559,
+   "roas_winkel_excl_email": 1.2467448945214459,
+   "roas_online_excl_email": 0.8257706527676706,
+   "roas_totaal_excl_email": 2.0725155472891164
+  },
+  "offline": {
+   "winkel": 16489480.982700003,
+   "online": 2269772.8893,
+   "totaal": 18759253.872,
+   "aandeel_winkel": 0.8790051616771468,
+   "roas_totaal": 2.312536963882666
+  },
+  "email": {
+   "winkel": 592574.0613499992,
+   "online": 592678.9194
+  }
+ },
+ "media_aandeel_winkel": 0.159,
+ "media_aandeel_online": 0.256,
+ "budget": {
+  "huidige_echte_bijdrage_52w": 32399566.55344715,
+  "scenarios": [
+   {
+    "budgetfactor": 0.9,
+    "vangrail": 0.1,
+    "model_med": -4529772.884035092,
+    "model_p05": -5648599.762313424,
+    "model_p95": -3554833.278464864,
+    "echt": -2663829.7152874917
+   },
+   {
+    "budgetfactor": 0.9,
+    "vangrail": 0.25,
+    "model_med": -1786837.1051338539,
+    "model_p05": -4389638.941490743,
+    "model_p95": 817279.0157594793,
+    "echt": -3068951.65388624
+   },
+   {
+    "budgetfactor": 0.9,
+    "vangrail": 0.5,
+    "model_med": -210677.5810526088,
+    "model_p05": -5103700.380284351,
+    "model_p95": 4461905.810789325,
+    "echt": -4326235.704908274
+   },
+   {
+    "budgetfactor": 0.9,
+    "vangrail": null,
+    "model_med": 389736.7670259215,
+    "model_p05": -5586659.755615436,
+    "model_p95": 6918767.50542618,
+    "echt": -4446799.837094288
+   },
+   {
+    "budgetfactor": 1.0,
+    "vangrail": 0.1,
+    "model_med": 1033148.979113359,
+    "model_p05": -31626.27495629042,
+    "model_p95": 2153067.7106285845,
+    "echt": -443545.57364659756
+   },
+   {
+    "budgetfactor": 1.0,
+    "vangrail": 0.25,
+    "model_med": 2251911.3505453654,
+    "model_p05": -135921.65097460896,
+    "model_p95": 4666198.7210667785,
+    "echt": -883579.5290239081
+   },
+   {
+    "budgetfactor": 1.0,
+    "vangrail": 0.5,
+    "model_med": 3653145.4206476137,
+    "model_p05": -905122.0503361608,
+    "model_p95": 8295181.453748087,
+    "echt": -1771442.2020939738
+   },
+   {
+    "budgetfactor": 1.0,
+    "vangrail": null,
+    "model_med": 4707288.33926364,
+    "model_p05": -2119065.830326643,
+    "model_p95": 12033506.92802507,
+    "echt": -2775944.075461082
+   },
+   {
+    "budgetfactor": 1.1,
+    "vangrail": 0.1,
+    "model_med": 4247958.365058087,
+    "model_p05": 3372966.491658478,
+    "model_p95": 5298456.499066251,
+    "echt": 2531442.9037514925
+   },
+   {
+    "budgetfactor": 1.1,
+    "vangrail": 0.25,
+    "model_med": 5820786.34797167,
+    "model_p05": 3877991.047382315,
+    "model_p95": 7963261.629633845,
+    "echt": 2473672.926501721
+   },
+   {
+    "budgetfactor": 1.1,
+    "vangrail": 0.5,
+    "model_med": 7411208.966676056,
+    "model_p05": 3523507.1529419627,
+    "model_p95": 11435698.2473449,
+    "echt": 1511902.7373136282
+   },
+   {
+    "budgetfactor": 1.1,
+    "vangrail": null,
+    "model_med": 8759858.018302958,
+    "model_p05": 1654234.9837533357,
+    "model_p95": 16248359.700723618,
+    "echt": -444650.5190690309
+   }
+  ],
+  "naar_rato": {
+   "0.9": -2663829.7152874917,
+   "1.1": 2531442.9037514925
+  }
+ }
+}
