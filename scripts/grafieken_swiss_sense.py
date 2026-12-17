@@ -52,6 +52,12 @@ K = A["kanaal"]
 PAID = [c for c in A["kanalen"] if c != "email_sends"]
 
 
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+import matplotlib.patheffects as pe  # noqa: E402
+import textwrap  # noqa: E402
+
+
 def eur(x, _=None, d=0):
     a = abs(x)
     if a >= 1e6:
@@ -71,7 +77,36 @@ def kleur(c):
     return OFF if c in A["offline"] else RED
 
 
-def save(fig, naam):
+# --- legenda-onderdelen ---------------------------------------------------------------------
+def h_punt(label, kl=INK):
+    return Line2D([], [], marker="o", ls="", color=kl, mec="white", ms=6, label=label)
+
+
+def h_openpunt(label, kl=INK):
+    return Line2D([], [], marker="o", ls="", color="white", mec=kl, mew=1.6, ms=6, label=label)
+
+
+def h_lijn(label, kl=INK, lw=1.6, ls="-", alpha=1.0):
+    return Line2D([], [], color=kl, lw=lw, ls=ls, alpha=alpha, label=label)
+
+
+def h_vlak(label, kl, alpha=1.0):
+    return Patch(color=kl, alpha=alpha, lw=0, label=label)
+
+
+H_ON, H_OFF = h_vlak("online activiteit", RED), h_vlak("offline media", OFF)
+H_EEN = h_lijn("€ 1 terug (break-even op omzet)", INK, 0.9, ":")
+
+
+def save(fig, naam, uitleg=None):
+    """Sla op; zet eventueel een korte definitie in grijs onder de hele figuur."""
+    if uitleg:
+        fig.canvas.draw()
+        bb = fig.get_tightbbox(fig.canvas.get_renderer())
+        x, y = bb.x0 / fig.get_figwidth(), bb.y0 / fig.get_figheight()
+        breedte = int(118 * fig.get_figwidth() / 6.8)
+        fig.text(x, y - 0.012, "\n".join(textwrap.fill(r, breedte) for r in uitleg.split("\n")),
+                 fontsize=7, color=MUTED, va="top", ha="left", linespacing=1.35)
     fig.savefig(FIG / f"{naam}.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
@@ -91,20 +126,23 @@ def omzet_per_jaar():
     d = d[d.j >= 2023]
     fig, ax = plt.subplots(figsize=(6.6, 2.8))
     x = np.arange(len(d))
-    ax.bar(x, d.omzet_winkel / 1e6, color=WINKEL, width=0.55, label="Winkel")
+    ax.bar(x, d.omzet_winkel / 1e6, color=WINKEL, width=0.55, label="winkelomzet")
     ax.bar(x, d.omzet_online / 1e6, bottom=d.omzet_winkel / 1e6, color=ONLINE, width=0.55,
-           label="Online", edgecolor="white", linewidth=1.5)
+           label="online omzet", edgecolor="white", linewidth=1.5)
     for i, r in enumerate(d.itertuples()):
         tot = (r.omzet_winkel + r.omzet_online) / 1e6
         ax.text(i, tot + 3, f"€ {num(tot, 0)} mln", ha="center", fontsize=8, fontweight=700)
         ax.text(i, r.omzet_winkel / 2e6, f"{r.omzet_winkel / (r.omzet_winkel + r.omzet_online):.0%}".replace(".", ","),
                 ha="center", color="white", fontsize=8, fontweight=700)
     ax.set_xticks(x, d.j.astype(str))
-    ax.set_ylabel("omzet (€ mln)")
+    ax.set_xlabel("jaar")
+    ax.set_ylabel("omzet per jaar (€ mln)")
     ax.set_ylim(0, d[["omzet_winkel", "omzet_online"]].sum(axis=1).max() / 1e6 * 1.15)
     ax.grid(axis="x", visible=False)
     ax.legend(loc="upper left", ncol=2, bbox_to_anchor=(0, 1.12))
-    save(fig, "f01_omzet_per_jaar")
+    save(fig, "f01_omzet_per_jaar",
+         "Percentage in de balk = deel van de jaaromzet dat in de winkels wordt verkocht. "
+         "Bedrag boven de balk = totale omzet (winkel + online).")
 
 
 # 2. mediamix: besteding per kanaal per jaar -------------------------------------------
@@ -120,13 +158,15 @@ def mediamix():
         ax.text(v / 1e6 + 0.06, yi, eur(v) + ("  (niet als oorzaak in model)" if uit else ""),
                 va="center", fontsize=7.5, color=MUTED if uit else INK)
     ax.set_yticks(y, [L[c] for c in rows])
-    ax.set_xlabel("gemiddelde besteding per jaar (€ mln)")
+    ax.set_ylabel("kanaal")
+    ax.set_xlabel("gemiddelde besteding per jaar, 2023–2026 (€ mln)")
     ax.grid(axis="y", visible=False)
     ax.set_xlim(0, max(vals) / 1e6 * 1.35)
-    from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(color=RED, label="online activiteiten"), Patch(color=OFF, label="offline media")],
+    ax.legend(handles=[H_ON, H_OFF, h_vlak("lichter: niet als oorzaak in het model", RED, 0.35)],
               loc="lower right")
-    save(fig, "f02_mediamix")
+    save(fig, "f02_mediamix",
+         "Besteding = mediabudget per jaar. Merkzoeken en affiliate staan lichter: hun besteding volgt de vraag "
+         "(wie al wil kopen, klikt erop), dus ze zitten niet als oorzaak in het model.")
 
 
 # 3. besteding door de tijd, kleine veelvouden ------------------------------------------
@@ -144,9 +184,12 @@ def besteding_tijd():
         fmt_tijd(ax)
     for ax in axs.flat[len(cs):]:
         ax.axis("off")
-    fig.text(0.0, 1.0, "Besteding per week (€ duizend)", fontsize=8, color=MUTED)
+    fig.legend(handles=[H_ON, H_OFF], loc="lower right", bbox_to_anchor=(0.98, 0.06), fontsize=8)
+    fig.supxlabel("week", fontsize=8, color=MUTED)
+    fig.supylabel("besteding per week (€ duizend)", fontsize=8, color=MUTED)
     fig.tight_layout(h_pad=0.8)
-    save(fig, "f03_besteding_tijd")
+    save(fig, "f03_besteding_tijd",
+         "Elk paneel heeft een eigen schaal op de y-as: vergelijk de vorm (wanneer en hoe vaak), niet de hoogte.")
 
 
 # 4. fit ---------------------------------------------------------------------------------
@@ -156,12 +199,15 @@ def fit(naam, kleur_):
     fig, ax = plt.subplots(figsize=(6.8, 2.6))
     ax.fill_between(d, np.array(f["p05"]) / 1e6, np.array(f["p95"]) / 1e6, color=kleur_, alpha=BAND_ALPHA,
                     linewidth=0, label="90%-band van het model")
-    ax.plot(d, np.array(f["model"]) / 1e6, color=kleur_, lw=1.6, label="model")
-    ax.plot(d, np.array(f["werkelijk"]) / 1e6, color=INK, lw=0.9, ls=(0, (2, 1.5)), label="werkelijk")
-    ax.set_ylabel("omzet per week (€ mln)")
+    ax.plot(d, np.array(f["model"]) / 1e6, color=kleur_, lw=1.6, label="model (middenschatting)")
+    ax.plot(d, np.array(f["werkelijk"]) / 1e6, color=INK, lw=0.9, ls=(0, (2, 1.5)), label="werkelijke omzet")
+    ax.set_xlabel("week")
+    ax.set_ylabel(f"{'winkel' if naam == 'winkel' else 'online '}omzet per week (€ mln)")
     fmt_tijd(ax)
     ax.legend(ncol=3, loc="upper left", bbox_to_anchor=(0, 1.15))
-    save(fig, f"f04_fit_{naam}")
+    save(fig, f"f04_fit_{naam}",
+         "90%-band = volgens het model ligt de werkelijke omzet van een week met 90% zekerheid hierbinnen. "
+         "Hoe dichter de stippellijn bij de gekleurde lijn ligt, hoe beter het model de omzet verklaart.")
 
 
 # 5. decompositie ------------------------------------------------------------------------
@@ -172,11 +218,14 @@ def decompositie(naam):
     fig, ax = plt.subplots(figsize=(6.8, 2.9))
     ax.stackplot(d, b, off, on, colors=[BASIS, OFF, RED], linewidth=0,
                  labels=["basis (zonder media)", "offline media", "online activiteiten"])
-    ax.plot(d, np.array(dd["werkelijk"]) / 1e6, color=INK, lw=0.7, ls=(0, (2, 1.5)), label="werkelijk")
-    ax.set_ylabel("omzet per week (€ mln)")
+    ax.plot(d, np.array(dd["werkelijk"]) / 1e6, color=INK, lw=0.7, ls=(0, (2, 1.5)), label="werkelijke omzet")
+    ax.set_xlabel("week")
+    ax.set_ylabel(f"{'winkel' if naam == 'winkel' else 'online '}omzet per week (€ mln)")
     fmt_tijd(ax)
     ax.legend(ncol=4, loc="upper left", bbox_to_anchor=(0, 1.16))
-    save(fig, f"f05_decompositie_{naam}")
+    save(fig, f"f05_decompositie_{naam}",
+         "Basis = omzet die er ook zonder reclame was geweest (seizoen, winkels, acties, trend). De lagen zijn "
+         "gestapeld en tellen op tot de omzet volgens het model (middenschatting).")
 
 
 # 6. bijdrage per kanaal: winkel + online -----------------------------------------------
@@ -189,9 +238,8 @@ def bijdrage():
         tot = t["med"] / 1e6
         aw = K[c]["aandeel_winkel"]["med"]
         w, o = tot * aw, tot * (1 - aw)
-        ax.barh(yi, w, color=WINKEL, height=0.62, label="winkelomzet" if yi == 0 else None)
-        ax.barh(yi, o, left=w, color=ONLINE, height=0.62, edgecolor="white", linewidth=1.2,
-                label="online omzet" if yi == 0 else None)
+        ax.barh(yi, w, color=WINKEL, height=0.62)
+        ax.barh(yi, o, left=w, color=ONLINE, height=0.62, edgecolor="white", linewidth=1.2)
         hi = min(t["p95"] / 1e6, grens)
         ax.plot([t["p05"] / 1e6, hi], [yi, yi], color=INK, lw=0.9)
         ax.plot([t["p05"] / 1e6] * 2, [yi - 0.12, yi + 0.12], color=INK, lw=0.9)
@@ -202,11 +250,15 @@ def bijdrage():
             ax.text(hi + 0.25, yi, eur(t["med"]), va="center", fontsize=7.5)
     ax.set_xlim(0, grens * 1.32)
     ax.set_yticks(range(len(cs)), [L[c] for c in cs])
-    ax.set_xlabel("extra omzet per jaar door het kanaal (€ mln): middenschatting, verdeeld naar winkel en online;\n"
-                  "lijntje = 90%-interval van het totaal")
+    ax.set_ylabel("kanaal")
+    ax.set_xlabel("extra omzet per jaar door het kanaal (€ mln)")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right")
-    save(fig, "f06_bijdrage_kanaal")
+    ax.legend(handles=[h_vlak("in de winkel", WINKEL), h_vlak("online", ONLINE), h_lijn("90%-interval van het totaal", INK, 0.9)],
+              loc="lower right")
+    save(fig, "f06_bijdrage_kanaal",
+         "Extra omzet = omzet die er zonder dit kanaal niet was geweest (middenschatting, gemiddeld per jaar). "
+         "90%-interval: we zijn 90% zeker dat de echte waarde hierbinnen ligt. 'Bovengrens' = het interval loopt "
+         "verder dan de as.")
 
 
 # 7. ROAS met interval -------------------------------------------------------------------
@@ -227,12 +279,16 @@ def roas():
         ax.axvline(1, color=INK, lw=0.8, ls=":")
         ax.set_title(titel, fontsize=9)
         ax.set_xlim(0, grens * 1.45)
+        ax.set_xlabel("ROAS (€ omzet per € besteding)", fontsize=8)
         ax.grid(axis="y", visible=False)
     axs[0].set_yticks(range(len(cs)), [L[c] for c in cs])
-    fig.text(0.5, -0.02, "omzet per uitgegeven euro (punt = middenschatting, balk = 90%-interval; stippellijn = € 1 terug)",
-             ha="center", fontsize=8, color=MUTED)
+    axs[0].set_ylabel("kanaal")
     fig.tight_layout()
-    save(fig, "f07_roas")
+    fig.legend(handles=[h_punt("middenschatting"), h_lijn("90%-interval", MUTED, 2.2, alpha=0.6), H_EEN, H_ON, H_OFF],
+               loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7.5)
+    save(fig, "f07_roas",
+         "ROAS = omzet per uitgegeven euro. Links telt alleen de winkelomzet, rechts winkel + online samen. "
+         "Rechts van de stippellijn levert het kanaal meer omzet op dan het kost (omzet, geen marge).")
 
 
 # 8. deel van het effect dat in de winkel landt -------------------------------------------
@@ -247,10 +303,17 @@ def aandeel_winkel():
         ax.plot([r["p05"] * 100, r["p95"] * 100], [yi] * 2, color="white", lw=1.2)
         ax.text(2, yi, f"{r['med']:.0%}".replace(".", ","), va="center", color="white", fontsize=7.5, fontweight=700)
     ax.set_yticks(range(len(cs)), [L[c] for c in cs])
+    ax.set_ylabel("kanaal")
     ax.set_xlim(0, 100)
-    ax.set_xlabel("deel van het effect in de winkel (blauw) en online (oker), in %; witte lijn = 90%-interval")
+    ax.set_xlabel("deel van de extra omzet van het kanaal (%)")
     ax.grid(axis="y", visible=False)
-    save(fig, "f08_aandeel_winkel")
+    wit = Line2D([], [], color="white", lw=1.4, label="90%-interval (witte lijn)",
+                 path_effects=[pe.Stroke(linewidth=3.2, foreground=WINKEL), pe.Normal()])
+    ax.legend(handles=[h_vlak("in de winkel", WINKEL), h_vlak("online", ONLINE), wit],
+              loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
+    save(fig, "f08_aandeel_winkel",
+         "Per kanaal: welk deel van de extra omzet in de winkel wordt verkocht en welk deel online. "
+         "Het getal links is het deel in de winkel (middenschatting).")
 
 
 # 9. responscurves -----------------------------------------------------------------------
@@ -273,11 +336,16 @@ def curves():
         ax.tick_params(labelsize=7)
     for ax in axs.flat[n:]:
         ax.axis("off")
-    fig.text(0, -0.02, "x: besteding per week (€ duizend) · y: extra omzet per week (€ duizend) · doorgetrokken = "
-                       "winkel + online met 90%-band · gestippeld = alleen winkel · punt = huidige gemiddelde besteding",
-             fontsize=7.5, color=MUTED)
+    fig.supxlabel("besteding per week (€ duizend)", fontsize=8, color=MUTED)
+    fig.supylabel("extra omzet per week (€ duizend)", fontsize=8, color=MUTED)
     fig.tight_layout()
-    save(fig, "f09_responscurves")
+    fig.legend(handles=[h_lijn("winkel + online (rood = online, zwart = offline)", RED),
+                        h_vlak("90%-band", RED, BAND_ALPHA), h_lijn("alleen winkel", WINKEL, 1, "--"),
+                        h_punt("huidig gemiddeld weekbudget")],
+               loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.5)
+    save(fig, "f09_responscurves",
+         "Responscurve = hoeveel extra omzet per week het kanaal oplevert bij elk weekbudget. Hoe meer de curve "
+         "afvlakt, hoe minder de volgende euro oplevert (verzadiging). Elk paneel heeft een eigen schaal.")
 
 
 # 10. halfwaardetijd ---------------------------------------------------------------------
@@ -290,9 +358,14 @@ def halfwaarde():
         ax.plot(r["med"], yi, "o", color=kleur(c), ms=6, mec="white", mew=1.2)
         ax.text(r["p95"] + 0.1, yi, num(r["med"], 1) + " wk", va="center", fontsize=7.5)
     ax.set_yticks(range(len(cs)), [L[c] for c in cs])
-    ax.set_xlabel("halfwaardetijd: na hoeveel weken is de helft van het effect uitgewerkt (90%-interval)")
+    ax.set_ylabel("kanaal")
+    ax.set_xlabel("halfwaardetijd (weken)")
     ax.grid(axis="y", visible=False)
-    save(fig, "f10_halfwaarde")
+    ax.legend(handles=[h_punt("middenschatting"), h_lijn("90%-interval", MUTED, 2.2, alpha=0.6), H_ON, H_OFF],
+              loc="lower right", fontsize=7.5)
+    save(fig, "f10_halfwaarde",
+         "Halfwaardetijd = na hoeveel weken de helft van het effect van een reclameweek binnen is. "
+         "Kort = snel resultaat; lang = de reclame werkt nog weken door.")
 
 
 # 11. gemiddelde vs marginale ROAS --------------------------------------------------------
@@ -308,10 +381,15 @@ def mroas():
         ax.text(max(a, m) + 0.15, yi, f"{num(m, 1)} (extra euro) · {num(a, 1)} (gemiddeld)", va="center", fontsize=7)
     ax.axvline(1, color=INK, lw=0.8, ls=":")
     ax.set_yticks(range(len(cs)), [L[c] for c in cs])
-    ax.set_xlabel("omzet per euro: dicht = de vólgende euro (marginaal), open = gemiddeld over het laatste jaar")
+    ax.set_ylabel("kanaal")
+    ax.set_xlabel("€ omzet per € besteding (winkel + online, middenschatting)")
     ax.set_xlim(0, max(max(K[c]["roas_totaal_laatste_jaar"]["med"], K[c]["mroas_totaal"]["med"]) for c in cs) * 1.6)
     ax.grid(axis="y", visible=False)
-    save(fig, "f11_mroas")
+    ax.legend(handles=[h_punt("marginale ROAS: de vólgende euro"), h_openpunt("gemiddelde ROAS, laatste jaar"), H_EEN],
+              loc="lower right", fontsize=7.5)
+    save(fig, "f11_mroas",
+         "Marginale ROAS (mROAS) = wat de vólgende euro oplevert bij het huidige budget. Gemiddelde ROAS = wat elke "
+         "euro gemiddeld opleverde. Boven € 1 levert extra budget meer omzet op dan het kost (omzet, geen marge).")
 
 
 # 12. platform tegenover MMM --------------------------------------------------------------
@@ -331,11 +409,17 @@ def platform():
         else:
             ax.text(0.2, yi - 0.15, "MMM: niet als oorzaak gemodelleerd", va="center", fontsize=7.5, color=RED)
     ax.set_yticks(range(len(cs)), [L[c] for c in cs[::-1]])
-    ax.set_xlabel("omzet per euro: wat het platform zelf meldt (grijs) en wat het MMM schat, winkel + online (rood)")
+    ax.set_ylabel("kanaal")
+    ax.set_xlabel("ROAS (€ omzet per € besteding)")
     ax.grid(axis="y", visible=False)
     lo, hi = ax.get_ylim()
     ax.set_ylim(min(lo, hi) - 0.5, max(lo, hi)) if lo < hi else ax.set_ylim(lo + 0.5, hi)
-    save(fig, "f12_platform")
+    ax.legend(handles=[Line2D([], [], marker="s", ls="", color=MUTED, ms=6, label="wat het platform zelf meldt"),
+                       h_punt("MMM, middenschatting", RED), h_lijn("MMM, 90%-interval", RED, 2, alpha=0.45)],
+              loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7.5)
+    save(fig, "f12_platform",
+         "Platform-ROAS = wat Google of Meta zelf rapporteert: alleen online verkopen die het platform kan volgen. "
+         "MMM-ROAS = winkel + online, inclusief verkopen die het platform niet ziet.")
 
 
 # 13. budgetladder ------------------------------------------------------------------------
@@ -353,16 +437,19 @@ def ladder():
         if tf != 1.0:
             nr = A["budget"]["naar_rato"][str(tf)]
             ax.axhline(nr["med"] / 1e6, color=MUTED, lw=1, ls="--")
-            ax.text(-0.45, nr["med"] / 1e6 - 0.25, "naar rato", fontsize=7, color=MUTED, ha="left", va="top")
         ax.axhline(0, color=INK, lw=0.8)
         ax.set_xticks(range(len(ss)), [labels[s["vangrail"]] for s in ss])
         ax.set_title({0.9: "Budget −10%", 1.0: "Zelfde budget", 1.1: "Budget +10%"}[tf], fontsize=9)
+        ax.set_xlabel("vangrail per kanaal", fontsize=8)
         ax.grid(axis="x", visible=False)
     axs[0].set_ylabel("extra omzet per jaar t.o.v. nu (€ mln)")
-    fig.text(0.5, -0.03, "vangrail = hoeveel elk kanaal maximaal mag veranderen · lijntje = 90%-interval",
-             ha="center", fontsize=7.5, color=MUTED)
     fig.tight_layout()
-    save(fig, "f13_budgetladder")
+    fig.legend(handles=[h_vlak("extra omzet, middenschatting (rood = zelfde budget)", "#B9B3AB"),
+                        h_lijn("90%-interval", INK, 1), h_lijn("naar rato: alle kanalen evenveel omhoog/omlaag", MUTED, 1, "--")],
+               loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.5)
+    save(fig, "f13_budgetladder",
+         "Vangrail = hoeveel elk kanaal maximaal mag veranderen ten opzichte van nu; 0–2× = elk kanaal tussen nul "
+         "en het dubbele. Extra omzet = verschil met de huidige verdeling.")
 
 
 # 14. huidige vs aanbevolen verdeling -----------------------------------------------------
@@ -387,9 +474,13 @@ def allocatie():
     lim = max(abs((s["besteding"][c] - cur[c]) / 1e3) for c in cs) * 1.9
     ax.set_xlim(-lim, lim)
     ax.set_yticks(range(len(cs)), [L[c] for c in cs])
-    ax.set_xlabel(f"verandering in besteding per jaar (€ duizend), zelfde totaalbudget, max. ±{g:.0%} per kanaal")
+    ax.set_ylabel("kanaal")
+    ax.set_xlabel("verandering in besteding per jaar (€ duizend)")
     ax.grid(axis="y", visible=False)
-    save(fig, "f14_allocatie")
+    ax.legend(handles=[h_vlak("meer budget", RED), h_vlak("minder budget", "#B9B3AB")], loc="lower right")
+    save(fig, "f14_allocatie",
+         f"Aanbevolen verschuiving bij hetzelfde totaalbudget, met maximaal ±{g:.0%} per kanaal. Percentage = "
+         "verandering ten opzichte van de huidige besteding van dat kanaal.")
 
 
 # 15. controles en seizoen ----------------------------------------------------------------
@@ -405,9 +496,12 @@ def seizoen():
     ax.axhline(0, color=INK, lw=0.6)
     ax.set_xticks([1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335],
                   ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"])
+    ax.set_xlabel("maand (seizoenspatroon van 2025)")
     ax.set_ylabel("t.o.v. jaargemiddelde (€ duizend/week)")
     ax.legend(loc="upper right")
-    save(fig, "f15_seizoen")
+    save(fig, "f15_seizoen",
+         "Seizoenspatroon zoals het model het schat: hoeveel de omzet per week boven (positief) of onder (negatief) "
+         "het jaargemiddelde ligt, los van media en acties.")
 
 
 def trends():
@@ -432,9 +526,12 @@ def trends():
                     xytext=(0, 7), ha="center", fontsize=7, color=INK,
                     bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     fmt_tijd(ax)
+    ax.set_xlabel("maand")
     ax.set_ylabel("index (gemiddelde = 100)")
     ax.legend(loc="upper left", ncol=2, bbox_to_anchor=(0, 1.18))
-    save(fig, "f00_trends")
+    save(fig, "f00_trends",
+         "Index 100 = het gemiddelde over de hele periode; 150 = anderhalf keer zo hoog. De zoekinteresse is echte "
+         "Google Trends-data; de omzet is synthetisch en daarop afgestemd.")
 
 
 def controls():
@@ -455,9 +552,14 @@ def controls():
         ax.plot(r["med"] / 1e3, yi, "o", color=col, ms=6, mec="white")
     ax.axvline(0, color=INK, lw=0.8)
     ax.set_yticks(range(len(cs)), [lab.get(k, k) for k in cs])
-    ax.set_xlabel("effect op de winkelomzet per week (€ duizend), 90%-interval")
+    ax.set_ylabel("factor")
+    ax.set_xlabel("effect op de winkelomzet per week (€ duizend)")
     ax.grid(axis="y", visible=False)
-    save(fig, "f16_controls")
+    ax.legend(handles=[h_punt("middenschatting", WINKEL), h_lijn("90%-interval", WINKEL, 2.2, alpha=0.45)],
+              loc="lower right", fontsize=7.5)
+    save(fig, "f16_controls",
+         "Effect = hoeveel de winkelomzet per week verandert als de factor één gebruikelijke schommeling hoger is "
+         "(+1 sd = één standaardafwijking), of in een week met die eigenschap. Rechts van 0 = meer omzet.")
 
 
 def cv():
@@ -469,18 +571,22 @@ def cv():
         return
     fig, ax = plt.subplots(figsize=(6.8, 2.6))
     f = A["fit"]["winkel"]["reeks"]
-    ax.plot(datum(f["datum"]), np.array(f["werkelijk"]) / 1e6, color=INK, lw=0.8, label="werkelijk")
+    ax.plot(datum(f["datum"]), np.array(f["werkelijk"]) / 1e6, color=INK, lw=0.8, label="werkelijke omzet")
     for i, fo in enumerate(folds):
         fc = fo["forecast"]
         ax.fill_between(datum(fc["date"]), np.array(fc["p05"]) / 1e6, np.array(fc["p95"]) / 1e6,
-                        color=RED, alpha=0.18, linewidth=0)
+                        color=RED, alpha=0.18, linewidth=0, label="90%-band voorspelling" if i == 0 else None)
         ax.plot(datum(fc["date"]), np.array(fc["mean"]) / 1e6, color=RED, lw=1.6,
-                label="voorspelling (niet gezien)" if i == 0 else None)
-        ax.axvline(datum([fc["date"][0]])[0], color=MUTED, lw=0.6, ls=":")
+                label="voorspelling (weken niet gezien)" if i == 0 else None)
+        ax.axvline(datum([fc["date"][0]])[0], color=MUTED, lw=0.6, ls=":",
+                   label="start van een voorspelronde" if i == 0 else None)
     fmt_tijd(ax)
+    ax.set_xlabel("week")
     ax.set_ylabel("winkelomzet per week (€ mln)")
-    ax.legend(loc="upper left", ncol=2, bbox_to_anchor=(0, 1.15))
-    save(fig, "f17_cv")
+    ax.legend(loc="upper left", ncol=2, bbox_to_anchor=(0, 1.22), fontsize=7.5)
+    save(fig, "f17_cv",
+         "Cross-validatie: het model kreeg alleen de weken vóór een stippellijn te zien en moest de 13 weken erna "
+         "voorspellen. Hoe dichter de rode lijn bij de zwarte, hoe beter het model weken voorspelt die het niet kent.")
 
 
 # kanaalpagina's ---------------------------------------------------------------------------
@@ -489,22 +595,28 @@ def kanaalpaginas():
     d = datum(w["datum"])
     lmax = A["l_max"]
     for c in A["kanalen"]:
-        fig = plt.figure(figsize=(6.8, 5.9))
-        gs = fig.add_gridspec(3, 2, height_ratios=[1, 1.15, 1.15], hspace=0.75, wspace=0.28)
+        email = c == "email_sends"
+        kl = kleur(c)
+        fig = plt.figure(figsize=(6.8, 6.6))
+        gs = fig.add_gridspec(3, 2, height_ratios=[1, 1.15, 1.15], hspace=0.95, wspace=0.32)
         ax1 = fig.add_subplot(gs[0, :])
-        ax1.fill_between(d, np.array(w[c]) / 1e3, color=kleur(c), linewidth=0, alpha=0.9)
-        ax1.set_title("Besteding per week" + (" (verzonden e-mails, duizend)" if c == "email_sends" else " (€ duizend)"),
-                      fontsize=8.5)
+        ax1.fill_between(d, np.array(w[c]) / 1e3, color=kl, linewidth=0, alpha=0.9)
+        ax1.set_title("Verzonden e-mails per week" if email else "Besteding per week", fontsize=8.5)
+        ax1.set_ylabel("e-mails (duizend)" if email else "€ duizend", fontsize=7.5)
+        ax1.set_xlabel("week", fontsize=7.5)
         fmt_tijd(ax1)
         # extra omzet per week
         ax2 = fig.add_subplot(gs[1, 0])
         bw = np.array(A["bijdrage_week"][c]["winkel"]) / 1e3
         bo = np.array(A["bijdrage_week"][c]["online"]) / 1e3
-        ax2.stackplot(d, bw, bo, colors=[WINKEL, ONLINE], linewidth=0, labels=["winkel", "online"])
-        ax2.set_title("Extra omzet per week (€ duizend)", fontsize=8.5)
+        ax2.stackplot(d, bw, bo, colors=[WINKEL, ONLINE], linewidth=0, labels=["in de winkel", "online"])
+        ax2.set_ylim(0, (bw + bo).max() * 1.35)
+        ax2.set_title("Extra omzet per week", fontsize=8.5)
+        ax2.set_ylabel("€ duizend", fontsize=7.5)
+        ax2.set_xlabel("week", fontsize=7.5)
         ax2.xaxis.set_major_locator(mdates.YearLocator())
         ax2.xaxis.set_major_formatter(mdates.DateFormatter("'%y"))
-        ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=7, ncol=2, handlelength=1.0, borderaxespad=0)
+        ax2.legend(loc="upper left", fontsize=6.5, ncol=2, handlelength=1.0, borderaxespad=0.2)
         # naijleffect: hoe het effect van één week reclame uitdooft
         ax4 = fig.add_subplot(gs[2, 0])
         aq = K[c]["alpha_winkel"]
@@ -513,42 +625,46 @@ def kanaalpaginas():
         def gew(a):
             v = a ** lag
             return 100 * v / v.sum()
-        ax4.bar(lag, gew(aq["med"]), color=kleur(c), width=0.7, alpha=0.9)
+        ax4.bar(lag, gew(aq["med"]), color=kl, width=0.7, alpha=0.9, label="middenschatting")
         lo, hi = np.minimum(gew(aq["p05"]), gew(aq["p95"])), np.maximum(gew(aq["p05"]), gew(aq["p95"]))
-        ax4.vlines(lag, lo, hi, color=INK, lw=0.9)
+        ax4.vlines(lag, lo, hi, color=INK, lw=0.9, label="90%-interval")
         hw = K[c]["halfwaarde_weken"]["med"]
-        ax4.set_title(f"Naijleffect: halfwaardetijd {num(hw, 1)} weken", fontsize=8.5)
+        ax4.set_title(f"Naijleffect (halfwaardetijd {num(hw, 1)} weken)", fontsize=8.5)
         ax4.set_xlabel("weken na de reclameweek (0 = zelfde week)", fontsize=7.5)
-        ax4.set_ylabel("% van het effect", fontsize=7.5)
+        ax4.set_ylabel("% van het totale effect", fontsize=7.5)
         ax4.set_xlim(-0.6, min(lmax, max(6, int(np.ceil(hw * 4)) + 1)) - 0.4)
+        ax4.set_ylim(0, max(hi.max(), 1) * 1.25)
         ax4.grid(axis="x", visible=False)
         ax4.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ax4.legend(loc="upper right", fontsize=6.5, handlelength=1.0, borderaxespad=0.2)
         ax3 = fig.add_subplot(gs[1, 1])
         ax5 = fig.add_subplot(gs[2, 1])
         if c in A["curves"]:
-            cv = A["curves"][c]
-            x = np.array(cv["week_besteding"])
-            g, p5, p95 = (np.array(cv[k]) for k in ("totaal_gem", "totaal_p05", "totaal_p95"))
-            ax3.fill_between(x / 1e3, p5 / 1e3, p95 / 1e3, color=kleur(c), alpha=BAND_ALPHA, linewidth=0)
-            ax3.plot(x / 1e3, g / 1e3, color=kleur(c), lw=1.6)
-            h = cv["huidig"]
-            ax3.plot(h / 1e3, np.interp(h, x, g) / 1e3, "o", color=INK, ms=5, mec="white")
-            ax3.annotate("nu", (h / 1e3, np.interp(h, x, g) / 1e3), textcoords="offset points", xytext=(-4, 6),
-                         ha="right", fontsize=7)
-            ax3.set_title("Responscurve (€ duizend per week)", fontsize=8.5)
+            cv_ = A["curves"][c]
+            x = np.array(cv_["week_besteding"])
+            g, p5, p95 = (np.array(cv_[k]) for k in ("totaal_gem", "totaal_p05", "totaal_p95"))
+            ax3.fill_between(x / 1e3, p5 / 1e3, p95 / 1e3, color=kl, alpha=BAND_ALPHA, linewidth=0, label="90%-band")
+            ax3.plot(x / 1e3, g / 1e3, color=kl, lw=1.6, label="middenschatting")
+            h = cv_["huidig"]
+            ax3.plot(h / 1e3, np.interp(h, x, g) / 1e3, "o", color=INK, ms=5, mec="white", label="huidig weekbudget")
+            ax3.set_title("Responscurve (winkel + online)", fontsize=8.5)
             ax3.set_xlabel("besteding per week (€ duizend)", fontsize=7.5)
+            ax3.set_ylabel("extra omzet/week (€ duizend)", fontsize=7.5)
+            ax3.set_ylim(0, p95.max() / 1e3 * 1.05)
+            ax3.legend(loc="lower right", fontsize=6.5, handlelength=1.2, borderaxespad=0.2)
             # verzadiging: wat levert de volgende euro op bij elk weekbudget?
             m, m5, m95 = (np.gradient(v, x) for v in (g, p5, p95))
-            ax5.fill_between(x / 1e3, np.minimum(m5, m95), np.maximum(m5, m95), color=kleur(c), alpha=BAND_ALPHA,
-                             linewidth=0)
-            ax5.plot(x / 1e3, m, color=kleur(c), lw=1.6)
+            ax5.fill_between(x / 1e3, np.minimum(m5, m95), np.maximum(m5, m95), color=kl, alpha=BAND_ALPHA,
+                             linewidth=0, label="90%-band")
+            ax5.plot(x / 1e3, m, color=kl, lw=1.6, label="middenschatting")
             mh = np.interp(h, x, m)
-            ax5.plot(h / 1e3, mh, "o", color=INK, ms=5, mec="white")
-            ax5.annotate(f"nu: € {num(mh, 2)}", (h / 1e3, mh), textcoords="offset points", xytext=(5, 5), fontsize=7)
-            ax5.axhline(1, color=INK, lw=0.8, ls=":")
+            ax5.plot(h / 1e3, mh, "o", color=INK, ms=5, mec="white", label=f"nu: € {num(mh, 2)}")
+            ax5.axhline(1, color=INK, lw=0.8, ls=":", label="€ 1 terug")
             ax5.set_ylim(0, max(np.max(m95[1:]), 1.2) * 1.08)
-            ax5.set_title("Verzadiging: opbrengst van de volgende euro", fontsize=8.5)
-            ax5.set_xlabel("besteding per week (€ duizend); stippellijn = € 1 terug", fontsize=7.5)
+            ax5.set_title("Verzadiging: wat levert de volgende euro op?", fontsize=8.5)
+            ax5.set_xlabel("besteding per week (€ duizend)", fontsize=7.5)
+            ax5.set_ylabel("€ omzet per extra €", fontsize=7.5)
+            ax5.legend(loc="upper right", fontsize=6.5, handlelength=1.2, borderaxespad=0.2)
         else:
             for ax in (ax3, ax5):
                 ax.axis("off")
@@ -556,7 +672,13 @@ def kanaalpaginas():
                      "Het effect staat links.", fontsize=8, color=MUTED)
         for ax in (ax1, ax2, ax3, ax4, ax5):
             ax.tick_params(labelsize=7)
-        save(fig, f"kanaal_{c}")
+        uitleg = ("Extra omzet = omzet die er zonder dit kanaal niet was geweest. Naijleffect = hoe het effect van één "
+                  "reclameweek over die week en de weken erna is verdeeld. 90%-band/-interval: we zijn 90% zeker dat "
+                  "de echte waarde hierbinnen ligt.")
+        if not email:
+            uitleg += (" Responscurve = extra omzet per week bij elk weekbudget. Verzadiging = wat de volgende euro "
+                       "oplevert; boven de stippellijn levert extra budget meer omzet op dan het kost.")
+        save(fig, f"kanaal_{c}", uitleg)
 
 
 def main():

@@ -159,3 +159,18 @@ table.profiel td:first-child { width: 48%; color: var(--ink-2); }
   .vel { width: 210mm; background: #fff; padding: 18mm 18mm 22mm; }
 }
 @media print { .vel { padding: 0; } }
+
+/* overzichtstabellen aan het begin */
+.nieuwe-pagina { break-before: page; page-break-before: always; height: 0; }
+table.overzicht { font-size: 7.3pt; width: 100%; }
+table.overzicht td, table.overzicht th { padding: 1.1mm 1.1mm; vertical-align: top; }
+table.overzicht th { font-size: 6.9pt; line-height: 1.2; }
+table.overzicht td:first-child { font-weight: 600; }
+.iv-in.blok { display: block; font-size: .82em; font-weight: 500; }
+table.overzicht { table-layout: fixed; max-width: 100%; }
+table.overzicht td, table.overzicht th { overflow-wrap: anywhere; hyphens: auto; }
+table.overzicht .iv-in { white-space: normal; }
+table.overzicht td:first-child, table.overzicht th:first-child { width: 17%; }
+table.overzicht th { white-space: normal !important; vertical-align: bottom; }
+.kanaalprofiel img { width: 86%; margin: 0 auto 1mm; }
+.kanaalprofiel table.profiel td { padding-top: 0.8mm; padding-bottom: 0.8mm; }

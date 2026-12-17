@@ -232,6 +232,88 @@ def inhoud(paginas: dict) -> str:
 # ------------------------------------------------------------------------------------------
 # hoofdstukken
 # ------------------------------------------------------------------------------------------
+def overzicht_kanalen() -> str:
+    """Twee overzichtstabellen: alle betaalde kanalen en alle kanalen zonder mediabudget."""
+    def ivr(q, f=dec, **kw):
+        return f"{f(q['med'], **kw)}<span class='iv-in blok'>{iv(q, f, **kw)}</span>"
+
+    def advies(c):
+        if c not in ADV["factor"]:
+            return "–"
+        f = ADV["factor"][c] - 1
+        return "gelijk" if abs(f) < 0.005 else ("+" if f > 0 else "") + pct(f)
+
+    P = A["platform"]
+    volg = sorted(BETAALD, key=lambda c: -K[c]["roas_totaal"]["med"])
+    rijen = []
+    for c in volg:
+        k = K[c]
+        plat = dec(P[c]["platform_roas"]) if c in P and P[c].get("platform_roas") else "–"
+        rijen.append([
+            f"{L(c)}<span class='iv-in blok'>{'offline' if c in OFFL else 'online'}</span>",
+            mlnk(k["besteding_per_jaar"], 2),
+            ivr(k["bijdrage_totaal_per_jaar"], mlnk, d=2),
+            pct(k["aandeel_winkel"]["med"]),
+            f"<b>{dec(k['roas_totaal']['med'])}</b><span class='iv-in blok'>{iv(k['roas_totaal'])}</span>",
+            dec(k["roas_winkel"]["med"]),
+            ivr(k["mroas_totaal"]),
+            plat,
+            dec(k["halfwaarde_weken"]["med"], 1),
+            breedte(k["roas_totaal"]),
+            advies(c),
+        ])
+    for naam, g, rk in (("Online samen (excl. e-mail)", G_ON, "roas_totaal_excl_email"), ("Offline samen", G_OFF, "roas_totaal")):
+        rijen.append([f"§{naam}", mlnk(g["besteding_per_jaar"], 2), ivr(g["totaal"], mlnk, d=2), pct(g["aandeel_winkel"]["med"]),
+                      ivr(g[rk]), dec(g["roas_winkel_excl_email"]["med"]) if "roas_winkel_excl_email" in g else "–",
+                      "–", "–", "–", breedte(g[rk]), "–"])
+    kop = ["Kanaal", "Besteding per jaar (€ mln)", "Extra omzet per jaar (€ mln)", "Deel in winkel", "ROAS totaal",
+           "ROAS winkel", "mROAS (volgende euro)", "Platform meldt", "Halfwaarde­tijd (wk)", "Zekerheid", "Advies"]
+    t1 = tabel(kop, rijen, set(range(1, 9)), "overzicht")
+
+    e = K["email_sends"]
+    per1000 = {q: e["bijdrage_totaal_per_jaar"][q] / e["besteding_per_jaar"] * 1000 for q in ("med", "p05", "p95")}
+    t2 = tabel(["Kanaal", "Volume per jaar", "Extra omzet per jaar (€ mln)", "Deel in winkel", "Omzet per 1.000 mails (€)",
+                "Halfwaarde­tijd (wk)", "Zekerheid"],
+               [[f"E-mail<span class='iv-in blok'>eigen kanaal, geen mediabudget</span>",
+                 f"{_nl(e['besteding_per_jaar'] / 1e6, 1)} mln mails", ivr(e["bijdrage_totaal_per_jaar"], mlnk, d=2),
+                 pct(e["aandeel_winkel"]["med"]), ivr(per1000, _nl, d=0), dec(e["halfwaarde_weken"]["med"], 1),
+                 breedte(e["bijdrage_totaal_per_jaar"])]],
+               {1, 2, 3, 4, 5}, "overzicht")
+    bj = [r for r in A["omzet"]["besteding_per_jaar_kanaal"] if r["j"] >= 2023]
+    t3 = tabel(["Kanaal", "Besteding per jaar (€ mln)", "Platform meldt (ROAS)", "Waarom niet als oorzaak in het model"],
+               [[L(c), mlnk(sum(r[c] for r in bj) / len(bj), 2), dec(P[c]["platform_roas"]), waarom]
+                for c, waarom in (("search_brand", "Wie op 'Swiss Sense' zoekt, wil al kopen. De besteding volgt de vraag "
+                                   "en wordt vooral door tv en andere reclame aangejaagd."),
+                                  ("affiliate", "Kosten zijn een percentage van de verkoop: ze stijgen mee met de omzet, "
+                                   "niet andersom."))],
+               {1, 2}, "overzicht")
+    return f"""
+<div class="nieuwe-pagina"></div>
+{h2("h1-overzicht", "Alle kanalen in één overzicht")}
+<p>De belangrijkste cijfers per kanaal op één plek, van hoogste naar laagste ROAS. Het kleine grijze getal onder een
+waarde is het 90%-interval: we zijn 90% zeker dat de echte waarde daartussen ligt. Uitleg per kanaal staat in
+hoofdstuk 11, de begrippen in bijlage G.</p>
+<h3>Betaalde kanalen</h3>
+{t1}
+<p class="klein"><b>Extra omzet</b> = omzet die er zonder het kanaal niet was geweest (winkel + online). <b>Deel in
+winkel</b> = welk deel daarvan in de winkel wordt verkocht. <b>ROAS</b> = omzet per uitgegeven euro. <b>mROAS</b> = wat
+de vólgende euro oplevert bij het huidige budget; boven 1 levert extra budget meer omzet op dan het kost (omzet, geen
+marge). <b>Platform meldt</b> = de ROAS die Google of Meta zelf rapporteert (alleen online verkopen die het platform
+ziet). <b>Halfwaardetijd</b> = na hoeveel weken de helft van het effect binnen is. <b>Zekerheid</b> = hoe breed het
+90%-interval van de ROAS is: vrij smal (bovengrens minder dan 2× de ondergrens), breed (2–4×) of zeer breed (meer dan 4×).
+<b>Advies</b> = aanbevolen eerste stap bij hetzelfde totaalbudget (hoofdstuk 9). De groepsregels zijn berekend over de
+kanalen samen, niet opgeteld.</p>
+<h3>Kanalen zonder mediabudget</h3>
+{t2}
+<p class="klein">E-mail kost geen mediabudget, dus een ROAS bestaat niet. In plaats daarvan staat er wat 1.000
+verzonden mails opleveren. De zekerheid is hier beoordeeld op de extra omzet.</p>
+<h3>Betaald, maar bewust niet als oorzaak in het model</h3>
+{t3}
+<p class="klein">Voor deze twee kanalen geeft het model geen ROAS. Hun hoge platformcijfers zijn vooral omzet die er
+toch was gekomen. Zie hoofdstuk 6 voor de onderbouwing.</p>
+"""
+
+
 def h_samenvatting() -> None:
     t, a, r = G_ON["winkel"], G_ON["aandeel_winkel"], G_ON["roas_totaal_excl_email"]
     rw, ro = G_ON["roas_winkel_excl_email"], G_ON["roas_online_excl_email"]
@@ -289,6 +371,7 @@ model {mln(up['extra_omzet']['med'], 2)} extra omzet op (90%-interval € {iv(up
 een tweede meting.</li>
 </ol></div>
 """
+    inhoud_ += overzicht_kanalen()
     hoofdstuk("h1", "1", "Samenvatting voor de directie", inhoud_, voorwie("dir", "mkt"))
 
 
