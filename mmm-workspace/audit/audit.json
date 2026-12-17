@@ -1,14 +1,14 @@
 {
-  "audited_at": "2026-12-17T07:26:46.084828",
+  "audited_at": "2026-12-17T09:17:24.901776",
   "data_path": "data/demo/swiss_sense_synthetisch.csv",
   "framework": "pymc-marketing",
   "checks": {
     "missing_columns": [],
     "non_numeric_columns": [],
     "unused_numeric_columns": [
+      "omzet",
       "omzet_slapen",
       "omzet_beddengoed",
-      "omzet_winkel",
       "omzet_online",
       "tv_grp",
       "radio_grp",
@@ -25,12 +25,16 @@
       "website_sessies",
       "afspraken",
       "winkelbezoek",
-      "affiliate_omzet"
+      "affiliate_omzet",
+      "meta_platform_omzet",
+      "google_search_brand_platform_omzet",
+      "google_search_generic_platform_omzet",
+      "google_shopping_platform_omzet"
     ],
     "dimensions": {
       "rows": 208,
       "periods": 208,
-      "columns": 48,
+      "columns": 52,
       "date_min": "2022-12-19",
       "date_max": "2026-12-07"
     },
@@ -48,7 +52,7 @@
       "n_duplicates": 0
     },
     "completeness": {
-      "omzet": {
+      "omzet_winkel": {
         "pct_missing": 0.0
       },
       "tv": {
@@ -143,18 +147,15 @@
     },
     "negative_spend": {},
     "target_distribution": {
-      "min": 2512290.0,
-      "max": 6640848.0,
-      "mean": 3846387.230769231,
-      "std": 672127.7211045334,
-      "cv": 0.1747,
-      "skewness": 0.947,
+      "min": 1999805.0,
+      "max": 5225022.0,
+      "mean": 3167604.8701923075,
+      "std": 565177.5867184032,
+      "cv": 0.1784,
+      "skewness": 0.648,
       "n_zero": 0,
       "n_negative": 0,
-      "outlier_dates": [
-        "2024-11-25",
-        "2025-11-24"
-      ]
+      "outlier_dates": []
     },
     "structural_break": {
       "break_detected": false,
@@ -188,20 +189,20 @@
       }
     ],
     "vif": {
-      "tv": 3.67,
-      "radio": 2.66,
-      "online_video": 1.82,
-      "meta": 1.81,
-      "tiktok": 1.62,
-      "search_brand": 4.1,
+      "tv": 3.68,
+      "radio": 2.64,
+      "online_video": 1.81,
+      "meta": 1.84,
+      "tiktok": 1.63,
+      "search_brand": 4.15,
       "search_generic": 2.17,
       "shopping_pmax": 2.38,
-      "display": 1.22,
-      "affiliate": 3.11,
+      "display": 1.23,
+      "affiliate": 3.69,
       "folders": 3.0,
       "pr_influencers": 1.09,
-      "kameo_media": 2.14,
-      "email_sends": 1.56
+      "kameo_media": 2.1,
+      "email_sends": 1.63
     },
     "parameter_budget": {
       "n_observations": 208,
@@ -210,78 +211,78 @@
     },
     "target_channel_correlations": {
       "tv": {
-        "r_lag0": 0.48,
+        "r_lag0": 0.497,
         "best_lag": 1,
-        "r_best": 0.596
+        "r_best": 0.601
       },
       "radio": {
-        "r_lag0": 0.344,
+        "r_lag0": 0.332,
         "best_lag": 1,
-        "r_best": 0.477
+        "r_best": 0.482
       },
       "online_video": {
-        "r_lag0": 0.295,
-        "best_lag": 0,
-        "r_best": 0.295
+        "r_lag0": 0.288,
+        "best_lag": 1,
+        "r_best": 0.321
       },
       "meta": {
-        "r_lag0": 0.452,
+        "r_lag0": 0.385,
         "best_lag": 0,
-        "r_best": 0.452
+        "r_best": 0.385
       },
       "tiktok": {
-        "r_lag0": 0.391,
+        "r_lag0": 0.386,
         "best_lag": 0,
-        "r_best": 0.391
+        "r_best": 0.386
       },
       "search_brand": {
-        "r_lag0": 0.793,
+        "r_lag0": 0.799,
         "best_lag": 0,
-        "r_best": 0.793
+        "r_best": 0.799
       },
       "search_generic": {
-        "r_lag0": 0.402,
+        "r_lag0": 0.369,
         "best_lag": 0,
-        "r_best": 0.402
+        "r_best": 0.369
       },
       "shopping_pmax": {
-        "r_lag0": 0.287,
+        "r_lag0": 0.271,
         "best_lag": 0,
-        "r_best": 0.287
+        "r_best": 0.271
       },
       "display": {
-        "r_lag0": 0.284,
+        "r_lag0": 0.207,
         "best_lag": 0,
-        "r_best": 0.284
+        "r_best": 0.207
       },
       "affiliate": {
-        "r_lag0": 0.871,
+        "r_lag0": 0.736,
         "best_lag": 0,
-        "r_best": 0.871
+        "r_best": 0.736
       },
       "folders": {
-        "r_lag0": 0.728,
+        "r_lag0": 0.753,
         "best_lag": 0,
-        "r_best": 0.728
+        "r_best": 0.753
       },
       "pr_influencers": {
-        "r_lag0": -0.01,
-        "best_lag": 7,
-        "r_best": 0.132
+        "r_lag0": -0.025,
+        "best_lag": 6,
+        "r_best": 0.182
       },
       "kameo_media": {
-        "r_lag0": 0.105,
-        "best_lag": 1,
-        "r_best": 0.116
+        "r_lag0": 0.127,
+        "best_lag": 0,
+        "r_best": 0.127
       },
       "email_sends": {
-        "r_lag0": 0.495,
+        "r_lag0": 0.473,
         "best_lag": 0,
-        "r_best": 0.495
+        "r_best": 0.473
       }
     },
     "seasonality": {
-      "seasonal_strength": 0.828
+      "seasonal_strength": 0.906
     },
     "cost_per_exposure_unit": {},
     "confounder_coverage": {
@@ -296,25 +297,32 @@
         "other",
         "pricing"
       ]
+    },
+    "experiments": {
+      "n": 1,
+      "n_usable_as_constraint": 1,
+      "channels_covered": [
+        "meta"
+      ]
     }
   },
   "warnings": [
-    "20 numeric columns in the file are not in the spec: ['omzet_slapen', 'omzet_beddengoed', 'omzet_winkel', 'omzet_online', 'tv_grp', 'radio_grp', 'online_video_impressies', 'meta_impressies'].... Confirm none of them is a driver you meant to include \u2014 an omitted driver is attributed to whatever correlates with it, usually media.",
+    "24 numeric columns in the file are not in the spec: ['omzet', 'omzet_slapen', 'omzet_beddengoed', 'omzet_online', 'tv_grp', 'radio_grp', 'online_video_impressies', 'meta_impressies'].... Confirm none of them is a driver you meant to include \u2014 an omitted driver is attributed to whatever correlates with it, usually media.",
     "'tv' has no spend in 59% of periods. A bursty channel is informative (on/off contrast identifies the effect) but its saturation curve is only pinned down over the range it actually ran.",
     "'radio' has no spend in 60% of periods. A bursty channel is informative (on/off contrast identifies the effect) but its saturation curve is only pinned down over the range it actually ran.",
     "'tiktok' has no spend in 78% of periods. A bursty channel is informative (on/off contrast identifies the effect) but its saturation curve is only pinned down over the range it actually ran.",
     "'folders' is 1.4% missing. For spend, a missing value almost always means zero spend and should be filled with 0; for a target or a control it means the period is unusable and filling it with 0 invents data. Decide per column \u2014 never with a blanket fillna.",
     "'pr_influencers' has no spend in 88% of periods. A bursty channel is informative (on/off contrast identifies the effect) but its saturation curve is only pinned down over the range it actually ran.",
     "'kameo_media' has no spend in 72% of periods. A bursty channel is informative (on/off contrast identifies the effect) but its saturation curve is only pinned down over the range it actually ran.",
-    "2 target periods beyond 4.0 sd: ['2024-11-25', '2025-11-24']. Identify each one before modelling \u2014 a promotion, a stockout, a data error and a genuine spike each need a different treatment, and only the data error should be removed.",
     "'winkels_nl' barely varies (CV=0.02). Its coefficient is determined almost entirely by the prior. Report it as an assumption, not an estimate \u2014 or run an experiment to create the variation the history lacks.",
     "'consumentenvertrouwen_grote_aankopen' barely varies (CV=-0.24). Its coefficient is determined almost entirely by the prior. Report it as an assumption, not an estimate \u2014 or run an experiment to create the variation the history lacks.",
     "'prijsindex_woninginrichting' barely varies (CV=0.02). Its coefficient is determined almost entirely by the prior. Report it as an assumption, not an estimate \u2014 or run an experiment to create the variation the history lacks.",
     "'concurrent_mediadruk' barely varies (CV=0.15). Its coefficient is determined almost entirely by the prior. Report it as an assumption, not an estimate \u2014 or run an experiment to create the variation the history lacks.",
     "kameo_media and winkels_nl are correlated at r=0.857. The model cannot tell their effects apart from this data \u2014 whatever split it reports is the prior's opinion. Merge them, drop one, or break the correlation with an experiment or a deliberate flighting change.",
     "Roughly 3.5 observations per parameter (208 obs, ~59 params). Below 10 the model leans on priors for most of its answers. Cut Fourier modes, merge channels, or add geo dimensions before adding complexity.",
-    "Seasonal strength 0.828 \u2014 very strong. Seasonality and media compete for the same variance when campaigns are flighted seasonally. Use explicit holiday/event flags alongside Fourier terms so the model attributes the sharp peaks to the calendar rather than to whatever ran during them.",
-    "No experiments recorded. Without at least one incrementality test the model has no external anchor: several very different attributions fit this data equally well, and the one it reports is the one the priors preferred."
+    "'pr_influencers' correlates best with the target 6 periods later (r=0.182 vs -0.025 at lag 0). Make sure l_max is at least 8 so the adstock can reach that far.",
+    "Seasonal strength 0.906 \u2014 very strong. Seasonality and media compete for the same variance when campaigns are flighted seasonally. Use explicit holiday/event flags alongside Fourier terms so the model attributes the sharp peaks to the calendar rather than to whatever ran during them.",
+    "Channels with no experiment: ['affiliate', 'display', 'folders', 'kameo_media', 'online_video', 'pr_influencers', 'radio', 'search_brand', 'search_generic', 'shopping_pmax', 'tiktok', 'tv']. Their effects rest on observational identification alone; present them with wider ranges than the tested channels."
   ],
   "errors": [],
   "summary": {
@@ -324,7 +332,7 @@
     "periods": 208,
     "channels": 14,
     "controls": 11,
-    "experiments": 0,
+    "experiments": 1,
     "data_quality_tier": "WARN"
   }
 }

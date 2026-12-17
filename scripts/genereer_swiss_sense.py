@@ -42,21 +42,57 @@ ONLINE_AANDEEL = {"slapen": 0.15, "beddengoed": 0.45}
 # halfwaarde: halfwaardetijd van het naijleffect in weken; lam: verzadiging (logistic)
 LAM = {"zwak": 0.5, "middel": 1.0, "sterk": 2.0}
 KANALEN = {
-    "tv":             dict(budget=5.60e6, roas=2.5, halfwaarde=4, verzadiging="zwak",   slapen=0.90),
-    "radio":          dict(budget=1.28e6, roas=1.8, halfwaarde=2, verzadiging="middel", slapen=0.85),
-    "online_video":   dict(budget=1.12e6, roas=1.5, halfwaarde=3, verzadiging="middel", slapen=0.85),
-    "meta":           dict(budget=1.92e6, roas=2.2, halfwaarde=1, verzadiging="middel", slapen=0.60),
-    "tiktok":         dict(budget=0.32e6, roas=0.8, halfwaarde=1, verzadiging="sterk",  slapen=0.50),
-    "search_brand":   dict(budget=0.48e6, roas=0.6, halfwaarde=0, verzadiging="sterk",  slapen=0.75),
-    "search_generic": dict(budget=1.28e6, roas=2.8, halfwaarde=1, verzadiging="sterk",  slapen=0.60),
-    "shopping_pmax":  dict(budget=1.28e6, roas=3.0, halfwaarde=0, verzadiging="sterk",  slapen=0.30),
-    "display":        dict(budget=0.80e6, roas=1.0, halfwaarde=1, verzadiging="middel", slapen=0.70),
-    "affiliate":      dict(budget=None,   roas=0.4, halfwaarde=0, verzadiging=None,     slapen=0.40),
-    "folders":        dict(budget=1.28e6, roas=2.0, halfwaarde=1, verzadiging="middel", slapen=0.70),
-    "pr_influencers": dict(budget=0.32e6, roas=1.5, halfwaarde=2, verzadiging="middel", slapen=0.60),
-    "kameo_media":    dict(budget=0.80e6, roas=0.3, halfwaarde=1, verzadiging="sterk",  slapen=0.70),
+    "tv":             dict(budget=5.60e6, roas=2.5, verzadiging="zwak",   slapen=0.90),
+    "radio":          dict(budget=1.28e6, roas=1.8, verzadiging="middel", slapen=0.85),
+    "online_video":   dict(budget=1.12e6, roas=1.5, verzadiging="middel", slapen=0.85),
+    "meta":           dict(budget=1.92e6, roas=2.2, verzadiging="middel", slapen=0.60),
+    "tiktok":         dict(budget=0.32e6, roas=0.8, verzadiging="sterk",  slapen=0.50),
+    "search_brand":   dict(budget=0.48e6, roas=0.6, verzadiging="sterk",  slapen=0.75),
+    "search_generic": dict(budget=1.28e6, roas=2.8, verzadiging="sterk",  slapen=0.60),
+    "shopping_pmax":  dict(budget=1.28e6, roas=3.0, verzadiging="sterk",  slapen=0.30),
+    "display":        dict(budget=0.80e6, roas=1.0, verzadiging="middel", slapen=0.70),
+    "affiliate":      dict(budget=None,   roas=0.4, verzadiging=None,     slapen=0.40),
+    "folders":        dict(budget=1.28e6, roas=2.0, verzadiging="middel", slapen=0.70),
+    "pr_influencers": dict(budget=0.32e6, roas=1.5, verzadiging="middel", slapen=0.60),
+    "kameo_media":    dict(budget=0.80e6, roas=0.3, verzadiging="sterk",  slapen=0.70),
 }
 L_MAX = 12
+
+# --- Route naar de winkel en naar online (ontwerp §11, hoofdvraag online -> offline) ------------
+# (deel van het effect dat in de winkel landt, halfwaardetijd online-route, halfwaardetijd winkel-route)
+ROUTE = {
+    "tv":             (0.88, 2, 4),
+    "radio":          (0.85, 1, 2),
+    "online_video":   (0.80, 1, 3),
+    "meta":           (0.70, 0, 2),
+    "tiktok":         (0.60, 0, 2),
+    "search_brand":   (0.75, 0, 1),
+    "search_generic": (0.65, 0, 2),
+    "shopping_pmax":  (0.35, 0, 1),
+    "display":        (0.60, 0, 2),
+    "affiliate":      (0.10, 0, 0),
+    "folders":        (0.90, 0, 1),
+    "pr_influencers": (0.70, 1, 2),
+    "kameo_media":    (0.60, 0, 1),
+    "email_sends":    (0.50, 0, 1),
+}
+OFFLINE_KANALEN = {"tv", "radio", "folders"}
+BASIS_ONLINE = {"slapen": 0.12, "beddengoed": 0.40}   # deel van de basisomzet dat online valt
+
+# Klantreis: de winkelbijdrage van online kanalen loopt deels via afspraken
+WAARDE_PER_AFSPRAAK = 900.0          # gemiddelde winkelomzet per afspraak (incl. wie niets koopt)
+AANDEEL_VIA_AFSPRAAK = 0.40          # van de winkelbijdrage van online kanalen
+BASIS_VIA_AFSPRAAK = 0.30            # van de basis-winkelomzet slapen
+OPKOMST_AFSPRAAK = 0.85
+BON_WINKEL, CONVERSIE_BINNENLOPER = 1_650.0, 0.30
+
+# Proef (geo-holdout): Meta uit in 20% van de regio's, 6 weken in het voorjaar van 2025
+PROEF_START = pd.Timestamp("2025-04-07")
+PROEF_EINDE = pd.Timestamp("2025-05-12")
+PROEF_REGIO_AANDEEL = 0.20
+PROEF_NAWEKEN = 4
+PROEF_RUIS, PROEF_SE = 0.12, 0.25
+OUT_EXP = ROOT / "data" / "demo" / "swiss_sense_experimenten.csv"
 
 # --- Data en momenten -------------------------------------------------------------------------
 TIKTOK_START = pd.Timestamp("2024-03-04")
@@ -149,7 +185,7 @@ def seizoen_factor(weeks: pd.DatetimeIndex, maandwaarden: list[float]) -> np.nda
     mid = np.array([15 + 30.44 * i for i in range(12)])
     x = np.concatenate([mid - 365.25, mid, mid + 365.25])
     y = np.tile(maandwaarden, 3)
-    doy = np.array([(w + pd.Timedelta(days=3)).dayofyear for w in weeks], dtype=float)
+    doy = np.array([(w + pd.Timedelta(days=3)).day_of_year for w in weeks], dtype=float)
     return np.interp(doy, x, y)
 
 
@@ -390,7 +426,7 @@ def main() -> None:
                                np.where(np.isin(weeks.month, [6, 7, 8]), 0.85, 1.0))
     cpp_tv = 1_500 * media_infl * seizoen_tvprijs * rng.uniform(0.92, 1.08, n)
     tv_grp = spend["tv"] / cpp_tv
-    tv_grp_ad = adstock(tv_grp, KANALEN["tv"]["halfwaarde"])
+    tv_grp_ad = adstock(tv_grp, ROUTE["tv"][2])
     merkzoek = (60_000 * seizoen["slapen"] * groei
                 * (1 + 0.6 * tv_grp_ad / tv_grp_ad[tv_grp_ad > 0].mean())
                 * (1 + 0.2 * is_actie)
@@ -401,72 +437,113 @@ def main() -> None:
     schaal = KANALEN["search_brand"]["budget"] * n / WEEKS_PER_YEAR / (brand_klikken * cpc_brand_ruw).sum()
     spend["search_brand"] = brand_klikken * cpc_brand_ruw * schaal
 
-    # ---- Bijdrage per kanaal (werkelijk effect) ---------------------------------------------
-    bijdrage = {}
-    techniek = {}
+    # ---- Proef: Meta 20% lager in de testweken (testregio's uit) ------------------------------
+    proef = (weeks >= PROEF_START) & (weeks <= PROEF_EINDE)
+    meta_zonder_proef = spend["meta"].copy()
+    spend["meta"] = np.where(proef, spend["meta"] * (1 - PROEF_REGIO_AANDEEL), spend["meta"])
+
+    # ---- Bijdrage per kanaal en per route (werkelijk effect) --------------------------------
+    ROUTES = ("winkel", "online")
+    bijdrage = {}   # (kanaal, route) -> reeks
+    techniek = {}   # (kanaal, route) -> parameters
+
+    def route_param(kanaal, route):
+        w, h_on, h_wi = ROUTE[kanaal]
+        return (w if route == "winkel" else 1 - w), (h_wi if route == "winkel" else h_on)
+
     for kanaal, cfg in KANALEN.items():
         if kanaal == "affiliate":
             continue
         invoer = tv_grp if kanaal == "tv" else spend[kanaal]
-        ad = adstock(invoer, cfg["halfwaarde"])
-        schaal_x = ad[ad > 0].mean()
         lam = LAM[cfg["verzadiging"]]
-        f = logistic(ad / schaal_x, lam)
-        beta = cfg["roas"] * spend[kanaal].sum() / f.sum()
-        bijdrage[kanaal] = beta * f
-        techniek[kanaal] = dict(alpha=0.5 ** (1 / cfg["halfwaarde"]) if cfg["halfwaarde"] else 0.0,
-                                lam=lam, schaal_x=schaal_x, beta=beta,
-                                invoer="tv_grp" if kanaal == "tv" else kanaal)
+        for route in ROUTES:
+            deel, h = route_param(kanaal, route)
+            ad = adstock(invoer, h)
+            schaal_x = ad[ad > 0].mean()
+            f = logistic(ad / schaal_x, lam)
+            beta = cfg["roas"] * deel * spend[kanaal].sum() / f.sum()
+            bijdrage[(kanaal, route)] = beta * f
+            techniek[(kanaal, route)] = dict(alpha=0.5 ** (1 / h) if h else 0.0, halfwaarde=h,
+                                             lam=lam, schaal_x=schaal_x, beta=beta,
+                                             invoer="tv_grp" if kanaal == "tv" else kanaal)
 
     extra_mail = (rng.uniform(0, 1, n) < 0.35) * rng.uniform(100_000, 300_000, n)
     email = (250_000 + extra_mail
              + grote_actie * (rng.uniform(0, 1, n) > 0.3) * rng.uniform(100_000, 250_000, n)) \
         * (1.05 ** jaren) * rng.uniform(0.9, 1.1, n)
     email = np.round(email)
-    bijdrage_email = EFFECT["email_per_100k_in_actieweek"] * email / 100_000 * is_actie
+    email_basis = EFFECT["email_per_100k_in_actieweek"] * email / 100_000 * is_actie
+    for route in ROUTES:
+        deel, h = route_param("email_sends", route)
+        reeks = adstock(email_basis, h)
+        bijdrage[("email_sends", route)] = reeks * deel * email_basis.sum() / reeks.sum()
+        techniek[("email_sends", route)] = dict(alpha=0.5 ** (1 / h) if h else 0.0, halfwaarde=h,
+                                                lam=None, schaal_x=None, beta=None, invoer="email_sends")
 
-    def per_lijn(lijn):
+    def aandeel_slapen(kanaal):
+        return EMAIL_SLAPEN if kanaal == "email_sends" else KANALEN[kanaal]["slapen"]
+
+    def media_cel(lijn, route, kanalen=None):
         tot = np.zeros(n)
-        for kanaal, b in bijdrage.items():
-            s = KANALEN[kanaal]["slapen"]
-            tot += b * (s if lijn == "slapen" else 1 - s)
-        s = EMAIL_SLAPEN
-        tot += bijdrage_email * (s if lijn == "slapen" else 1 - s)
+        for (kanaal, r), b in bijdrage.items():
+            if r != route or (kanalen is not None and kanaal not in kanalen):
+                continue
+            s_ = aandeel_slapen(kanaal)
+            tot += b * (s_ if lijn == "slapen" else 1 - s_)
         return tot
-
-    media_lijn = {p: per_lijn(p) for p in SEIZOEN}
 
     # ---- Basisniveau kalibreren zodat de omzet gemiddeld 200 mln per jaar is -----------------
     doel_week = OMZET_PER_JAAR / WEEKS_PER_YEAR
     doel = {"slapen": AANDEEL_SLAPEN * doel_week, "beddengoed": (1 - AANDEEL_SLAPEN) * doel_week}
-    basisniveau = {p: (doel[p] * n - media_lijn[p].sum()) / vorm[p].sum() for p in SEIZOEN}
+    media_lijn_voor = {p: media_cel(p, "winkel") + media_cel(p, "online") for p in SEIZOEN}
+    basisniveau = {p: (doel[p] * n - media_lijn_voor[p].sum()) / vorm[p].sum() for p in SEIZOEN}
     basis = {p: basisniveau[p] * vorm[p] for p in SEIZOEN}
 
-    ruisfactor = {p: np.exp(rng.normal(0, RUIS_SIGMA[p], n) - RUIS_SIGMA[p] ** 2 / 2)
-                  for p in SEIZOEN}
-    omzet = {p: (basis[p] + media_lijn[p]) * ruisfactor[p] for p in SEIZOEN}
-    piek_i = int(np.searchsorted(weeks, PIEK_WEEK))
-    omzet["slapen"][piek_i] *= PIEK_FACTOR
-
-    # ---- Affiliate: kosten volgen de omzet ---------------------------------------------------
     koopavond = extra_actie == "koopavond"
-    online_aandeel = {p: np.clip(ONLINE_AANDEEL[p] + 0.05 * koopavond + rng.normal(0, 0.01, n),
-                                 0, 1) for p in SEIZOEN}
-    omzet_online_voor = sum(omzet[p] * online_aandeel[p] for p in SEIZOEN)
+    basis_online_deel = {p: np.clip(BASIS_ONLINE[p] + 0.05 * koopavond + rng.normal(0, 0.01, n), 0, 1)
+                         for p in SEIZOEN}
+    basis_cel = {(p, "online"): basis[p] * basis_online_deel[p] for p in SEIZOEN}
+    basis_cel.update({(p, "winkel"): basis[p] * (1 - basis_online_deel[p]) for p in SEIZOEN})
+
+    ruisfactor = {(p, r): np.exp(rng.normal(0, RUIS_SIGMA[p], n) - RUIS_SIGMA[p] ** 2 / 2)
+                  for p in SEIZOEN for r in ROUTES}
+    omzet_cel = {(p, r): (basis_cel[(p, r)] + media_cel(p, r)) * ruisfactor[(p, r)]
+                 for p in SEIZOEN for r in ROUTES}
+    piek_i = int(np.searchsorted(weeks, PIEK_WEEK))
+    omzet_cel[("slapen", "winkel")][piek_i] *= PIEK_FACTOR
+
+    # ---- Affiliate: kosten volgen de online omzet --------------------------------------------
+    omzet_online_voor = sum(omzet_cel[(p, "online")] for p in SEIZOEN)
     affiliate_omzet = 0.10 * omzet_online_voor * rng.lognormal(0, 0.05, n)
     spend["affiliate"] = 0.07 * affiliate_omzet
-    bijdrage["affiliate"] = KANALEN["affiliate"]["roas"] * spend["affiliate"]
-    techniek["affiliate"] = dict(alpha=0.0, lam=None, schaal_x=None,
-                                 beta=KANALEN["affiliate"]["roas"], invoer="affiliate")
-    for p in SEIZOEN:
-        s = KANALEN["affiliate"]["slapen"]
-        extra = bijdrage["affiliate"] * (s if p == "slapen" else 1 - s)
-        omzet[p] = omzet[p] + extra * ruisfactor[p]
-        media_lijn[p] = media_lijn[p] + extra
+    for route in ROUTES:
+        deel, _ = route_param("affiliate", route)
+        bijdrage[("affiliate", route)] = KANALEN["affiliate"]["roas"] * deel * spend["affiliate"]
+        techniek[("affiliate", route)] = dict(alpha=0.0, halfwaarde=0, lam=None, schaal_x=None,
+                                              beta=KANALEN["affiliate"]["roas"] * deel, invoer="affiliate")
+        for p in SEIZOEN:
+            s_ = KANALEN["affiliate"]["slapen"]
+            extra = bijdrage[("affiliate", route)] * (s_ if p == "slapen" else 1 - s_)
+            omzet_cel[(p, route)] = omzet_cel[(p, route)] + extra * ruisfactor[(p, route)]
 
-    omzet_totaal = omzet["slapen"] + omzet["beddengoed"]
-    omzet_online = sum(omzet[p] * online_aandeel[p] for p in SEIZOEN)
-    omzet_winkel = omzet_totaal - omzet_online
+    omzet = {p: omzet_cel[(p, "winkel")] + omzet_cel[(p, "online")] for p in SEIZOEN}
+    omzet_winkel = omzet_cel[("slapen", "winkel")] + omzet_cel[("beddengoed", "winkel")]
+    omzet_online = omzet_cel[("slapen", "online")] + omzet_cel[("beddengoed", "online")]
+    omzet_totaal = omzet_winkel + omzet_online
+    media_route = {r: sum(media_cel(p, r) for p in SEIZOEN) for r in ROUTES}
+    basis_route = {r: sum(basis_cel[(p, r)] for p in SEIZOEN) for r in ROUTES}
+
+    # ---- Proef: wat leverde Meta op in de testregio's (gemeten, met onzekerheid) -------------
+    lam_meta = LAM[KANALEN["meta"]["verzadiging"]]
+    proef_venster = proef | ((weeks > PROEF_EINDE)
+                             & (weeks <= PROEF_EINDE + pd.Timedelta(weeks=PROEF_NAWEKEN)))
+    proef_uitkomst = {}
+    for route in ROUTES:
+        t = techniek[("meta", route)]
+        vol = t["beta"] * logistic(adstock(meta_zonder_proef, t["halfwaarde"]) / t["schaal_x"], lam_meta)
+        verschil = (vol - bijdrage[("meta", route)])[proef_venster].sum()
+        proef_uitkomst[route] = verschil
+    proef_uitkomst["totaal"] = proef_uitkomst["winkel"] + proef_uitkomst["online"]
 
     # ---- Bereik en tussenstappen ------------------------------------------------------------
     def bereik(kanaal, prijs_per_eenheid, per=1.0):
@@ -485,8 +562,38 @@ def main() -> None:
                 + shopping_klikken + 0.004 * meta_impr + 0.001 * display_impr
                 + 0.002 * ov_impr + 0.002 * tiktok_impr + 0.03 * email)
                * rng.lognormal(0, 0.04, n))
-    afspraken = 0.012 * website * (1 + 0.25 * grote_actie) * rng.lognormal(0, 0.05, n)
-    winkelbezoek = omzet_winkel / 1_650 / 0.30 * rng.lognormal(0, 0.05, n)
+
+    online_kanalen = [k for k in ROUTE if k not in OFFLINE_KANALEN]
+    online_naar_winkel = sum(bijdrage[(k, "winkel")] for k in online_kanalen)
+    afspraken_extra = AANDEEL_VIA_AFSPRAAK * online_naar_winkel / WAARDE_PER_AFSPRAAK
+    basis_winkel_slapen = basis_cel[("slapen", "winkel")]
+    afspraken_basis = BASIS_VIA_AFSPRAAK * basis_winkel_slapen / WAARDE_PER_AFSPRAAK
+    afspraken_echt = afspraken_basis + afspraken_extra
+    afspraken = afspraken_echt * rng.lognormal(0, 0.05, n)
+    binnenloop_omzet = np.clip(omzet_winkel - afspraken_echt * WAARDE_PER_AFSPRAAK,
+                               0.1 * omzet_winkel, None)
+    winkelbezoek = ((OPKOMST_AFSPRAAK * afspraken_echt
+                     + binnenloop_omzet / (BON_WINKEL * CONVERSIE_BINNENLOPER))
+                    * rng.lognormal(0, 0.04, n))
+
+    # ---- Wat de platforms zelf rapporteren (alleen online, eigen toerekening) ----------------
+    basis_online_tot = basis_route["online"]
+    platform = {
+        "meta_platform_omzet": (bijdrage[("meta", "online")]
+                                + 0.05 * basis_online_tot * spend["meta"] / spend["meta"].mean())
+        * rng.lognormal(0, 0.10, n),
+        "google_search_brand_platform_omzet": (bijdrage[("search_brand", "online")]
+                                               + 0.30 * basis_online_tot * brand_klikken / brand_klikken.mean())
+        * rng.lognormal(0, 0.08, n),
+        "google_search_generic_platform_omzet": (1.2 * bijdrage[("search_generic", "online")]
+                                                 + 0.03 * basis_online_tot * spend["search_generic"]
+                                                 / spend["search_generic"].mean())
+        * rng.lognormal(0, 0.10, n),
+        "google_shopping_platform_omzet": (1.3 * bijdrage[("shopping_pmax", "online")]
+                                           + 0.04 * basis_online_tot * spend["shopping_pmax"]
+                                           / spend["shopping_pmax"].mean())
+        * rng.lognormal(0, 0.10, n),
+    }
 
     # ---- Gerapporteerde kolommen (met meetbreuk en ontbrekende weken) -----------------------
     gerapporteerd = {k: v.copy() for k, v in spend.items()}
@@ -496,6 +603,29 @@ def main() -> None:
     folders_gerapp[np.isin(weeks, FOLDERS_ONTBREKEND)] = np.nan
     gerapporteerd["folders"] = folders_gerapp
     folders_oplage = np.where(np.isnan(folders_gerapp), np.nan, folders_oplage)
+
+    # ---- Proef als meting, in de eenheden van de dataset ------------------------------------
+    rng_proef = np.random.default_rng(SEED + 1)
+    meetfout = 1 + rng_proef.normal(0, PROEF_RUIS)
+    meta_rap_vol = np.where(weeks >= META_MEETBREUK, meta_zonder_proef * META_MEETBREUK_FACTOR,
+                            meta_zonder_proef)
+    n_test = int(proef.sum())
+    exp = pd.DataFrame([{
+        "kanaal": "meta",
+        "ontwerp": "geo_holdout",
+        "start": PROEF_START.date().isoformat(),
+        "einde": PROEF_EINDE.date().isoformat(),
+        "regio_aandeel_zonder_meta": PROEF_REGIO_AANDEEL,
+        "uitkomstmaat": maat,
+        "besteding_per_week_tijdens_test": round(float(gerapporteerd["meta"][proef].mean()), 2),
+        "extra_besteding_per_week_zonder_holdout": round(float(
+            (meta_rap_vol - gerapporteerd["meta"])[proef].mean()), 2),
+        "gemeten_extra_omzet_per_testweek": round(float(proef_uitkomst[route] / n_test * meetfout), 0),
+        "standaardfout_per_testweek": round(float(abs(proef_uitkomst[route]) / n_test * PROEF_SE), 0),
+        "toelichting": "Extra omzet door Meta in de testregio's, gemeten over de 6 testweken plus "
+                       f"{PROEF_NAWEKEN} naweken, gedeeld door het aantal testweken.",
+    } for maat, route in (("omzet_winkel", "winkel"), ("omzet_online", "online"), ("omzet", "totaal"))])
+    exp.to_csv(OUT_EXP, index=False)
 
     r0 = lambda x: np.round(x, 0)  # noqa: E731
     df = pd.DataFrame({
@@ -537,13 +667,16 @@ def main() -> None:
         "afspraken": r0(afspraken),
         "winkelbezoek": r0(winkelbezoek),
         "affiliate_omzet": r0(affiliate_omzet),
+        **{k: r0(v) for k, v in platform.items()},
     })
     df.to_csv(OUT_CSV, index=False)
 
-    schrijf_waarheid(df, weeks, spend, gerapporteerd, bijdrage, bijdrage_email, techniek,
-                     basis, media_lijn, omzet_totaal, tv_golven)
+    schrijf_waarheid(weeks, spend, gerapporteerd, bijdrage, techniek, basis_route, media_route,
+                     omzet_totaal, omzet_winkel, omzet_online, tv_golven, platform,
+                     proef_uitkomst, n_test, exp, online_kanalen, afspraken_extra, afspraken_basis)
     print(f"Geschreven: {OUT_CSV.relative_to(ROOT)} ({len(df)} weken, {df.shape[1]} kolommen)")
     print(f"Geschreven: {OUT_TRUTH.relative_to(ROOT)}")
+    print(f"Geschreven: {OUT_EXP.relative_to(ROOT)}")
 
 
 # ============================================================================================
@@ -555,15 +688,24 @@ def nl(x: float, d: int = 2) -> str:
     return f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def schrijf_waarheid(df, weeks, spend, gerapporteerd, bijdrage, bijdrage_email, techniek,
-                     basis, media_lijn, omzet_totaal, tv_golven) -> None:
+def schrijf_waarheid(weeks, spend, gerapporteerd, bijdrage, techniek, basis_route, media_route,
+                     omzet_totaal, omzet_winkel, omzet_online, tv_golven, platform,
+                     proef_uitkomst, n_test, exp, online_kanalen, afspraken_extra,
+                     afspraken_basis) -> None:
     n_jaar = len(weeks) / WEEKS_PER_YEAR
     totaal_omzet = omzet_totaal.sum()
-    totaal_media = sum(m.sum() for m in media_lijn.values())
-    basis_totaal = sum(b.sum() for b in basis.values())
+    totaal_media = media_route["winkel"].sum() + media_route["online"].sum()
+    basis_totaal = basis_route["winkel"].sum() + basis_route["online"].sum()
     verwacht_totaal = basis_totaal + totaal_media
+    verwacht = {r: basis_route[r].sum() + media_route[r].sum() for r in ("winkel", "online")}
     corr_tv_radio = np.corrcoef(spend["tv"], spend["radio"])[0, 1]
     corr_tv_brand = np.corrcoef(spend["tv"], spend["search_brand"])[0, 1]
+    kanalen = list(KANALEN) + ["email_sends"]
+
+    def b(kanaal, route=None):
+        if route is None:
+            return bijdrage[(kanaal, "winkel")].sum() + bijdrage[(kanaal, "online")].sum()
+        return bijdrage[(kanaal, route)].sum()
 
     regels = []
     w = regels.append
@@ -574,7 +716,9 @@ def schrijf_waarheid(df, weeks, spend, gerapporteerd, bijdrage, bijdrage_email, 
       "(zie `docs/swiss-sense/`). Omzet, budgetten en effecten zijn bedacht.")
     w(">")
     w("> **Blinde toets:** zet de waarden uit dit bestand níet in de priors van het model. "
-      "Gebruik ze alleen om achteraf te controleren of het model ze terugvindt.")
+      "Gebruik ze alleen om achteraf te controleren of het model ze terugvindt. "
+      "De proef in `swiss_sense_experimenten.csv` mag wél in het model: dat is een meting die Swiss Sense "
+      "in het echt ook zou hebben.")
     w("")
     w(f"Gemaakt met `scripts/genereer_swiss_sense.py`, startgetal toeval {SEED}. "
       "Opnieuw draaien geeft precies dezelfde dataset.")
@@ -585,58 +729,133 @@ def schrijf_waarheid(df, weeks, spend, gerapporteerd, bijdrage, bijdrage_email, 
     w("|---|---|")
     w(f"| Periode | {weeks[0].date()} t/m de week van {weeks[-1].date()} ({len(weeks)} weken) |")
     w(f"| Omzet per jaar (gemiddeld) | {eur(totaal_omzet / n_jaar)} |")
+    w(f"| waarvan winkel | {eur(omzet_winkel.sum() / n_jaar)} ({nl(100 * omzet_winkel.sum() / totaal_omzet, 1)}%) |")
+    w(f"| waarvan online | {eur(omzet_online.sum() / n_jaar)} ({nl(100 * omzet_online.sum() / totaal_omzet, 1)}%) |")
     for jaar in sorted(set(weeks.year)):
         m = weeks.year == jaar
         w(f"| Omzet {jaar} ({m.sum()} weken) | {eur(omzet_totaal[m].sum())} |")
     w(f"| Mediabudget per jaar (werkelijk, incl. affiliate) | "
       f"{eur(sum(s.sum() for s in spend.values()) / n_jaar)} |")
     w(f"| Aandeel van de omzet dat door media komt (verwacht) | {nl(100 * totaal_media / verwacht_totaal, 1)}% |")
-    w(f"| Aandeel basis (zonder media) | {nl(100 * basis_totaal / verwacht_totaal, 1)}% |")
+    w(f"| Aandeel van de winkelomzet dat door media komt | "
+      f"{nl(100 * media_route['winkel'].sum() / verwacht['winkel'], 1)}% |")
+    w(f"| Aandeel van de online omzet dat door media komt | "
+      f"{nl(100 * media_route['online'].sum() / verwacht['online'], 1)}% |")
     w("")
-    w("## 2. Werkelijk effect per kanaal")
+    w("## 2. Hoofdvraag: wat levert elk kanaal op in de winkel en online?")
     w("")
-    w("ROAS = extra omzet (incl. naijleffect) per euro **werkelijke** besteding over de hele periode. "
-      "De bijdrage is de verwachte bijdrage, zonder het toeval.")
+    w("ROAS = extra omzet (incl. naijleffect) per euro **werkelijke** besteding over de hele periode, "
+      "zonder het toeval. *Winkel* = extra winkelomzet, *online* = extra online omzet. "
+      "Online kanalen zijn alle kanalen behalve tv, radio en folders.")
     w("")
-    w("| Kanaal | Besteding totaal | Werkelijke ROAS | Bijdrage totaal | Aandeel in omzet | "
-      "Halfwaardetijd (weken) | Verzadiging | Slapen / beddengoed |")
-    w("|---|---|---|---|---|---|---|---|")
-    for kanaal, cfg in KANALEN.items():
-        b = bijdrage[kanaal].sum()
-        s = spend[kanaal].sum()
-        w(f"| `{kanaal}` | {eur(s)} | **{nl(b / s)}** | {eur(b)} | {nl(100 * b / verwacht_totaal, 1)}% | "
-          f"{cfg['halfwaarde']} | {cfg['verzadiging'] or 'geen (lineair)'} | "
-          f"{int(cfg['slapen'] * 100)} / {int(round((1 - cfg['slapen']) * 100))} |")
-    be = bijdrage_email.sum()
-    w(f"| `email_sends` | geen kosten | – | {eur(be)} | {nl(100 * be / verwacht_totaal, 1)}% | 0 | geen | "
-      f"{int(EMAIL_SLAPEN * 100)} / {int(round((1 - EMAIL_SLAPEN) * 100))} |")
+    w("| Kanaal | Soort | Besteding totaal | ROAS winkel | ROAS online | **ROAS totaal** | "
+      "Deel in winkel | Halfwaarde online / winkel (wk) | Verzadiging |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for kanaal in kanalen:
+        soort = "offline" if kanaal in OFFLINE_KANALEN else "online"
+        deel, h_on, h_wi = ROUTE[kanaal]
+        if kanaal == "email_sends":
+            w(f"| `email_sends` | {soort} | geen kosten | – | – | – | {int(deel * 100)}% | "
+              f"{h_on} / {h_wi} | geen |")
+            continue
+        sp = spend[kanaal].sum()
+        verz = KANALEN[kanaal]["verzadiging"] or "geen (lineair)"
+        w(f"| `{kanaal}` | {soort} | {eur(sp)} | {nl(b(kanaal, 'winkel') / sp)} | "
+          f"{nl(b(kanaal, 'online') / sp)} | **{nl(b(kanaal) / sp)}** | {int(deel * 100)}% | "
+          f"{h_on} / {h_wi} | {verz} |")
     w("")
-    meta_rap = bijdrage["meta"].sum() / gerapporteerd["meta"].sum()
+    on_sp = sum(spend[k].sum() for k in online_kanalen if k != "email_sends")
+    on_wi = sum(b(k, "winkel") for k in online_kanalen)
+    on_on = sum(b(k, "online") for k in online_kanalen)
+    w(f"**Samen leveren de online kanalen {eur(on_wi)} winkelomzet en {eur(on_on)} online omzet op** "
+      f"(incl. email). Van elke euro die online kanalen opleveren, landt {nl(100 * on_wi / (on_wi + on_on), 0)}% "
+      f"in de winkel. Per euro online besteding: ROAS winkel {nl(on_wi / on_sp)}, online {nl(on_on / on_sp)}.")
+    w("")
+    meta_rap = b("meta") / gerapporteerd["meta"].sum()
     w(f"**Meta en de meetbreuk:** op de gerapporteerde kolom `meta` (vanaf {META_MEETBREUK.date()} "
-      f"10% te hoog) is de ROAS {nl(meta_rap)}. Op de werkelijke besteding is hij "
-      f"{nl(KANALEN['meta']['roas'])}.")
+      f"10% te hoog) is de totale ROAS {nl(meta_rap)}. Op de werkelijke besteding is hij "
+      f"{nl(b('meta') / spend['meta'].sum())}.")
     w("")
-    w("### Technische parameters")
+    w("### Klantreis: online → afspraak of binnenloop → winkel")
     w("")
-    w("Per kanaal: bijdrage(t) = beta × logistic(adstock(invoer)(t) / schaal, lam), met "
+    w(f"Van de winkelomzet die online kanalen opleveren, loopt {int(AANDEEL_VIA_AFSPRAAK * 100)}% via een "
+      f"online gemaakte afspraak (gemiddeld € {nl(WAARDE_PER_AFSPRAAK, 0)} winkelomzet per afspraak) en "
+      f"{int(100 - AANDEEL_VIA_AFSPRAAK * 100)}% via mensen die zonder afspraak binnenlopen. "
+      f"Basisafspraken: {int(BASIS_VIA_AFSPRAAK * 100)}% van de basis-winkelomzet slapen, gedeeld door "
+      f"€ {nl(WAARDE_PER_AFSPRAAK, 0)}. Opkomst bij een afspraak {int(OPKOMST_AFSPRAAK * 100)}%; "
+      f"binnenlopers kopen in {int(CONVERSIE_BINNENLOPER * 100)}% van de bezoeken, gemiddelde bon "
+      f"€ {nl(BON_WINKEL, 0)}.")
+    w("")
+    w(f"Gemiddeld per week: {nl(afspraken_basis.mean(), 0)} basisafspraken en "
+      f"{nl(afspraken_extra.mean(), 0)} extra afspraken door online media.")
+    w("")
+    w("`afspraken`, `winkelbezoek` en `website_sessies` zijn tussenstappen: ze horen **niet** als verklarende "
+      "factor in het model van de winkelomzet (dan meet je het effect van online weg). Ze zijn wel bruikbaar "
+      "om achteraf te controleren of de route klopt.")
+    w("")
+    w("### Technische parameters per route")
+    w("")
+    w("Per kanaal en route: bijdrage(t) = beta × logistic(adstock(invoer)(t) / schaal, lam), met "
       "logistic(x, lam) = (1 − e^(−lam·x)) / (1 + e^(−lam·x)). Adstock is geometrisch en genormaliseerd "
       f"(de gewichten tellen op tot 1), l_max = {L_MAX}, alpha = 0,5^(1/halfwaardetijd). "
       "Schaal = het gemiddelde van de geadstockte invoer over de weken waarin die groter is dan 0. "
-      "Bij tv is de invoer `tv_grp` (het bereik), niet de besteding. Affiliate is lineair: bijdrage = 0,4 × besteding.")
+      "Bij tv is de invoer `tv_grp` (het bereik), niet de besteding. Affiliate is lineair. "
+      "Beta is per route gekozen zodat ROAS × deel per route uitkomt.")
     w("")
-    w("| Kanaal | Invoer | alpha | lam | schaal | beta (€) |")
-    w("|---|---|---|---|---|---|")
-    for kanaal, t in techniek.items():
-        w(f"| `{kanaal}` | `{t['invoer']}` | {nl(t['alpha'], 3)} | "
+    w("| Kanaal | Route | Invoer | alpha | lam | schaal | beta (€) |")
+    w("|---|---|---|---|---|---|---|")
+    for (kanaal, route), t in techniek.items():
+        w(f"| `{kanaal}` | {route} | `{t['invoer']}` | {nl(t['alpha'], 3)} | "
           f"{'–' if t['lam'] is None else nl(t['lam'], 1)} | "
-          f"{'–' if t['schaal_x'] is None else nl(t['schaal_x'], 1)} | {nl(t['beta'], 0)} |")
+          f"{'–' if t['schaal_x'] is None else nl(t['schaal_x'], 1)} | "
+          f"{'–' if t['beta'] is None else nl(t['beta'], 2 if t['beta'] < 10 else 0)} |")
     w("")
     w(f"Email: € {nl(EFFECT['email_per_100k_in_actieweek'], 0)} omzet per 100.000 verstuurde mails, "
-      "alleen in weken met een extra actie.")
+      "alleen in weken met een extra actie, verdeeld over winkel en online volgens de tabel.")
+    w("")
+    w("## 2a. Wat de platforms zelf rapporteren")
+    w("")
+    w("De kolommen `*_platform_omzet` bootsen de conversiewaarde na die Meta Ads en Google Ads zelf tonen. "
+      "Ze zien alleen online aankopen, en rekenen zich ook aankopen toe die zonder de advertentie toch "
+      "waren gekomen (vooral merkzoeken). **Gebruik ze niet als invoer van het model**; ze dienen om te laten "
+      "zien hoe ver de platformcijfers van het echte effect af liggen.")
+    w("")
+    w("| Kolom | Kanaal | Platform-ROAS | Werkelijke ROAS online | Werkelijke ROAS totaal |")
+    w("|---|---|---|---|---|")
+    for kolom, kanaal in (("meta_platform_omzet", "meta"),
+                          ("google_search_brand_platform_omzet", "search_brand"),
+                          ("google_search_generic_platform_omzet", "search_generic"),
+                          ("google_shopping_platform_omzet", "shopping_pmax")):
+        sp = gerapporteerd[kanaal][~np.isnan(gerapporteerd[kanaal])].sum()
+        w(f"| `{kolom}` | `{kanaal}` | {nl(platform[kolom].sum() / sp)} | "
+          f"{nl(b(kanaal, 'online') / spend[kanaal].sum())} | {nl(b(kanaal) / spend[kanaal].sum())} |")
+    w("")
+    w("Platform-ROAS is gerekend op de besteding zoals die in de dataset staat (bij Meta dus inclusief de meetbreuk).")
+    w("")
+    w("## 2b. De proef met Meta (geo-holdout)")
+    w("")
+    w(f"Van {PROEF_START.date()} tot en met de week van {PROEF_EINDE.date()} ({n_test} weken) stond Meta uit in "
+      f"{int(PROEF_REGIO_AANDEEL * 100)}% van de regio's. De landelijke Meta-besteding was in die weken "
+      f"{int(PROEF_REGIO_AANDEEL * 100)}% lager; dat zit al in de kolom `meta`. De omzet is gemeten over de "
+      f"testweken plus {PROEF_NAWEKEN} naweken (voor het naijleffect).")
+    w("")
+    w("| Uitkomst | Werkelijk verschil (hele venster) | Per testweek | Gemeten per testweek (in csv) | Standaardfout |")
+    w("|---|---|---|---|---|")
+    for _, rij in exp.iterrows():
+        route = {"omzet_winkel": "winkel", "omzet_online": "online", "omzet": "totaal"}[rij["uitkomstmaat"]]
+        w(f"| `{rij['uitkomstmaat']}` | € {nl(proef_uitkomst[route], 0)} | € {nl(proef_uitkomst[route] / n_test, 0)} | "
+          f"€ {nl(rij['gemeten_extra_omzet_per_testweek'], 0)} | € {nl(rij['standaardfout_per_testweek'], 0)} |")
+    rij = exp.iloc[0]
+    w("")
+    w(f"Ingehouden Meta-besteding: gemiddeld € {nl(rij['extra_besteding_per_week_zonder_holdout'], 0)} per testweek "
+      f"(in de eenheden van de kolom `meta`), bij een besteding van € {nl(rij['besteding_per_week_tijdens_test'], 0)} "
+      "per week tijdens de test.")
+    w("")
+    w("De gemeten waarde heeft één meetfout (dezelfde voor alle drie de uitkomsten), net als bij een echte proef.")
     w("")
     w("## 3. Acties, winkels en externe factoren")
     w("")
-    w("Deze werken vermenigvuldigend op de basisomzet (niet op de media-bijdrage).")
+    w("Deze werken vermenigvuldigend op de basisomzet (niet op de media-bijdrage), in de winkel en online gelijk.")
     w("")
     w("| Factor | Effect |")
     w("|---|---|")
@@ -674,6 +893,9 @@ def schrijf_waarheid(df, weeks, spend, gerapporteerd, bijdrage, bijdrage_email, 
     w("| Kleine kanalen | `tiktok` (vanaf " + str(TIKTOK_START.date()) + ") en `pr_influencers` |")
     w("| Tussenstappen | `merkzoekopdrachten`, `website_sessies`, `afspraken`, `winkelbezoek`, "
       "`affiliate_omzet`: níet als verklarende factor gebruiken |")
+    w("| Platformcijfers | `*_platform_omzet` overschatten het online effect en missen de winkel |")
+    w(f"| Proef in de data | `meta` {int(PROEF_REGIO_AANDEEL * 100)}% lager van {PROEF_START.date()} t/m "
+      f"{PROEF_EINDE.date()} |")
     w("")
     w("Tv-golven (start, aantal weken): " + "; ".join(f"{s.date()} ({l})" for s, l in tv_golven) + ".")
     w("")

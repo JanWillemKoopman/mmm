@@ -11,8 +11,8 @@
     "spend_and_delivery": "needs work",
     "variation_and_identifiability": "needs work",
     "business_drivers": "good",
-    "experiments": "needs work",
-    "events_and_context": "needs work",
+    "experiments": "minor",
+    "events_and_context": "good",
     "geo": "good"
   },
   "tips": [
@@ -72,26 +72,15 @@
       "priority_label": "high"
     },
     {
-      "id": "no-experiments",
+      "id": "experiments-coverage",
       "area": "experiments",
-      "priority": 2,
-      "title": "No incrementality experiments",
-      "evidence": "spec.experiments is empty.",
-      "why": "Without one, several very different attributions fit the data equally well.",
-      "now": "Present results as ranges; use /mmm-experiment-plan to pick the first test.",
-      "future": "Keep an experiment register: channel, design, dates, geos, lift, standard error, spend during test.",
-      "priority_label": "high"
-    },
-    {
-      "id": "events",
-      "area": "events_and_context",
-      "priority": 2,
-      "title": "Unexplained shifts and spikes in the target",
-      "evidence": "2 extreme periods, e.g. ['2024-11-25', '2025-11-24'].",
-      "why": "Anything not in the model is pushed onto whatever channel moved at the same time.",
-      "now": "Identify each spike and the break; add indicator variables for the real ones.",
-      "future": "Keep a dated event log: launches, price changes, outages, tracking changes, PR, competitor moves. It is the cheapest high-value data an MMM can have.",
-      "priority_label": "high"
+      "priority": 3,
+      "title": "Channels never tested",
+      "evidence": "['affiliate', 'display', 'folders', 'kameo_media', 'online_video', 'pr_influencers', 'radio', 'search_brand', 'search_generic', 'shopping_pmax', 'tiktok', 'tv'].",
+      "why": "Their effects rest on observational data alone.",
+      "now": "Show them with wider ranges than tested channels.",
+      "future": "Rotate tests across the largest untested channels, biggest spend first.",
+      "priority_label": "nice to have"
     }
   ],
   "opportunities": [
@@ -102,7 +91,7 @@
     },
     {
       "title": "Other unused numeric columns",
-      "evidence": "['omzet_slapen', 'omzet_beddengoed', 'omzet_winkel', 'omzet_online', 'search_brand_klikken', 'search_generic_klikken', 'shopping_klikken', 'folders_oplage', 'kameo_live', 'merkzoekopdrachten']....",
+      "evidence": "['omzet', 'omzet_slapen', 'omzet_beddengoed', 'omzet_online', 'search_brand_klikken', 'search_generic_klikken', 'shopping_klikken', 'folders_oplage', 'kameo_live', 'merkzoekopdrachten']....",
       "action": "Confirm each is not a driver. An omitted driver is credited to whatever correlates with it."
     }
   ]

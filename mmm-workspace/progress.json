@@ -1,0 +1,19 @@
+{
+  "stages": {
+    "0": {
+      "status": "passed",
+      "note": "Hoofdvraag (akkoord gebruiker 17-12-2026): hoeveel winkelomzet leveren de online activiteiten op, en welke het meest, om het online budget 2027 te verdelen op totaal effect (online + winkel) i.p.v. alleen online conversies. Beslismoment budgetronde Q1 2027. Gevolg: veel effect op de winkel = platformrapportages onderschatten online, budget naar die kanalen; weinig = budget blijft bij tv en folders. Tv en andere kanalen blijven in het model.",
+      "recorded_at": "2026-12-17T09:13:01+00:00"
+    },
+    "1": {
+      "status": "skipped",
+      "note": "Geen ruwe exports: de dataset is synthetisch en zelf gemaakt (scripts/genereer_swiss_sense.py). Akkoord gebruiker 17-12-2026.",
+      "recorded_at": "2026-12-17T09:13:01+00:00"
+    },
+    "3": {
+      "status": "skipped",
+      "note": "Dataset is modelklaar gegenereerd en gecontroleerd; geen taxonomie of financiele afstemming nodig. Akkoord gebruiker 17-12-2026.",
+      "recorded_at": "2026-12-17T09:13:01+00:00"
+    }
+  }
+}

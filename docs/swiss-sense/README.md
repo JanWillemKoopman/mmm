@@ -29,7 +29,7 @@
 | `kanaaloverzicht.md` | 16 kanalen met bewijs en voorstel, plus een voorlopige kanaallijst voor de dataset |
 | `actiekalender.md` | Wat we weten over kortingen en acties, plus een voorstel voor de kalender |
 | `externe-factoren.md` | Welke echte CBS- en KNMI-reeksen we kunnen gebruiken, en wat er níet in mag |
-| `aannames.md` | 13 aannames met reden en wat ze zou weerleggen |
+| `aannames.md` | 17 aannames met reden en wat ze zou weerleggen |
 | `ontwerp-dataset.md` | **Poort 3**: het ontwerp van de synthetische dataset, met omvang, kanalen, werkelijke effecten, ingebouwde problemen en het toetscriterium |
 
 ## Wat er nodig is voor ronde 2
@@ -51,4 +51,8 @@ Op 17 december 2026 besloot de gebruiker door te gaan met de aannames in plaats 
 
 De naam Swiss Sense mag worden gebruikt (besloten 17-12-2026). Poort 3 (ontwerp) is akkoord. Poort 4 is uitgevoerd: de dataset staat in `data/demo/swiss_sense_synthetisch.csv`, en de audit geeft geen blokkerende fouten (zie `ontwerp-dataset.md`, paragraaf 10).
 
-**Volgende stap:** de dataset gebruiken in `/mmm-run` als blinde toets. Eerst moet worden besloten of Swiss Sense het actieve project in `mmm-workspace/` wordt (in plaats van de huidige demodata) of een eigen werkmap krijgt. Daarna volgt poort 4: het maken van de data, de eerste stap met code.
+Swiss Sense is het actieve project in `mmm-workspace/`. De demo staat in `mmm-workspace-demo/`.
+
+**Hoofdvraag (vastgesteld 17-12-2026):** hoeveel winkelomzet leveren de online activiteiten op, en welke online activiteiten het meest? De dataset is daarop aangepast: per kanaal een eigen route naar de winkel en naar online, een klantreis die echt doorwerkt, de cijfers die de platforms zelf rapporteren, en een proef met Meta. Zie `ontwerp-dataset.md`, paragraaf 11.
+
+**Volgende stap:** `/mmm-run`, stap 2 (de intake bevestigen), met `omzet_winkel` als doel van het hoofdmodel.

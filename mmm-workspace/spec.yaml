@@ -6,7 +6,7 @@ industry: retail
 region: NL
 data_path: data/demo/swiss_sense_synthetisch.csv
 date_column: date
-target_column: omzet
+target_column: omzet_winkel
 target_unit:
   kind: monetary
   label: EUR
@@ -39,9 +39,21 @@ controls:
   - {column: schoolvakantie_aandeel, label: Schoolvakantie, category: calendar, expected_sign: negative}
   - {column: salarisweek, label: Salarisweek, category: calendar, expected_sign: positive}
   - {column: concurrent_mediadruk, label: Concurrentie, category: competitive, expected_sign: negative}
+experiments:
+  - channel: meta
+    design: geo_holdout
+    start_date: 2025-04-07
+    end_date: 2025-05-18
+    baseline_spend: 32547.52
+    spend_during_test: 8136.88
+    lift_absolute: 10474.0
+    lift_se: 2225.0
+    scope: channel
+    source: data/demo/swiss_sense_experimenten.csv
+    notes: "Meta uit in 20% van de regio's, 6 weken. Per testweek: ingehouden Meta-besteding (delta_x, in de eenheden van de kolom meta) en extra winkelomzet (delta_y) over de testweken plus 4 naweken. Synthetische proef."
 granularity: weekly
 seasonality:
   yearly_fourier_modes: 2
 geo:
   is_panel: false
-notes: "Swiss Sense, synthetische oefendata (docs/swiss-sense/). Blinde toets: de waarden uit data/demo/swiss_sense_waarheid.md gaan NIET in de priors. Conceptspec van poort 4; nog te bevestigen in de intake."
+notes: "Swiss Sense, synthetische oefendata (docs/swiss-sense/). Hoofdvraag: hoeveel winkelomzet leveren de online activiteiten op, en welke het meest. Hoofdmodel op omzet_winkel; tweede model op omzet_online (zelfde kanalen). Tussenstappen (merkzoekopdrachten, website_sessies, afspraken, winkelbezoek, affiliate_omzet) en de *_platform_omzet-kolommen zijn GEEN invoer. Blinde toets: de waarden uit data/demo/swiss_sense_waarheid.md gaan NIET in de priors; de proef uit swiss_sense_experimenten.csv wel."

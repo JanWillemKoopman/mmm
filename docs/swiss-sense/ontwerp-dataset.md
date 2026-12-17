@@ -172,3 +172,56 @@ De gebruiker ging op 17 december 2026 akkoord met dit ontwerp. De dataset is gem
 - **Geen experimenten** om het model aan te ijken.
 
 Wat de audit **niet** vond: de bewust ingebouwde piek in de week van 16 juni 2025. Die valt binnen het normale schommelbereik. De audit markeert wel de twee Black Friday-weken van 2024 en 2025 als uitschieters; die hebben een bekende oorzaak (de actie).
+
+## 11. Aanpassing voor de hoofdvraag: online → winkel (17 december 2026)
+
+**Waarom:** op 17 december 2026 is de hoofdvraag vastgesteld: *hoeveel winkelomzet leveren de online activiteiten op, en welke online activiteiten het meest?* In de eerste versie verdeelde het script de omzet van elk kanaal in een vaste verhouding over winkel en online, alleen afhankelijk van de productlijn. Daardoor zat er in de data geen echt verschil tussen kanalen in hoe ze de winkel bereiken. Een model kon die vraag dus niet beantwoorden, ook niet in theorie. De gebruiker koos voor de aanpassingen A, B en C hieronder. D (data per regio) is bewust niet gedaan.
+
+### A. Elk kanaal krijgt een eigen route naar de winkel en naar online
+
+Elk kanaal heeft nu twee routes, elk met een eigen naijleffect (adstock: hoe lang reclame na de uitzending nog doorwerkt) en een eigen verdeling. De totale ROAS per kanaal blijft zoals in paragraaf 2.
+
+| Kanaal | Deel van het effect in de winkel | Halfwaardetijd online (weken) | Halfwaardetijd winkel (weken) |
+|---|---|---|---|
+| tv | 88% | 2 | 4 |
+| radio | 85% | 1 | 2 |
+| folders | 90% | 0 | 1 |
+| online video | 80% | 1 | 3 |
+| meta | 70% | 0 | 2 |
+| tiktok | 60% | 0 | 2 |
+| search merk | 75% | 0 | 1 |
+| search generiek | 65% | 0 | 2 |
+| shopping / PMax | 35% | 0 | 1 |
+| display | 60% | 0 | 2 |
+| affiliate | 10% | 0 | 0 |
+| email | 50% | 0 | 1 |
+| pr / influencers | 70% | 1 | 2 |
+| kameo media | 60% | 0 | 1 |
+
+De gedachte: wie online een bed bekijkt, koopt pas na een paar weken in de winkel. Daarom werkt de winkelroute langer na dan de online route. Shopping en affiliate trekken vooral mensen die al klaar zijn om online te kopen, en landen dus minder in de winkel.
+
+De omzet bestaat nu uit vier cellen: slapen of beddengoed, maal winkel of online. De basisomzet (zonder media) valt voor 12% online bij slapen en 40% bij beddengoed, met 5 procentpunt extra in weken met een online koopavond. Over alles samen is 17,5% van de omzet online. Dat is iets onder de 20% die het ontwerp noemde: aanvaardbaar, en het past bij een bedrijf dat vooral in de winkel verkoopt.
+
+**De klantreis werkt nu echt door.** Van de winkelomzet die online kanalen opleveren, loopt 40% via een online gemaakte afspraak (gemiddeld € 900 winkelomzet per afspraak) en 60% via mensen die zonder afspraak binnenlopen. Het winkelbezoek volgt uit de afspraken (85% komt opdagen) plus de binnenlopers. Daardoor bewegen `afspraken` en `winkelbezoek` echt mee met de online bestedingen. Ze blijven tussenstappen (mediators: de weg waarlangs reclame werkt). In het model van de winkelomzet horen ze dus **niet** als verklarende factor, maar je kunt er achteraf mee controleren of de route klopt.
+
+### B. Wat de platforms zelf rapporteren
+
+Er zijn vier kolommen bijgekomen die nabootsen wat Meta Ads en Google Ads zelf als opbrengst tonen: `meta_platform_omzet`, `google_search_brand_platform_omzet`, `google_search_generic_platform_omzet` en `google_shopping_platform_omzet`. Die zien alleen online aankopen. Ze rekenen zich ook aankopen toe die zonder de advertentie toch waren gekomen. Merkzoeken claimt bijvoorbeeld een flink deel van de online omzet die er toch al was.
+
+Zo kan het eindrapport laten zien hoe ver de platformcijfers afwijken van het echte effect, inclusief de winkel. Dat is precies het argument waarom Swiss Sense een mediamodel wil. Deze kolommen zijn **geen invoer** van het model.
+
+### C. Eén proef met Meta
+
+Van 7 april tot en met 17 mei 2025 (6 weken) stond Meta uit in 20% van de regio's. Dit is een geo-holdout: een proef waarin een deel van de regio's de reclame niet krijgt, zodat je het verschil kunt meten. De landelijke Meta-besteding is in die weken 20% lager. Het resultaat staat in `data/demo/swiss_sense_experimenten.csv`, per testweek, voor de winkelomzet, de online omzet en het totaal. Het resultaat is gemeten over de testweken plus 4 naweken, met een standaardfout (de meetonzekerheid) van 25%.
+
+Dit is de enige "waarheid" die wél in het model mag. Swiss Sense zou zo'n meting in het echt ook hebben, en het geeft het model een ijkpunt van buiten. Een kanttekening voor de realiteit: het gemeten effect is klein ten opzichte van de weekomzet. In het echt zou zo'n proef een flinke opzet nodig hebben om zo nauwkeurig te meten. Dit is aanname A16.
+
+### Gevolg voor het model
+
+- **Hoofdmodel:** doel `omzet_winkel`, met alle 14 kanalen en dezelfde controlevariabelen. De proef met Meta ijkt dit model.
+- **Tweede model:** doel `omzet_online`, met dezelfde kanalen. Samen geven de twee modellen per kanaal het effect in de winkel, online en in totaal.
+- **Toets achteraf:** de waarden per route staan in `data/demo/swiss_sense_waarheid.md`, paragraaf 2. Over alle online kanalen samen (incl. email) landt 59% van hun opbrengst in de winkel.
+
+### Audit na de aanpassing
+
+De audit (`mmm-workspace/audit/audit_report.md`) geeft weer **WARN, 0 blokkerende fouten en 16 waarschuwingen**. De waarschuwingen zijn dezelfde als in paragraaf 10, met één verschil: de proef met Meta telt nu mee. De waarschuwing over experimenten geldt dus alleen nog voor de andere kanalen. De samenhang tussen kanalen blijft laag: de hoogste VIF (een maat voor hoeveel een kanaal overlapt met de andere; boven 10 is een probleem) is 4,2 voor merkzoeken.

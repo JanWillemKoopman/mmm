@@ -11,8 +11,8 @@ Audit verdict: **WARN** · 208 periods · weekly · greenfield
 | Spend and delivery metrics | 🟠 needs work |
 | Variation and identifiability | 🟠 needs work |
 | Business drivers (controls) | 🟢 good |
-| Experiments | 🟠 needs work |
-| Events and context | 🟠 needs work |
+| Experiments | 🟡 minor |
+| Events and context | 🟢 good |
 | Geography | 🟢 good |
 
 ## Tips, most important first
@@ -52,24 +52,17 @@ Audit verdict: **WARN** · 208 periods · weekly · greenfield
 - **Now (this model):** Group small channels, reduce Fourier terms, drop controls that do not move the target.
 - **Going forward (data collection):** Collect geo-level data or a finer grain to add observations without adding parameters.
 
-### 6. No incrementality experiments — *high*
+### 6. Channels never tested — *nice to have*
 
-- **Evidence:** spec.experiments is empty.
-- **Why it matters:** Without one, several very different attributions fit the data equally well.
-- **Now (this model):** Present results as ranges; use /mmm-experiment-plan to pick the first test.
-- **Going forward (data collection):** Keep an experiment register: channel, design, dates, geos, lift, standard error, spend during test.
-
-### 7. Unexplained shifts and spikes in the target — *high*
-
-- **Evidence:** 2 extreme periods, e.g. ['2024-11-25', '2025-11-24'].
-- **Why it matters:** Anything not in the model is pushed onto whatever channel moved at the same time.
-- **Now (this model):** Identify each spike and the break; add indicator variables for the real ones.
-- **Going forward (data collection):** Keep a dated event log: launches, price changes, outages, tracking changes, PR, competitor moves. It is the cheapest high-value data an MMM can have.
+- **Evidence:** ['affiliate', 'display', 'folders', 'kameo_media', 'online_video', 'pr_influencers', 'radio', 'search_brand', 'search_generic', 'shopping_pmax', 'tiktok', 'tv'].
+- **Why it matters:** Their effects rest on observational data alone.
+- **Now (this model):** Show them with wider ranges than tested channels.
+- **Going forward (data collection):** Rotate tests across the largest untested channels, biggest spend first.
 
 ## Better use of this dataset
 
 - **Unused exposure columns.** ['tv_grp', 'radio_grp', 'online_video_impressies', 'meta_impressies', 'tiktok_impressies', 'display_impressies'] are in the data but not the spec. Looks like a delivery metric — pair it with its spend column as the channel's exposure input.
-- **Other unused numeric columns.** ['omzet_slapen', 'omzet_beddengoed', 'omzet_winkel', 'omzet_online', 'search_brand_klikken', 'search_generic_klikken', 'shopping_klikken', 'folders_oplage', 'kameo_live', 'merkzoekopdrachten'].... Confirm each is not a driver. An omitted driver is credited to whatever correlates with it.
+- **Other unused numeric columns.** ['omzet', 'omzet_slapen', 'omzet_beddengoed', 'omzet_online', 'search_brand_klikken', 'search_generic_klikken', 'shopping_klikken', 'folders_oplage', 'kameo_live', 'merkzoekopdrachten'].... Confirm each is not a driver. An omitted driver is credited to whatever correlates with it.
 
 ## Data collection checklist for the next refresh
 
@@ -78,5 +71,3 @@ Audit verdict: **WARN** · 208 periods · weekly · greenfield
 - [ ] Plan variation on purpose: stagger launches, alternate flighting between channels, or run geo splits. Independent variation is the raw material of MMM.
 - [ ] Run pulse tests: 2-4 week spend changes of ±30-50%, or a geo holdout, once a year.
 - [ ] Collect geo-level data or a finer grain to add observations without adding parameters.
-- [ ] Keep an experiment register: channel, design, dates, geos, lift, standard error, spend during test.
-- [ ] Keep a dated event log: launches, price changes, outages, tracking changes, PR, competitor moves. It is the cheapest high-value data an MMM can have.
