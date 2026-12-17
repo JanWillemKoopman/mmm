@@ -1,0 +1,400 @@
+{
+  "project_dir": "/home/user/mmm",
+  "project_type": "brownfield",
+  "project_type_evidence": [
+    "existing pymc-marketing code: ['tests/test_model_factory.py', 'tests/test_plugin_components.py', 'tests/test_project_scan.py']",
+    "existing robyn code: ['tests/test_project_scan.py', 'lib/agent_mmm/backends/robyn_backend.py']",
+    "existing lightweight-mmm code: ['tests/test_backends.py']",
+    "existing meridian code: ['lib/agent_mmm/meridian_runner.py']"
+  ],
+  "environments": {
+    "pymc": false,
+    "meridian": false,
+    "MMM_PYTHON": null
+  },
+  "git": {
+    "git_repo": true,
+    "not_ignored": [
+      "mmm-workspace/"
+    ],
+    "tracked_workspace_files": [
+      "mmm-workspace/audit/audit.json",
+      "mmm-workspace/audit/audit_report.md",
+      "mmm-workspace/audit/data_quality_tips.json",
+      "mmm-workspace/audit/data_quality_tips.md",
+      "mmm-workspace/comparison/comparison.json",
+      "mmm-workspace/comparison/comparison.md",
+      "mmm-workspace/cv/2026-12-06T08-08_cv/cv_report.md",
+      "mmm-workspace/cv/2026-12-06T08-08_cv/cv_summary.json",
+      "mmm-workspace/logs/compare_fits.log",
+      "mmm-workspace/logs/final_and_cv.log",
+      "mmm-workspace/logs/meridian.log",
+      "mmm-workspace/priors/model_config.json",
+      "mmm-workspace/priors/prior_audit_report.md",
+      "mmm-workspace/runs/2026-12-06T00-23_v01/diagnostics.json",
+      "mmm-workspace/runs/2026-12-06T00-23_v01/diagnostics_report.md",
+      "mmm-workspace/runs/2026-12-06T00-23_v01/metrics.json",
+      "mmm-workspace/runs/2026-12-06T00-23_v01/results.json",
+      "mmm-workspace/runs/2026-12-06T08-08_cv_fold1/metrics.json",
+      "mmm-workspace/runs/2026-12-06T08-08_cv_fold1/results.json",
+      "mmm-workspace/runs/2026-12-06T08-08_cv_fold2/metrics.json"
+    ]
+  },
+  "data_files": [
+    {
+      "path": "tests/data/synthetic_weekly.csv",
+      "size_kb": 6.0,
+      "columns": [
+        "date",
+        "y",
+        "spend_sem",
+        "spend_social",
+        "spend_display",
+        "spend_tv",
+        "spend_ooh"
+      ],
+      "kind": "model-ready candidate (date + media + KPI)"
+    },
+    {
+      "path": "tests/data/synthetic_panel.csv",
+      "size_kb": 18.8,
+      "columns": [
+        "date",
+        "y",
+        "spend_sem",
+        "spend_social",
+        "spend_display",
+        "spend_tv",
+        "spend_ooh",
+        "geo"
+      ],
+      "kind": "model-ready candidate (date + media + KPI)"
+    },
+    {
+      "path": "tests/data/raw/geo_lookup.csv",
+      "size_kb": 0.1,
+      "columns": [
+        "market",
+        "region_code",
+        "tier"
+      ],
+      "kind": "unknown"
+    },
+    {
+      "path": "tests/data/raw/google_ads_weekly.csv",
+      "size_kb": 6.0,
+      "columns": [
+        "week",
+        "campaign_type",
+        "cost",
+        "impressions",
+        "conversions",
+        "search_impr_share",
+        "notes_field"
+      ],
+      "kind": "model-ready candidate (date + media + KPI)"
+    },
+    {
+      "path": "tests/data/raw/finance_sales.csv",
+      "size_kb": 3.6,
+      "columns": [
+        "Week Ending",
+        "Net Revenue",
+        "Orders",
+        "Average Selling Price",
+        "Returns Value",
+        "currency"
+      ],
+      "kind": "KPI / sales"
+    },
+    {
+      "path": "tests/data/raw/ooh_geo_panel.csv",
+      "size_kb": 13.8,
+      "columns": [
+        "date",
+        "region",
+        "ooh_spend",
+        "population"
+      ],
+      "kind": "media / spend"
+    },
+    {
+      "path": "tests/data/raw/meta_ads_export.csv",
+      "size_kb": 237.9,
+      "columns": [
+        "Reporting starts",
+        "Campaign name",
+        "Ad Set Name",
+        "Amount spent (GBP)",
+        "Impressions",
+        "Link clicks",
+        "CPC",
+        "Results"
+      ],
+      "kind": "media / spend"
+    },
+    {
+      "path": "tests/data/raw/tv_plan_monthly.csv",
+      "size_kb": 0.6,
+      "columns": [
+        "month",
+        "grp",
+        "tv_spend"
+      ],
+      "kind": "media / spend"
+    },
+    {
+      "path": "data/demo/example_dataset.csv",
+      "size_kb": 12.4,
+      "columns": [
+        "date",
+        "paid_search",
+        "social",
+        "email",
+        "price_index",
+        "competitor_spend",
+        "y"
+      ],
+      "kind": "model-ready candidate (date + media + KPI)"
+    }
+  ],
+  "model_code": {
+    "pymc-marketing": [
+      "tests/test_model_factory.py",
+      "tests/test_plugin_components.py",
+      "tests/test_project_scan.py",
+      "tests/test_backends.py",
+      "tests/test_results_and_compare.py",
+      "lib/agent_mmm/env_setup.py",
+      "lib/agent_mmm/spec.py",
+      "lib/agent_mmm/fit_runner.py",
+      "lib/agent_mmm/backends/__init__.py",
+      "lib/agent_mmm/backends/pymc_backend.py",
+      "lib/agent_mmm/reports/ds.py",
+      ".claude/hooks/pymc/pymc_hooks/code_guard.py"
+    ],
+    "robyn": [
+      "tests/test_project_scan.py",
+      "lib/agent_mmm/backends/robyn_backend.py"
+    ],
+    "lightweight-mmm": [
+      "tests/test_backends.py"
+    ],
+    "meridian": [
+      "lib/agent_mmm/meridian_runner.py"
+    ]
+  },
+  "model_artifacts": [],
+  "stages": [
+    {
+      "num": 0,
+      "title": "Frame the decision",
+      "command": "(conversation)",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 1,
+      "title": "Discover",
+      "command": "/mmm-discover",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 2,
+      "title": "Intake and spec",
+      "command": "/mmm-intake",
+      "status": "unconfirmed",
+      "optional": false,
+      "artifacts_found": [
+        "spec.yaml"
+      ],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 3,
+      "title": "Build the dataset",
+      "command": "/mmm-map-channels, /mmm-reconcile, /mmm-prepare-data",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 4,
+      "title": "Audit and improvement plan",
+      "command": "/mmm-analyze-data",
+      "status": "unconfirmed",
+      "optional": false,
+      "artifacts_found": [
+        "audit/audit.json",
+        "audit/data_quality_tips.json"
+      ],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 5,
+      "title": "Research",
+      "command": "/mmm-research",
+      "status": "todo",
+      "optional": true,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 6,
+      "title": "Causal specification",
+      "command": "/mmm-recommend-controls",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 7,
+      "title": "Priors",
+      "command": "/mmm-recommend-priors",
+      "status": "unconfirmed",
+      "optional": false,
+      "artifacts_found": [
+        "priors/model_config.json"
+      ],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 8,
+      "title": "Fit",
+      "command": "/mmm-fit",
+      "status": "unconfirmed",
+      "optional": false,
+      "artifacts_found": [
+        "runs/2026-12-06T00-23_v01/metrics.json",
+        "runs/2026-12-06T08-08_cv_fold1/metrics.json",
+        "runs/2026-12-06T08-08_cv_fold2/metrics.json",
+        "runs/2026-12-06T08-08_cv_fold3/metrics.json",
+        "runs/2026-12-06_final_alldata/metrics.json",
+        "runs/2026-12-06_meridian_holdout/metrics.json",
+        "runs/2026-12-06_pymc_holdout/metrics.json"
+      ],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 9,
+      "title": "Diagnose",
+      "command": "/mmm-diagnose",
+      "status": "unconfirmed",
+      "optional": false,
+      "artifacts_found": [
+        "runs/2026-12-06T00-23_v01/diagnostics_report.md",
+        "runs/2026-12-06_final_alldata/diagnostics_report.md"
+      ],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 10,
+      "title": "Validate and compare",
+      "command": "/mmm-compare",
+      "status": "unconfirmed",
+      "optional": false,
+      "artifacts_found": [
+        "comparison/comparison.md"
+      ],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 11,
+      "title": "Improve",
+      "command": "/mmm-improve",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 12,
+      "title": "Interpret and budget scenarios",
+      "command": "/mmm-budget",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 13,
+      "title": "Experiment roadmap",
+      "command": "/mmm-experiment-plan",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    },
+    {
+      "num": 14,
+      "title": "Deliver",
+      "command": "/mmm-report, /mmm-present",
+      "status": "todo",
+      "optional": false,
+      "artifacts_found": [],
+      "note": "",
+      "recorded_at": ""
+    }
+  ],
+  "next_stage": 0,
+  "stale": [
+    "audit/audit.json is older than ['spec.yaml'] \u2014 re-run before relying on it",
+    "priors/model_config.json is older than ['spec.yaml'] \u2014 re-run before relying on it",
+    "runs/*/metrics.json is older than ['spec.yaml'] \u2014 re-run before relying on it",
+    "comparison/comparison.json is older than ['runs/*/results.json'] \u2014 re-run before relying on it"
+  ],
+  "questions": [
+    {
+      "topic": "project",
+      "question": "Existing MMM work was found (see evidence). Is this a refresh of that model, a rebuild, or unrelated?",
+      "why": "A refresh reuses its priors and must explain differences from its results; a rebuild starts clean."
+    },
+    {
+      "topic": "project",
+      "question": "Which results from the previous model do stakeholders already believe (ROAS, contribution shares)?",
+      "why": "New results are judged against them; large differences need an explanation ready."
+    },
+    {
+      "topic": "decision",
+      "question": "What decision will this model inform, by when, and what would change if the answer came back differently?",
+      "why": "It sets the precision needed, the channel granularity, and whether an MMM is the right tool."
+    },
+    {
+      "topic": "environment",
+      "question": "No project environment yet. Set one up now with /mmm-setup (profile: core, pymc or meridian)?",
+      "why": "Every command after this runs inside it."
+    },
+    {
+      "topic": "security",
+      "question": "These are not git-ignored: ['mmm-workspace/']. May I add them to .gitignore?",
+      "why": "mmm-workspace/ will hold client spend and sales data."
+    },
+    {
+      "topic": "security",
+      "question": "Workspace files are already tracked by git. Did they contain client data?",
+      "why": "Untracking does not remove them from history."
+    }
+  ],
+  "truncated": false
+}

@@ -5,10 +5,11 @@
     "existing pymc-marketing code: ['tests/test_model_factory.py', 'tests/test_plugin_components.py', 'tests/test_project_scan.py']",
     "existing robyn code: ['tests/test_project_scan.py', 'lib/agent_mmm/backends/robyn_backend.py']",
     "existing lightweight-mmm code: ['tests/test_backends.py']",
-    "existing meridian code: ['lib/agent_mmm/meridian_runner.py']"
+    "existing meridian code: ['lib/agent_mmm/meridian_runner.py']",
+    "model config: mmm-workspace-demo/priors/model_config.json"
   ],
   "environments": {
-    "pymc": false,
+    "pymc": true,
     "meridian": false,
     "MMM_PYTHON": null
   },
@@ -17,28 +18,7 @@
     "not_ignored": [
       "mmm-workspace/"
     ],
-    "tracked_workspace_files": [
-      "mmm-workspace/audit/audit.json",
-      "mmm-workspace/audit/audit_report.md",
-      "mmm-workspace/audit/data_quality_tips.json",
-      "mmm-workspace/audit/data_quality_tips.md",
-      "mmm-workspace/comparison/comparison.json",
-      "mmm-workspace/comparison/comparison.md",
-      "mmm-workspace/cv/2026-12-06T08-08_cv/cv_report.md",
-      "mmm-workspace/cv/2026-12-06T08-08_cv/cv_summary.json",
-      "mmm-workspace/logs/compare_fits.log",
-      "mmm-workspace/logs/final_and_cv.log",
-      "mmm-workspace/logs/meridian.log",
-      "mmm-workspace/priors/model_config.json",
-      "mmm-workspace/priors/prior_audit_report.md",
-      "mmm-workspace/runs/2026-12-06T00-23_v01/diagnostics.json",
-      "mmm-workspace/runs/2026-12-06T00-23_v01/diagnostics_report.md",
-      "mmm-workspace/runs/2026-12-06T00-23_v01/metrics.json",
-      "mmm-workspace/runs/2026-12-06T00-23_v01/results.json",
-      "mmm-workspace/runs/2026-12-06T08-08_cv_fold1/metrics.json",
-      "mmm-workspace/runs/2026-12-06T08-08_cv_fold1/results.json",
-      "mmm-workspace/runs/2026-12-06T08-08_cv_fold2/metrics.json"
-    ]
+    "tracked_workspace_files": []
   },
   "data_files": [
     {
@@ -144,6 +124,53 @@
       "kind": "media / spend"
     },
     {
+      "path": "data/demo/swiss_sense_synthetisch.csv",
+      "size_kb": 67.1,
+      "columns": [
+        "date",
+        "omzet",
+        "omzet_slapen",
+        "omzet_beddengoed",
+        "omzet_winkel",
+        "omzet_online",
+        "tv",
+        "radio",
+        "online_video",
+        "meta",
+        "tiktok",
+        "search_brand",
+        "search_generic",
+        "shopping_pmax",
+        "display",
+        "affiliate",
+        "folders",
+        "pr_influencers",
+        "kameo_media",
+        "tv_grp",
+        "radio_grp",
+        "online_video_impressies",
+        "meta_impressies",
+        "tiktok_impressies",
+        "search_brand_klikken",
+        "search_generic_klikken",
+        "shopping_klikken",
+        "display_impressies",
+        "folders_oplage",
+        "email_sends",
+        "korting_basis_pct",
+        "extra_actie",
+        "extra_korting_pct",
+        "black_friday_week",
+        "winkels_nl",
+        "consumentenvertrouwen_grote_aankopen",
+        "prijsindex_woninginrichting",
+        "temperatuur_gem",
+        "feestdag_week",
+        "schoolvakantie_aandeel"
+      ],
+      "kind": "media / spend"
+    },
+    {
       "path": "data/demo/example_dataset.csv",
       "size_kb": 12.4,
       "columns": [
@@ -156,6 +183,34 @@
         "y"
       ],
       "kind": "model-ready candidate (date + media + KPI)"
+    },
+    {
+      "path": "data/demo/bronnen/cbs_83693NED_consumentenvertrouwen.csv",
+      "size_kb": 1.1,
+      "columns": [
+        "periode",
+        "consumentenvertrouwen",
+        "gunstige_tijd_grote_aankopen"
+      ],
+      "kind": "unknown"
+    },
+    {
+      "path": "data/demo/bronnen/cbs_86141NED_cpi_meubelen_voor_het_huis.csv",
+      "size_kb": 1.0,
+      "columns": [
+        "periode",
+        "cpi_2025_100"
+      ],
+      "kind": "unknown"
+    },
+    {
+      "path": "data/demo/bronnen/knmi_260_debilt_daggemiddelde_temperatuur.csv",
+      "size_kb": 21.1,
+      "columns": [
+        "datum",
+        "tg_graden"
+      ],
+      "kind": "unknown"
     }
   ],
   "model_code": {
@@ -184,7 +239,12 @@
       "lib/agent_mmm/meridian_runner.py"
     ]
   },
-  "model_artifacts": [],
+  "model_artifacts": [
+    {
+      "path": "mmm-workspace-demo/priors/model_config.json",
+      "kind": "model config"
+    }
+  ],
   "stages": [
     {
       "num": 0,
@@ -265,11 +325,9 @@
       "num": 7,
       "title": "Priors",
       "command": "/mmm-recommend-priors",
-      "status": "unconfirmed",
+      "status": "todo",
       "optional": false,
-      "artifacts_found": [
-        "priors/model_config.json"
-      ],
+      "artifacts_found": [],
       "note": "",
       "recorded_at": ""
     },
@@ -277,17 +335,9 @@
       "num": 8,
       "title": "Fit",
       "command": "/mmm-fit",
-      "status": "unconfirmed",
+      "status": "todo",
       "optional": false,
-      "artifacts_found": [
-        "runs/2026-12-06T00-23_v01/metrics.json",
-        "runs/2026-12-06T08-08_cv_fold1/metrics.json",
-        "runs/2026-12-06T08-08_cv_fold2/metrics.json",
-        "runs/2026-12-06T08-08_cv_fold3/metrics.json",
-        "runs/2026-12-06_final_alldata/metrics.json",
-        "runs/2026-12-06_meridian_holdout/metrics.json",
-        "runs/2026-12-06_pymc_holdout/metrics.json"
-      ],
+      "artifacts_found": [],
       "note": "",
       "recorded_at": ""
     },
@@ -295,12 +345,9 @@
       "num": 9,
       "title": "Diagnose",
       "command": "/mmm-diagnose",
-      "status": "unconfirmed",
+      "status": "todo",
       "optional": false,
-      "artifacts_found": [
-        "runs/2026-12-06T00-23_v01/diagnostics_report.md",
-        "runs/2026-12-06_final_alldata/diagnostics_report.md"
-      ],
+      "artifacts_found": [],
       "note": "",
       "recorded_at": ""
     },
@@ -308,11 +355,9 @@
       "num": 10,
       "title": "Validate and compare",
       "command": "/mmm-compare",
-      "status": "unconfirmed",
+      "status": "todo",
       "optional": false,
-      "artifacts_found": [
-        "comparison/comparison.md"
-      ],
+      "artifacts_found": [],
       "note": "",
       "recorded_at": ""
     },
@@ -358,12 +403,7 @@
     }
   ],
   "next_stage": 0,
-  "stale": [
-    "audit/audit.json is older than ['spec.yaml'] \u2014 re-run before relying on it",
-    "priors/model_config.json is older than ['spec.yaml'] \u2014 re-run before relying on it",
-    "runs/*/metrics.json is older than ['spec.yaml'] \u2014 re-run before relying on it",
-    "comparison/comparison.json is older than ['runs/*/results.json'] \u2014 re-run before relying on it"
-  ],
+  "stale": [],
   "questions": [
     {
       "topic": "project",
@@ -381,19 +421,9 @@
       "why": "It sets the precision needed, the channel granularity, and whether an MMM is the right tool."
     },
     {
-      "topic": "environment",
-      "question": "No project environment yet. Set one up now with /mmm-setup (profile: core, pymc or meridian)?",
-      "why": "Every command after this runs inside it."
-    },
-    {
       "topic": "security",
       "question": "These are not git-ignored: ['mmm-workspace/']. May I add them to .gitignore?",
       "why": "mmm-workspace/ will hold client spend and sales data."
-    },
-    {
-      "topic": "security",
-      "question": "Workspace files are already tracked by git. Did they contain client data?",
-      "why": "Untracking does not remove them from history."
     }
   ],
   "truncated": false
