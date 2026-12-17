@@ -4,7 +4,7 @@ framework: pymc-marketing
 company_name: "Swiss Sense (synthetische oefendata)"
 industry: retail
 region: NL
-data_path: data/demo/swiss_sense_synthetisch.csv
+data_path: mmm-workspace/data/swiss_sense_modeldata.csv
 date_column: date
 target_column: omzet_winkel
 target_unit:
@@ -28,24 +28,25 @@ channels:
   - {column: kameo_media, label: Kameo Sleep-campagnes, channel_type: other, role: paid_media}
   - {column: email_sends, label: Email, channel_type: email, role: organic_media}
 controls:
-  - {column: korting_basis_pct, label: Vaste korting, category: pricing, expected_sign: positive}
-  - {column: extra_korting_pct, label: Extra korting, category: pricing, expected_sign: positive}
+  - {column: korting_basis_pct_z, label: Vaste korting, category: pricing, expected_sign: positive}
+  - {column: extra_korting_pct_z, label: Extra korting, category: pricing, expected_sign: positive}
   - {column: black_friday_week, label: Black Friday, category: calendar, expected_sign: positive}
-  - {column: winkels_nl, label: Winkels NL, category: distribution, expected_sign: positive}
-  - {column: consumentenvertrouwen_grote_aankopen, label: Consumentenvertrouwen grote aankopen, category: macro, expected_sign: positive}
-  - {column: prijsindex_woninginrichting, label: Prijsindex meubelen, category: pricing, expected_sign: unconstrained}
-  - {column: temperatuur_gem, label: Temperatuur, category: other, expected_sign: unconstrained}
+  - {column: winkels_nl_z, label: Winkels NL, category: distribution, expected_sign: positive}
+  - {column: consumentenvertrouwen_grote_aankopen_z, label: Consumentenvertrouwen grote aankopen, category: macro, expected_sign: positive}
+  - {column: prijsindex_woninginrichting_z, label: Prijsindex meubelen, category: pricing, expected_sign: unconstrained}
+  - {column: temperatuur_gem_z, label: Temperatuur, category: other, expected_sign: unconstrained}
   - {column: feestdag_week, label: Feestdag, category: calendar, expected_sign: unconstrained}
   - {column: schoolvakantie_aandeel, label: Schoolvakantie, category: calendar, expected_sign: negative}
   - {column: salarisweek, label: Salarisweek, category: calendar, expected_sign: positive}
-  - {column: concurrent_mediadruk, label: Concurrentie, category: competitive, expected_sign: negative}
+  - {column: trend_z, label: Trend (jaren), category: other, expected_sign: unconstrained}
+  - {column: concurrent_mediadruk_z, label: Concurrentie, category: competitive, expected_sign: negative}
 experiments:
   - channel: meta
     design: geo_holdout
     start_date: 2025-04-07
     end_date: 2025-05-18
-    baseline_spend: 32547.52
-    spend_during_test: 8136.88
+    baseline_spend: 29322.09
+    spend_during_test: 7330.52
     lift_absolute: 10474.0
     lift_se: 2225.0
     scope: channel

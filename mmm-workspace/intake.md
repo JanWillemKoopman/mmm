@@ -4,7 +4,27 @@
 
 *Blinde toets: bij het invullen is níets gebruikt uit `data/demo/swiss_sense_waarheid.md`. Er staan dus geen effecten, naijltijden of ROAS-waarden in deze intake.*
 
-## Samenvatting
+## In het kort (in gewone taal)
+
+**Wat wil Swiss Sense weten?** Swiss Sense geeft steeds meer geld uit aan online reclame: Google, Meta, TikTok, video en banners. De meeste bedden worden in de winkel verkocht. Google en Meta laten alleen zien wat er online wordt gekocht, dus niemand weet hoeveel winkelverkoop die online reclame oplevert. Dat is de vraag van dit onderzoek. Het antwoord bepaalt hoe het mediabudget voor 2027 wordt verdeeld.
+
+**Wat gaan we doen?** We kijken naar vier jaar weekcijfers: omzet, wat er per week aan elk mediakanaal is uitgegeven, de acties en kortingen, het weer, de feestdagen en het aantal winkels. Een rekenmodel zoekt uit welk deel van de omzet door elk kanaal komt en welk deel er toch wel was geweest. Dat doen we twee keer: één keer voor de omzet in de winkel en één keer voor de omzet online. Zo zien we per kanaal wat het oplevert in de winkel, online en samen.
+
+**Wat nemen we mee?** Veertien kanalen: tv, radio en folders (offline), en tien online kanalen, waaronder Google zoeken, Meta, TikTok, video, banners, affiliate, influencers, Kameo-campagnes en e-mail. Daarnaast nemen we alles mee wat de omzet beïnvloedt maar geen reclame is: korting, Black Friday, het aantal winkels, het consumentenvertrouwen, de prijzen, het weer, vakanties en feestdagen.
+
+**Wat nemen we bewust níet mee?** Websitebezoek, afspraken en winkelbezoek. Die zijn een gevolg van reclame. Als je ze meeneemt, "verklaart" het model de omzet met het winkelbezoek en lijkt het alsof de reclame niets doet. Ook de opbrengst die Google en Meta zelf rapporteren gaat er niet in. Die gebruiken we alleen om te vergelijken.
+
+**Waar moeten we op letten?**
+- Tv en radio lopen meestal in dezelfde weken. Het model kan ze daardoor moeilijk uit elkaar houden.
+- Tv zorgt ervoor dat meer mensen op "Swiss Sense" googelen. Zoeken op de merknaam lijkt daardoor beter te werken dan het doet.
+- Affiliatekosten stijgen vanzelf als de verkoop stijgt, want het is een commissie.
+
+**Welke aannames hebben we gedaan?** Swiss Sense publiceert geen omzet, mediabudgetten of interne cijfers. Die hebben we ingevuld met onderbouwde schattingen, en elke schatting staat hieronder als "aanname" gemarkeerd. Voor het budgetadvies gaan we uit van:
+- een totaal budget dat gelijk blijft (ongeveer € 16,5 miljoen per jaar);
+- tv die niet onder 60% van het huidige niveau zakt;
+- geen kanaal dat meer dan verdubbelt.
+
+## Samenvatting in een tabel
 
 | Onderwerp | Keuze |
 |---|---|

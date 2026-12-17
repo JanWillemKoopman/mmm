@@ -1,0 +1,85 @@
+{
+  "run_id": "eind_winkel",
+  "started_at": "2026-12-17T15:19:56.393398",
+  "framework": "pymc-marketing",
+  "sampler_config": {
+    "draws": 2000,
+    "tune": 3000,
+    "chains": 4,
+    "target_accept": 0.97
+  },
+  "spec": {
+    "company": "Swiss Sense (synthetische oefendata)",
+    "channels": [
+      "tv",
+      "radio",
+      "online_video",
+      "meta",
+      "tiktok",
+      "search_generic",
+      "shopping_pmax",
+      "display",
+      "folders",
+      "pr_influencers",
+      "kameo_media",
+      "email_sends"
+    ],
+    "controls": [
+      "korting_basis_pct_z",
+      "extra_korting_pct_z",
+      "black_friday_week",
+      "winkels_nl_z",
+      "consumentenvertrouwen_grote_aankopen_z",
+      "prijsindex_woninginrichting_z",
+      "temperatuur_gem_z",
+      "feestdag_week",
+      "schoolvakantie_aandeel",
+      "salarisweek",
+      "trend_z",
+      "concurrent_mediadruk_z"
+    ],
+    "target": "omzet_winkel",
+    "granularity": "weekly"
+  },
+  "holdout_periods": 0,
+  "provenance": {
+    "data_path": "mmm-workspace/data/swiss_sense_modeldata.csv",
+    "data_fingerprint": "c5656b08fceed00f",
+    "random_seed": 42,
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+      "pymc_marketing": "1.5.0",
+      "pymc": "6.4.0",
+      "arviz": "1.3.0",
+      "pytensor": "3.3.8",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2"
+    }
+  },
+  "prior_pc": {
+    "ran": true,
+    "coverage_90": 1.0,
+    "band_width_vs_data_range": 9.41,
+    "notes": []
+  },
+  "calibration": {
+    "applied": true,
+    "n_tests": 1,
+    "channels": [
+      "meta"
+    ]
+  },
+  "r2_insample": null,
+  "mape_insample": null,
+  "metrics_error": "cannot reshape array of size 8000 into shape (208)",
+  "completed_at": "2026-12-17T15:25:21.499031",
+  "model_path": "/home/user/mmm/mmm-workspace/runs/eind_winkel/model.nc",
+  "idata_path": "/home/user/mmm/mmm-workspace/runs/eind_winkel/model.nc",
+  "results_path": "/home/user/mmm/mmm-workspace/runs/eind_winkel/results.json",
+  "holdout_fit": {
+    "r2_holdout": null,
+    "mape_holdout": null,
+    "wmape_holdout": null
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "run_id": "eind_winkel",
+  "checks": {
+    "convergence": {
+      "available": true,
+      "max_rhat": 1.0017,
+      "worst_rhat_param": "total_media_contribution_original_scale",
+      "min_ess_bulk": 4289.5,
+      "worst_ess_param": "channel_contribution[2023-06-26T00:00:00.000000000, meta]",
+      "min_ess_tail": 3655.8,
+      "n_divergences": 0,
+      "n_chains": 4,
+      "ess_per_chain": 1072.4,
+      "rhat_ok": true,
+      "ess_ok": true
+    },
+    "fit": {
+      "r2_insample": null
+    },
+    "overfit": {
+      "available": false,
+      "gap": null
+    },
+    "decomposition": {
+      "available": true,
+      "original_scale": true,
+      "target_scale": 5225022.0,
+      "totals": {
+        "intercept": 475559857.3245,
+        "seasonality": 111594.0361,
+        "controls": -8087949.4108,
+        "media": 189998703.1581
+      },
+      "shares": {
+        "intercept": 0.7232,
+        "seasonality": 0.0002,
+        "controls": -0.0123,
+        "media": 0.2889
+      },
+      "grand_total": 657582205.1079
+    },
+    "baseline": {
+      "available": true,
+      "components": [
+        "intercept",
+        "seasonality",
+        "controls"
+      ],
+      "baseline_total": 467583501.9498,
+      "baseline_share": 0.7111,
+      "component_shares": {
+        "intercept": 0.7232,
+        "seasonality": 0.0002,
+        "controls": -0.0123
+      },
+      "negative_periods": 0,
+      "negative_pct": 0.0,
+      "min_baseline": 1396149.1425,
+      "trend_drift_pct": 1.7
+    },
+    "prior_contraction": {
+      "saturation_lam": {
+        "prior_sd": 0.97202,
+        "posterior_sd": 0.96113,
+        "contraction": 0.0112,
+        "prior_dominated": true
+      },
+      "saturation_beta": {
+        "prior_sd": 0.05097,
+        "posterior_sd": 0.02897,
+        "contraction": 0.4317,
+        "prior_dominated": false
+      },
+      "adstock_alpha": {
+        "prior_sd": 0.1557,
+        "posterior_sd": 0.14547,
+        "contraction": 0.0657,
+        "prior_dominated": true
+      },
+      "gamma_fourier": {
+        "prior_sd": 0.42855,
+        "posterior_sd": 0.0054,
+        "contraction": 0.9874,
+        "prior_dominated": false
+      },
+      "gamma_control": {
+        "prior_sd": 0.50112,
+        "posterior_sd": 0.00802,
+        "contraction": 0.984,
+        "prior_dominated": false
+      },
+      "mu": {
+        "prior_sd": 1.68016,
+        "posterior_sd": 0.01147,
+        "contraction": 0.9932,
+        "prior_dominated": false
+      }
+    },
+    "attribution_plausibility": {
+      "available": true,
+      "channel_contribution_total": 189998703.1581,
+      "channel_shares_pct": {
+        "tv": 24.2,
+        "radio": 7.9,
+        "online_video": 6.1,
+        "meta": 7.5,
+        "tiktok": 0.6,
+        "search_generic": 16.3,
+        "shopping_pmax": 11.3,
+        "display": 2.5,
+        "folders": 15.0,
+        "pr_influencers": 0.8,
+        "kameo_media": 1.7,
+        "email_sends": 6.1
+      },
+      "media_share": 0.2889,
+      "dominant_channel": null,
+      "negative_channels": {},
+      "implied_roas": {
+        "tv": 2.062,
+        "radio": 2.94,
+        "online_video": 2.584,
+        "meta": 1.886,
+        "tiktok": 1.309,
+        "search_generic": 6.063,
+        "shopping_pmax": 4.217,
+        "display": 1.466,
+        "folders": 5.599,
+        "pr_influencers": 1.182,
+        "kameo_media": 3.56,
+        "email_sends": 0.141
+      }
+    }
+  },
+  "warnings": [
+    "No cross-validation run, so generalisation is unknown. An MMM that has never been asked to predict unseen weeks has not been validated.",
+    "Prior-dominated parameters (posterior barely narrower than prior): saturation_lam, adstock_alpha. The data did not identify these; their posteriors restate your assumptions. Say so in the report rather than presenting them as findings."
+  ],
+  "errors": [],
+  "summary": {
+    "tier": "PASS",
+    "n_errors": 0,
+    "n_warnings": 2,
+    "rhat_ok": true,
+    "ess_ok": true,
+    "divergences_ok": true,
+    "overfit_ok": true,
+    "baseline_ok": true
+  }
+}

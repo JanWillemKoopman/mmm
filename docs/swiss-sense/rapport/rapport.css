@@ -1,0 +1,141 @@
+/* Swiss Sense-huisstijl (afgeleid van de CSS van swisssense.nl: Raleway, antraciet #1C2125,
+   rood #E30414, lichtgrijs #F2F2F1, warm beige uit de beeldtaal). Geen logo. */
+@font-face { font-family: "Raleway"; font-weight: 100 900; font-style: normal;
+  src: url("fonts/raleway-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Raleway"; font-weight: 100 900; font-style: normal;
+  src: url("fonts/raleway-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+20AC; }
+@font-face { font-family: "Raleway"; font-weight: 100 900; font-style: italic;
+  src: url("fonts/raleway-latin-wght-italic.woff2") format("woff2"); }
+
+:root {
+  --ink: #1C2125; --ink-2: #33373B; --muted: #5F6468; --line: #E4E4E4;
+  --red: #E30414; --red-hover: #E72A37; --grey: #F2F2F1; --beige: #EDE6DD; --beige-2: #F6F2EC;
+  --winkel: #2F6FA0; --online: #B8862E;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Raleway", Arial, sans-serif; color: var(--ink); font-size: 10pt;
+  line-height: 1.55; font-feature-settings: "lnum" 1, "tnum" 1; background: #fff; }
+
+@page { size: A4; margin: 20mm 18mm 22mm 18mm; }
+
+/* ---------- omslag ---------- */
+.omslag { height: 297mm; width: 210mm; position: relative; overflow: hidden; background: var(--ink);
+  color: #fff; page-break-after: always; break-after: page; }
+.omslag .vlak { position: absolute; left: 0; right: 0; bottom: 0; height: 118mm; background: var(--beige); }
+.omslag .merk { position: absolute; top: 22mm; left: 20mm; font-weight: 800; letter-spacing: .32em;
+  font-size: 10pt; text-transform: uppercase; }
+.omslag .merk span { color: var(--red); }
+.omslag .rood { position: absolute; top: 66mm; left: 20mm; width: 26mm; height: 3mm; background: var(--red); }
+.omslag h1 { position: absolute; top: 76mm; left: 20mm; right: 20mm; margin: 0; font-size: 36pt;
+  line-height: 1.08; font-weight: 800; letter-spacing: -.01em; }
+.omslag .sub { position: absolute; top: 140mm; left: 20mm; right: 30mm; font-size: 13pt; font-weight: 500;
+  color: #D9D9D9; line-height: 1.45; }
+.omslag .meta { position: absolute; bottom: 24mm; left: 20mm; right: 20mm; color: var(--ink);
+  font-size: 9.5pt; display: flex; justify-content: space-between; align-items: flex-end; }
+.omslag .meta b { display: block; font-size: 11pt; }
+.omslag .stempel { position: absolute; bottom: 60mm; left: 20mm; right: 20mm; color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 4px; padding: 4mm 5mm; font-size: 9pt; background: #fff; }
+.omslag .stempel b { color: var(--red); }
+.omslag .kpi { position: absolute; top: 182mm; left: 20mm; right: 20mm; display: grid;
+  grid-template-columns: repeat(3, 1fr); gap: 5mm; color: var(--ink); }
+
+/* ---------- algemene pagina-indeling ---------- */
+.pagina { page-break-before: always; break-before: page; }
+.hoofdstuk { page-break-before: always; break-before: page; }
+.hoofdstuk > .hnr { font-size: 9pt; font-weight: 700; color: var(--red); letter-spacing: .14em;
+  text-transform: uppercase; margin-bottom: 1mm; }
+h1.h { font-size: 24pt; line-height: 1.12; margin: 0 0 6mm 0; font-weight: 800; letter-spacing: -.01em; }
+h1.h::after { content: ""; display: block; width: 16mm; height: 2.2px; background: var(--red); margin-top: 4mm; }
+h2 { font-size: 13.5pt; margin: 8mm 0 2.5mm; font-weight: 700; line-height: 1.25; break-after: avoid; }
+h3 { font-size: 11pt; margin: 5mm 0 1.5mm; font-weight: 700; break-after: avoid; }
+p { margin: 0 0 3mm; }
+.lead { font-size: 12pt; line-height: 1.5; font-weight: 500; color: var(--ink-2); margin-bottom: 5mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+li { margin-bottom: 1.2mm; }
+a { color: var(--ink); text-decoration: underline; }
+strong { font-weight: 700; }
+.klein { font-size: 8.5pt; color: var(--muted); }
+.rood { color: var(--red); }
+
+/* ---------- blokken ---------- */
+.kader { background: var(--beige-2); border-radius: 4px; padding: 4.5mm 5.5mm; margin: 4mm 0 5mm;
+  break-inside: avoid; }
+.kader.grijs { background: var(--grey); }
+.kader.donker { background: var(--ink); color: #fff; }
+.kader.donker .klein { color: #C9CBCD; }
+.kader h3 { margin-top: 0; }
+.kader.rand { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--red); }
+.kernboodschap { border-left: 3px solid var(--red); padding: 1mm 0 1mm 4.5mm; margin: 4mm 0;
+  font-size: 11pt; font-weight: 600; break-inside: avoid; }
+.voorwie { display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: .6mm 2.2mm; border-radius: 3px; margin-right: 1.5mm;
+  background: var(--grey); color: var(--ink); }
+.voorwie.dir { background: var(--ink); color: #fff; }
+.voorwie.mkt { background: var(--red); color: #fff; }
+.voorwie.an { background: var(--beige); }
+
+.tegels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0 6mm; break-inside: avoid; }
+.tegels.vier { grid-template-columns: repeat(4, 1fr); }
+.tegels.twee { grid-template-columns: repeat(2, 1fr); }
+.tegel { background: var(--beige-2); border-radius: 4px; padding: 4mm 4.5mm; }
+.tegel .getal { font-size: 20pt; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
+.tegel .getal.rood { color: var(--red); }
+.tegel .wat { font-size: 8.5pt; font-weight: 600; margin-top: 1.5mm; line-height: 1.35; }
+.tegel .iv { font-size: 7.8pt; color: var(--muted); margin-top: 1mm; line-height: 1.35; }
+.omslag .tegel { background: #fff; }
+
+figure { margin: 4mm 0 5mm; break-inside: avoid; }
+figure img { width: 100%; display: block; }
+figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; line-height: 1.4; }
+figcaption b { color: var(--ink); }
+
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 8.6pt; break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 700; border-bottom: 1.5px solid var(--ink); padding: 1.6mm 2mm;
+  vertical-align: bottom; }
+td { border-bottom: 1px solid var(--line); padding: 1.6mm 2mm; vertical-align: top; }
+td.r, th.r { text-align: right; white-space: nowrap; }
+tr.som td { font-weight: 700; border-top: 1.5px solid var(--ink); }
+tr.groep td { background: var(--grey); font-weight: 700; }
+.status { display: inline-block; font-weight: 700; font-size: 7.8pt; padding: .3mm 1.8mm; border-radius: 3px; }
+.status.ok { background: #E3EFE6; color: #0D6B3A; }
+.status.let { background: #FCEFD9; color: #8A5300; }
+.status.nee { background: #FDE3E6; color: #A1000E; }
+
+/* ---------- inhoudsopgave ---------- */
+.toc { list-style: none; padding: 0; margin: 0; }
+.toc li { display: flex; align-items: baseline; margin: 0; padding: 2.1mm 0; border-bottom: 1px solid var(--line); }
+.toc li.sub { padding: 1.1mm 0 1.1mm 9mm; border-bottom: none; font-size: 9pt; color: var(--ink-2); }
+.toc .nr { width: 9mm; font-weight: 800; color: var(--red); flex: none; }
+.toc .t { flex: 1; font-weight: 600; }
+.toc li.sub .t { font-weight: 500; }
+.toc .p { width: 12mm; text-align: right; font-weight: 600; flex: none; }
+.toc .doel { font-size: 7.5pt; margin-left: 2mm; }
+
+/* ---------- stappen / schema ---------- */
+.stappen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; break-inside: avoid; }
+.stap { border-top: 3px solid var(--ink); padding-top: 2mm; font-size: 8.6pt; }
+.stap b { display: block; font-size: 9.5pt; margin-bottom: 1mm; }
+.stap .n { color: var(--red); font-weight: 800; }
+
+.kanaalkop { display: flex; justify-content: space-between; align-items: baseline; }
+.label-groep { font-size: 8pt; font-weight: 700; padding: .5mm 2mm; border-radius: 3px; color: #fff; }
+.label-groep.online { background: var(--red); }
+.label-groep.offline { background: var(--ink); }
+
+.twee-kol { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.disclaimer-balk { background: var(--ink); color: #fff; font-size: 8.5pt; padding: 3mm 5mm; border-radius: 4px;
+  margin: 0 0 5mm; }
+.disclaimer-balk b { color: #fff; }
+.disclaimer-balk .r { color: var(--red); font-weight: 800; }
+
+/* ---------- scherm ---------- */
+@media screen {
+  body { background: #E9E6E1; }
+  .omslag, .vel { margin: 10mm auto; box-shadow: 0 4px 24px rgba(28,33,37,.15); }
+  .vel { width: 210mm; background: #fff; padding: 18mm 18mm 22mm; }
+}
+@media print { .vel { padding: 0; } }

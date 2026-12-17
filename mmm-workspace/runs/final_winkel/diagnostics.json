@@ -1,0 +1,154 @@
+{
+  "run_id": "final_winkel",
+  "checks": {
+    "convergence": {
+      "available": true,
+      "max_rhat": 1.0016,
+      "worst_rhat_param": "adstock_alpha[kameo_media]",
+      "min_ess_bulk": 4084.8,
+      "worst_ess_param": "channel_contribution[2025-10-27T00:00:00.000000000, radio]",
+      "min_ess_tail": 3217.4,
+      "n_divergences": 0,
+      "n_chains": 4,
+      "ess_per_chain": 1021.2,
+      "rhat_ok": true,
+      "ess_ok": true
+    },
+    "fit": {
+      "r2_insample": null
+    },
+    "overfit": {
+      "available": false,
+      "gap": null
+    },
+    "decomposition": {
+      "available": true,
+      "original_scale": true,
+      "target_scale": 5225022.0,
+      "totals": {
+        "intercept": 420290497.3376,
+        "seasonality": 21539.4467,
+        "controls": -6530490.0259,
+        "media": 243314422.3859
+      },
+      "shares": {
+        "intercept": 0.6396,
+        "seasonality": 0.0,
+        "controls": -0.0099,
+        "media": 0.3703
+      },
+      "grand_total": 657095969.1442
+    },
+    "baseline": {
+      "available": true,
+      "components": [
+        "intercept",
+        "seasonality",
+        "controls"
+      ],
+      "baseline_total": 413781546.7583,
+      "baseline_share": 0.6297,
+      "component_shares": {
+        "intercept": 0.6396,
+        "seasonality": 0.0,
+        "controls": -0.0099
+      },
+      "negative_periods": 0,
+      "negative_pct": 0.0,
+      "min_baseline": 1179101.2939,
+      "trend_drift_pct": 2.9
+    },
+    "prior_contraction": {
+      "saturation_lam": {
+        "prior_sd": 0.99037,
+        "posterior_sd": 0.98872,
+        "contraction": 0.0017,
+        "prior_dominated": true
+      },
+      "saturation_beta": {
+        "prior_sd": 0.04456,
+        "posterior_sd": 0.02635,
+        "contraction": 0.4088,
+        "prior_dominated": false
+      },
+      "adstock_alpha": {
+        "prior_sd": 0.14433,
+        "posterior_sd": 0.13546,
+        "contraction": 0.0615,
+        "prior_dominated": true
+      },
+      "gamma_fourier": {
+        "prior_sd": 0.41493,
+        "posterior_sd": 0.00609,
+        "contraction": 0.9853,
+        "prior_dominated": false
+      },
+      "gamma_control": {
+        "prior_sd": 0.50426,
+        "posterior_sd": 0.00757,
+        "contraction": 0.985,
+        "prior_dominated": false
+      },
+      "mu": {
+        "prior_sd": 1.56552,
+        "posterior_sd": 0.01084,
+        "contraction": 0.9931,
+        "prior_dominated": false
+      }
+    },
+    "attribution_plausibility": {
+      "available": true,
+      "channel_contribution_total": 243314422.3859,
+      "channel_shares_pct": {
+        "tv": 18.1,
+        "radio": 3.9,
+        "online_video": 3.8,
+        "meta": 5.9,
+        "tiktok": 0.4,
+        "search_brand": 9.7,
+        "search_generic": 18.2,
+        "shopping_pmax": 9.2,
+        "display": 2.1,
+        "affiliate": 4.5,
+        "folders": 16.8,
+        "pr_influencers": 0.5,
+        "kameo_media": 1.2,
+        "email_sends": 5.7
+      },
+      "media_share": 0.3703,
+      "dominant_channel": null,
+      "negative_channels": {},
+      "implied_roas": {
+        "tv": 1.975,
+        "radio": 1.846,
+        "online_video": 2.083,
+        "meta": 1.893,
+        "tiktok": 1.193,
+        "search_brand": 12.31,
+        "search_generic": 8.7,
+        "shopping_pmax": 4.383,
+        "display": 1.572,
+        "affiliate": 11.276,
+        "folders": 8.035,
+        "pr_influencers": 1.026,
+        "kameo_media": 3.181,
+        "email_sends": 0.166
+      }
+    }
+  },
+  "warnings": [
+    "No cross-validation run, so generalisation is unknown. An MMM that has never been asked to predict unseen weeks has not been validated.",
+    "Prior-dominated parameters (posterior barely narrower than prior): saturation_lam, adstock_alpha. The data did not identify these; their posteriors restate your assumptions. Say so in the report rather than presenting them as findings."
+  ],
+  "errors": [],
+  "summary": {
+    "tier": "PASS",
+    "n_errors": 0,
+    "n_warnings": 2,
+    "rhat_ok": true,
+    "ess_ok": true,
+    "divergences_ok": true,
+    "overfit_ok": true,
+    "baseline_ok": true
+  }
+}

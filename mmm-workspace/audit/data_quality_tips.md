@@ -7,7 +7,7 @@ Audit verdict: **WARN** · 208 periods · weekly · greenfield
 | Area | Status |
 |---|---|
 | History and granularity | 🟢 good |
-| Completeness and integrity | 🟠 needs work |
+| Completeness and integrity | 🟢 good |
 | Spend and delivery metrics | 🟠 needs work |
 | Variation and identifiability | 🟠 needs work |
 | Business drivers (controls) | 🟢 good |
@@ -17,42 +17,35 @@ Audit verdict: **WARN** · 208 periods · weekly · greenfield
 
 ## Tips, most important first
 
-### 1. Spend columns have blanks instead of zeros — *high*
-
-- **Evidence:** Missing %: {'folders': 1.44}.
-- **Why it matters:** A blank is ambiguous — no spend, or no data? Filling blindly invents or deletes activity.
-- **Now (this model):** Confirm with the channel owner, then fill true zeros with 0 and treat the rest as missing.
-- **Going forward (data collection):** Make every spend feed emit explicit 0 for dark periods, so a blank always means 'data missing'.
-
-### 2. Channels with spend but no delivery metric — *high*
+### 1. Channels with spend but no delivery metric — *high*
 
 - **Evidence:** No impressions/GRPs/clicks for: ['tv', 'radio', 'online_video', 'meta', 'tiktok', 'search_brand', 'search_generic', 'shopping_pmax', 'display', 'affiliate', 'folders', 'pr_influencers', 'kameo_media'].
 - **Why it matters:** Spend mixes price and volume: a CPM rise looks like more media. Delivery metrics let the model separate the two and make cost sanity checks possible.
 - **Now (this model):** Proceed on spend, but treat channels with big CPM swings with caution.
 - **Going forward (data collection):** Export impressions (digital), GRPs/TRPs (TV, radio) or clicks alongside spend, from the same source and on the same date basis.
 
-### 3. Channels move together — *high*
+### 2. Channels move together — *high*
 
 - **Evidence:** correlated pairs kameo_media~winkels_nl (r=0.857).
 - **Why it matters:** The data cannot split credit between channels that always move together; the split comes from priors.
 - **Now (this model):** Group the correlated channels or report them jointly.
 - **Going forward (data collection):** Plan variation on purpose: stagger launches, alternate flighting between channels, or run geo splits. Independent variation is the raw material of MMM.
 
-### 4. Channels with almost no variation — *high*
+### 3. Channels with almost no variation — *high*
 
 - **Evidence:** Low variation (CV<0.15): ['winkels_nl', 'consumentenvertrouwen_grote_aankopen', 'prijsindex_woninginrichting', 'concurrent_mediadruk'].
 - **Why it matters:** A channel that never changes cannot be measured; its coefficient is the prior.
 - **Now (this model):** Report these as assumptions, not estimates.
 - **Going forward (data collection):** Run pulse tests: 2-4 week spend changes of ±30-50%, or a geo holdout, once a year.
 
-### 5. Too many parameters for the data — *high*
+### 4. Too many parameters for the data — *high*
 
-- **Evidence:** 3.53 observations per parameter (208 obs, ~59 params).
+- **Evidence:** 3.47 observations per parameter (208 obs, ~60 params).
 - **Why it matters:** Below ~10 per parameter, priors drive most of the answer.
 - **Now (this model):** Group small channels, reduce Fourier terms, drop controls that do not move the target.
 - **Going forward (data collection):** Collect geo-level data or a finer grain to add observations without adding parameters.
 
-### 6. Channels never tested — *nice to have*
+### 5. Channels never tested — *nice to have*
 
 - **Evidence:** ['affiliate', 'display', 'folders', 'kameo_media', 'online_video', 'pr_influencers', 'radio', 'search_brand', 'search_generic', 'shopping_pmax', 'tiktok', 'tv'].
 - **Why it matters:** Their effects rest on observational data alone.
@@ -66,7 +59,6 @@ Audit verdict: **WARN** · 208 periods · weekly · greenfield
 
 ## Data collection checklist for the next refresh
 
-- [ ] Make every spend feed emit explicit 0 for dark periods, so a blank always means 'data missing'.
 - [ ] Export impressions (digital), GRPs/TRPs (TV, radio) or clicks alongside spend, from the same source and on the same date basis.
 - [ ] Plan variation on purpose: stagger launches, alternate flighting between channels, or run geo splits. Independent variation is the raw material of MMM.
 - [ ] Run pulse tests: 2-4 week spend changes of ±30-50%, or a geo holdout, once a year.

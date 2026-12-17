@@ -7,7 +7,7 @@
   },
   "scorecard": {
     "history_and_grain": "good",
-    "completeness_and_integrity": "needs work",
+    "completeness_and_integrity": "good",
     "spend_and_delivery": "needs work",
     "variation_and_identifiability": "needs work",
     "business_drivers": "good",
@@ -16,17 +16,6 @@
     "geo": "good"
   },
   "tips": [
-    {
-      "id": "spend-missing",
-      "area": "completeness_and_integrity",
-      "priority": 2,
-      "title": "Spend columns have blanks instead of zeros",
-      "evidence": "Missing %: {'folders': 1.44}.",
-      "why": "A blank is ambiguous \u2014 no spend, or no data? Filling blindly invents or deletes activity.",
-      "now": "Confirm with the channel owner, then fill true zeros with 0 and treat the rest as missing.",
-      "future": "Make every spend feed emit explicit 0 for dark periods, so a blank always means 'data missing'.",
-      "priority_label": "high"
-    },
     {
       "id": "no-exposure",
       "area": "spend_and_delivery",
@@ -65,7 +54,7 @@
       "area": "variation_and_identifiability",
       "priority": 2,
       "title": "Too many parameters for the data",
-      "evidence": "3.53 observations per parameter (208 obs, ~59 params).",
+      "evidence": "3.47 observations per parameter (208 obs, ~60 params).",
       "why": "Below ~10 per parameter, priors drive most of the answer.",
       "now": "Group small channels, reduce Fourier terms, drop controls that do not move the target.",
       "future": "Collect geo-level data or a finer grain to add observations without adding parameters.",

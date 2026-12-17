@@ -1,0 +1,817 @@
+{
+ "generated_at": "2026-12-17T15:19:54.217015",
+ "framework": "pymc-marketing",
+ "granularity": "weekly",
+ "n_periods": 208,
+ "n_channels": 12,
+ "model_config": {
+  "adstock_alpha": {
+   "distribution": "Beta",
+   "alpha": [
+    4.5532,
+    3.5345,
+    5.8967,
+    8.0594,
+    3.232,
+    4.4375,
+    4.4375,
+    5.8967,
+    8.2313,
+    1.3844,
+    2.2708,
+    4.4375
+   ],
+   "beta": [
+    0.9972,
+    1.1293,
+    3.4637,
+    4.7341,
+    1.8985,
+    13.3125,
+    13.3125,
+    3.4637,
+    2.1395,
+    0.8132,
+    1.3339,
+    13.3125
+   ],
+   "dims": "channel"
+  },
+  "saturation_lam": {
+   "distribution": "Gamma",
+   "alpha": [
+    4.0,
+    4.0,
+    9.7656,
+    14.0625,
+    6.25,
+    16.0,
+    16.0,
+    9.7656,
+    9.0,
+    4.0,
+    4.3403,
+    11.1111
+   ],
+   "beta": [
+    2.6667,
+    2.2222,
+    3.9062,
+    4.6875,
+    2.0833,
+    4.0,
+    4.0,
+    3.9062,
+    5.0,
+    1.3333,
+    1.7361,
+    2.7778
+   ],
+   "dims": "channel"
+  },
+  "saturation_beta": {
+   "distribution": "HalfNormal",
+   "sigma": [
+    0.366,
+    0.0837,
+    0.0732,
+    0.124,
+    0.02,
+    0.0837,
+    0.0837,
+    0.0523,
+    0.0835,
+    0.0209,
+    0.02,
+    0.02
+   ],
+   "dims": "channel"
+  },
+  "intercept": {
+   "distribution": "Normal",
+   "mu": 0.5,
+   "sigma": 0.3
+  },
+  "likelihood": {
+   "distribution": "StudentT",
+   "nu": 5.0,
+   "sigma": {
+    "distribution": "HalfNormal",
+    "sigma": 0.5
+   }
+  },
+  "_metadata": {
+   "n_channels": 12,
+   "channel_order": [
+    "tv",
+    "radio",
+    "online_video",
+    "meta",
+    "tiktok",
+    "search_generic",
+    "shopping_pmax",
+    "display",
+    "folders",
+    "pr_influencers",
+    "kameo_media",
+    "email_sends"
+   ],
+   "link": "identity",
+   "generated_at": "2026-12-17T15:19:54.216983"
+  },
+  "gamma_control": {
+   "distribution": "Normal",
+   "mu": 0.0,
+   "sigma": 0.5,
+   "dims": "control"
+  },
+  "gamma_fourier": {
+   "distribution": "Laplace",
+   "mu": 0.0,
+   "b": 0.3,
+   "dims": "fourier_mode"
+  }
+ },
+ "roi_priors": {
+  "tv": {
+   "distribution": "LogNormal",
+   "mu": -0.1116,
+   "sigma": 0.9106,
+   "implied_p05": 0.2,
+   "implied_median": 0.894,
+   "implied_p95": 4.0,
+   "source": "catalog"
+  },
+  "radio": {
+   "distribution": "LogNormal",
+   "mu": -0.1116,
+   "sigma": 0.9106,
+   "implied_p05": 0.2,
+   "implied_median": 0.894,
+   "implied_p95": 4.0,
+   "source": "catalog"
+  },
+  "online_video": {
+   "distribution": "LogNormal",
+   "mu": 0.2939,
+   "sigma": 0.9106,
+   "implied_p05": 0.3,
+   "implied_median": 1.342,
+   "implied_p95": 6.0,
+   "source": "catalog"
+  },
+  "meta": {
+   "distribution": "LogNormal",
+   "mu": 0.2939,
+   "sigma": 0.9106,
+   "implied_p05": 0.3,
+   "implied_median": 1.342,
+   "implied_p95": 6.0,
+   "source": "catalog"
+  },
+  "tiktok": {
+   "distribution": "LogNormal",
+   "mu": 0.2939,
+   "sigma": 0.9106,
+   "implied_p05": 0.3,
+   "implied_median": 1.342,
+   "implied_p95": 6.0,
+   "source": "catalog"
+  },
+  "search_generic": {
+   "distribution": "LogNormal",
+   "mu": 0.6931,
+   "sigma": 0.8428,
+   "implied_p05": 0.5,
+   "implied_median": 2.0,
+   "implied_p95": 8.0,
+   "source": "catalog"
+  },
+  "shopping_pmax": {
+   "distribution": "LogNormal",
+   "mu": 0.6931,
+   "sigma": 0.8428,
+   "implied_p05": 0.5,
+   "implied_median": 2.0,
+   "implied_p95": 8.0,
+   "source": "catalog"
+  },
+  "display": {
+   "distribution": "LogNormal",
+   "mu": -0.1116,
+   "sigma": 0.9106,
+   "implied_p05": 0.2,
+   "implied_median": 0.894,
+   "implied_p95": 4.0,
+   "source": "catalog"
+  },
+  "folders": {
+   "distribution": "LogNormal",
+   "mu": -0.602,
+   "sigma": 1.0339,
+   "implied_p05": 0.1,
+   "implied_median": 0.548,
+   "implied_p95": 3.0,
+   "source": "catalog"
+  },
+  "pr_influencers": {
+   "distribution": "LogNormal",
+   "mu": 0.0912,
+   "sigma": 1.0339,
+   "implied_p05": 0.2,
+   "implied_median": 1.095,
+   "implied_p95": 6.0,
+   "source": "catalog"
+  },
+  "kameo_media": {
+   "distribution": "LogNormal",
+   "mu": 0.2939,
+   "sigma": 0.9106,
+   "implied_p05": 0.3,
+   "implied_median": 1.342,
+   "implied_p95": 6.0,
+   "source": "catalog"
+  }
+ },
+ "structure": {
+  "tv": {
+   "channel_type": "tv",
+   "role": "paid_media",
+   "adstock": "delayed",
+   "saturation": "logistic",
+   "l_max": 16,
+   "halflife_periods": 3.5,
+   "funnel_stage": "upper"
+  },
+  "radio": {
+   "channel_type": "radio",
+   "role": "paid_media",
+   "adstock": "delayed",
+   "saturation": "logistic",
+   "l_max": 11,
+   "halflife_periods": 2.5,
+   "funnel_stage": "upper"
+  },
+  "online_video": {
+   "channel_type": "olv",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 7,
+   "halflife_periods": 1.5,
+   "funnel_stage": "upper"
+  },
+  "meta": {
+   "channel_type": "social",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 7,
+   "halflife_periods": 1.5,
+   "funnel_stage": "mid"
+  },
+  "tiktok": {
+   "channel_type": "social",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 7,
+   "halflife_periods": 1.5,
+   "funnel_stage": "mid"
+  },
+  "search_generic": {
+   "channel_type": "sem",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 3,
+   "halflife_periods": 0.5,
+   "funnel_stage": "lower"
+  },
+  "shopping_pmax": {
+   "channel_type": "sem",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 3,
+   "halflife_periods": 0.5,
+   "funnel_stage": "lower"
+  },
+  "display": {
+   "channel_type": "display",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 7,
+   "halflife_periods": 1.5,
+   "funnel_stage": "upper"
+  },
+  "folders": {
+   "channel_type": "print",
+   "role": "paid_media",
+   "adstock": "delayed",
+   "saturation": "logistic",
+   "l_max": 13,
+   "halflife_periods": 3.0,
+   "funnel_stage": "upper"
+  },
+  "pr_influencers": {
+   "channel_type": "influencer",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 7,
+   "halflife_periods": 1.5,
+   "funnel_stage": "mid"
+  },
+  "kameo_media": {
+   "channel_type": "other",
+   "role": "paid_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 7,
+   "halflife_periods": 1.5,
+   "funnel_stage": "upper"
+  },
+  "email_sends": {
+   "channel_type": "email",
+   "role": "organic_media",
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "l_max": 3,
+   "halflife_periods": 0.5,
+   "funnel_stage": "lower"
+  }
+ },
+ "per_channel_audit": [
+  {
+   "column": "tv",
+   "spend_column": "tv",
+   "channel_type": "tv",
+   "role": "paid_media",
+   "halflife_periods": 3.5,
+   "alpha_mu": 0.8203,
+   "alpha_sigma": 0.15,
+   "lam_mu": 1.5,
+   "lam_sigma": 0.75,
+   "alpha_beta_params": [
+    4.5532,
+    0.9972
+   ],
+   "lam_gamma_params": [
+    4.0,
+    2.6667
+   ],
+   "beta_sigma": 0.366,
+   "spend_share_pct": 36.6,
+   "l_max": 16,
+   "adstock": "delayed",
+   "saturation": "logistic",
+   "pct_zero": 59.1,
+   "spend_cv": 1.235,
+   "widened_because": [
+    "sparse (59% zero periods)"
+   ],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": -0.1116,
+    "sigma": 0.9106,
+    "implied_p05": 0.2,
+    "implied_median": 0.894,
+    "implied_p95": 4.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Longest carryover of any channel and a delayed peak (response builds over 1-2 weeks after airing), which is why a delayed/Weibull adstock beats a geometric one here. Slow saturation: national TV rarely runs out of audience."
+  },
+  {
+   "column": "radio",
+   "spend_column": "radio",
+   "channel_type": "radio",
+   "role": "paid_media",
+   "halflife_periods": 2.5,
+   "alpha_mu": 0.7579,
+   "alpha_sigma": 0.18,
+   "lam_mu": 1.8,
+   "lam_sigma": 0.9,
+   "alpha_beta_params": [
+    3.5345,
+    1.1293
+   ],
+   "lam_gamma_params": [
+    4.0,
+    2.2222
+   ],
+   "beta_sigma": 0.0837,
+   "spend_share_pct": 8.4,
+   "l_max": 11,
+   "adstock": "delayed",
+   "saturation": "logistic",
+   "pct_zero": 59.6,
+   "spend_cv": 1.252,
+   "widened_because": [
+    "sparse (60% zero periods)"
+   ],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": -0.1116,
+    "sigma": 0.9106,
+    "implied_p05": 0.2,
+    "implied_median": 0.894,
+    "implied_p95": 4.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "High frequency, low per-exposure impact, long accumulation."
+  },
+  {
+   "column": "online_video",
+   "spend_column": "online_video",
+   "channel_type": "olv",
+   "role": "paid_media",
+   "halflife_periods": 1.5,
+   "alpha_mu": 0.63,
+   "alpha_sigma": 0.15,
+   "lam_mu": 2.5,
+   "lam_sigma": 0.8,
+   "alpha_beta_params": [
+    5.8967,
+    3.4637
+   ],
+   "lam_gamma_params": [
+    9.7656,
+    3.9062
+   ],
+   "beta_sigma": 0.0732,
+   "spend_share_pct": 7.3,
+   "l_max": 7,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 0.0,
+   "spend_cv": 0.614,
+   "widened_because": [],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": 0.2939,
+    "sigma": 0.9106,
+    "implied_p05": 0.3,
+    "implied_median": 1.342,
+    "implied_p95": 6.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Neutral paid-media profile: medium carryover, medium saturation."
+  },
+  {
+   "column": "meta",
+   "spend_column": "meta",
+   "channel_type": "social",
+   "role": "paid_media",
+   "halflife_periods": 1.5,
+   "alpha_mu": 0.63,
+   "alpha_sigma": 0.13,
+   "lam_mu": 3.0,
+   "lam_sigma": 0.8,
+   "alpha_beta_params": [
+    8.0594,
+    4.7341
+   ],
+   "lam_gamma_params": [
+    14.0625,
+    4.6875
+   ],
+   "beta_sigma": 0.124,
+   "spend_share_pct": 12.4,
+   "l_max": 7,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 0.0,
+   "spend_cv": 0.297,
+   "widened_because": [],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": 0.2939,
+    "sigma": 0.9106,
+    "implied_p05": 0.3,
+    "implied_median": 1.342,
+    "implied_p95": 6.0,
+    "source": "catalog"
+   },
+   "has_experiment": true,
+   "rationale": "Generic paid social."
+  },
+  {
+   "column": "tiktok",
+   "spend_column": "tiktok",
+   "channel_type": "social",
+   "role": "paid_media",
+   "halflife_periods": 1.5,
+   "alpha_mu": 0.63,
+   "alpha_sigma": 0.195,
+   "lam_mu": 3.0,
+   "lam_sigma": 1.2,
+   "alpha_beta_params": [
+    3.232,
+    1.8985
+   ],
+   "lam_gamma_params": [
+    6.25,
+    2.0833
+   ],
+   "beta_sigma": 0.02,
+   "spend_share_pct": 1.5,
+   "l_max": 7,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 78.4,
+   "spend_cv": 1.941,
+   "widened_because": [
+    "sparse (78% zero periods)"
+   ],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": 0.2939,
+    "sigma": 0.9106,
+    "implied_p05": 0.3,
+    "implied_median": 1.342,
+    "implied_p95": 6.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Generic paid social."
+  },
+  {
+   "column": "search_generic",
+   "spend_column": "search_generic",
+   "channel_type": "sem",
+   "role": "paid_media",
+   "halflife_periods": 0.5,
+   "alpha_mu": 0.25,
+   "alpha_sigma": 0.1,
+   "lam_mu": 4.0,
+   "lam_sigma": 1.0,
+   "alpha_beta_params": [
+    4.4375,
+    13.3125
+   ],
+   "lam_gamma_params": [
+    16.0,
+    4.0
+   ],
+   "beta_sigma": 0.0837,
+   "spend_share_pct": 8.4,
+   "l_max": 3,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 0.0,
+   "spend_cv": 0.28,
+   "widened_because": [],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": 0.6931,
+    "sigma": 0.8428,
+    "implied_p05": 0.5,
+    "implied_median": 2.0,
+    "implied_p95": 8.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Blended search. Split into brand and generic whenever the data allows."
+  },
+  {
+   "column": "shopping_pmax",
+   "spend_column": "shopping_pmax",
+   "channel_type": "sem",
+   "role": "paid_media",
+   "halflife_periods": 0.5,
+   "alpha_mu": 0.25,
+   "alpha_sigma": 0.1,
+   "lam_mu": 4.0,
+   "lam_sigma": 1.0,
+   "alpha_beta_params": [
+    4.4375,
+    13.3125
+   ],
+   "lam_gamma_params": [
+    16.0,
+    4.0
+   ],
+   "beta_sigma": 0.0837,
+   "spend_share_pct": 8.4,
+   "l_max": 3,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 0.0,
+   "spend_cv": 0.383,
+   "widened_because": [],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": 0.6931,
+    "sigma": 0.8428,
+    "implied_p05": 0.5,
+    "implied_median": 2.0,
+    "implied_p95": 8.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Blended search. Split into brand and generic whenever the data allows."
+  },
+  {
+   "column": "display",
+   "spend_column": "display",
+   "channel_type": "display",
+   "role": "paid_media",
+   "halflife_periods": 1.5,
+   "alpha_mu": 0.63,
+   "alpha_sigma": 0.15,
+   "lam_mu": 2.5,
+   "lam_sigma": 0.8,
+   "alpha_beta_params": [
+    5.8967,
+    3.4637
+   ],
+   "lam_gamma_params": [
+    9.7656,
+    3.9062
+   ],
+   "beta_sigma": 0.0523,
+   "spend_share_pct": 5.2,
+   "l_max": 7,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 0.0,
+   "spend_cv": 0.733,
+   "widened_because": [],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": -0.1116,
+    "sigma": 0.9106,
+    "implied_p05": 0.2,
+    "implied_median": 0.894,
+    "implied_p95": 4.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Low-attention awareness. Use viewable impressions if available."
+  },
+  {
+   "column": "folders",
+   "spend_column": "folders",
+   "channel_type": "print",
+   "role": "paid_media",
+   "halflife_periods": 3.0,
+   "alpha_mu": 0.7937,
+   "alpha_sigma": 0.12,
+   "lam_mu": 1.8,
+   "lam_sigma": 0.6,
+   "alpha_beta_params": [
+    8.2313,
+    2.1395
+   ],
+   "lam_gamma_params": [
+    9.0,
+    5.0
+   ],
+   "beta_sigma": 0.0835,
+   "spend_share_pct": 8.4,
+   "l_max": 13,
+   "adstock": "delayed",
+   "saturation": "logistic",
+   "pct_zero": 5.8,
+   "spend_cv": 0.395,
+   "widened_because": [],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": -0.602,
+    "sigma": 1.0339,
+    "implied_p05": 0.1,
+    "implied_median": 0.548,
+    "implied_p95": 3.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Publication date != exposure date; readership decays over the issue period."
+  },
+  {
+   "column": "pr_influencers",
+   "spend_column": "pr_influencers",
+   "channel_type": "influencer",
+   "role": "paid_media",
+   "halflife_periods": 1.5,
+   "alpha_mu": 0.63,
+   "alpha_sigma": 0.27,
+   "lam_mu": 3.0,
+   "lam_sigma": 1.5,
+   "alpha_beta_params": [
+    1.3844,
+    0.8132
+   ],
+   "lam_gamma_params": [
+    4.0,
+    1.3333
+   ],
+   "beta_sigma": 0.0209,
+   "spend_share_pct": 2.1,
+   "l_max": 7,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 88.5,
+   "spend_cv": 2.86,
+   "widened_because": [
+    "sparse (88% zero periods)"
+   ],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": 0.0912,
+    "sigma": 1.0339,
+    "implied_p05": 0.2,
+    "implied_median": 1.095,
+    "implied_p95": 6.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Lumpy and often mis-dated. Align spend to post dates before modelling."
+  },
+  {
+   "column": "kameo_media",
+   "spend_column": "kameo_media",
+   "channel_type": "other",
+   "role": "paid_media",
+   "halflife_periods": 1.5,
+   "alpha_mu": 0.63,
+   "alpha_sigma": 0.225,
+   "lam_mu": 2.5,
+   "lam_sigma": 1.2,
+   "alpha_beta_params": [
+    2.2708,
+    1.3339
+   ],
+   "lam_gamma_params": [
+    4.3403,
+    1.7361
+   ],
+   "beta_sigma": 0.02,
+   "spend_share_pct": 1.5,
+   "l_max": 7,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 72.1,
+   "spend_cv": 1.629,
+   "widened_because": [
+    "sparse (72% zero periods)"
+   ],
+   "roi_prior": {
+    "distribution": "LogNormal",
+    "mu": 0.2939,
+    "sigma": 0.9106,
+    "implied_p05": 0.3,
+    "implied_median": 1.342,
+    "implied_p95": 6.0,
+    "source": "catalog"
+   },
+   "has_experiment": false,
+   "rationale": "Neutral paid-media profile: medium carryover, medium saturation."
+  },
+  {
+   "column": "email_sends",
+   "spend_column": null,
+   "channel_type": "email",
+   "role": "organic_media",
+   "halflife_periods": 0.5,
+   "alpha_mu": 0.25,
+   "alpha_sigma": 0.1,
+   "lam_mu": 4.0,
+   "lam_sigma": 1.2,
+   "alpha_beta_params": [
+    4.4375,
+    13.3125
+   ],
+   "lam_gamma_params": [
+    11.1111,
+    2.7778
+   ],
+   "beta_sigma": 0.02,
+   "spend_share_pct": 0.0,
+   "l_max": 3,
+   "adstock": "geometric",
+   "saturation": "logistic",
+   "pct_zero": 0.0,
+   "spend_cv": 0.367,
+   "widened_because": [],
+   "roi_prior": null,
+   "has_experiment": false,
+   "rationale": "Model sends or delivered volume, not \"spend\". There is no media cost, so there is no ROAS \u2014 report incremental units per thousand sends instead."
+  }
+ ],
+ "calibration_targets": [
+  {
+   "channel": "meta",
+   "design": "geo_holdout",
+   "has_absolute_lift": true,
+   "has_roi": false,
+   "ready_for_lift_test_api": true
+  }
+ ],
+ "warnings": [],
+ "prior_predictive_guidance": "Before fitting, draw from the prior predictive and check three things:\n  1. Coverage \u2014 the 90% prior predictive band contains the observed target range. A band 10x too wide means the sampler will waste its time; too narrow means the prior will override the data.\n  2. Decomposition \u2014 the implied media share of the target is plausible (typically 5-40% for an established brand). If the priors imply media drives 90% of sales, the intercept prior is wrong, not the channel priors.\n  3. Sign and shape \u2014 sampled response curves bend the way you expect and no channel's prior contribution exceeds total observed target.\nCode: prior = mmm.sample_prior_predictive(X=X, y=y, samples=500)"
+}
