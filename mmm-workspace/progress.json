@@ -14,6 +14,16 @@
       "status": "skipped",
       "note": "Dataset is modelklaar gegenereerd en gecontroleerd; geen taxonomie of financiele afstemming nodig. Akkoord gebruiker 17-12-2026.",
       "recorded_at": "2026-12-17T09:13:01+00:00"
+    },
+    "2": {
+      "status": "passed",
+      "note": "Intake op verzoek van de gebruiker (17-12-2026) door Claude ingevuld in de rol van Swiss Sense, op basis van openbare strategie (docs/swiss-sense/strategie.md) en aannames: mmm-workspace/intake.md. Doel omzet_winkel (tweede model omzet_online); rollen van alle kolommen vastgelegd; tussenstappen en platformcijfers geen invoer.",
+      "recorded_at": "2026-12-17T10:19:53+00:00"
+    },
+    "13": {
+      "status": "skipped",
+      "note": "Op verzoek van de gebruiker (17-12-2026): geen experimentenplan; alleen de uitkomst van de MMM in een rapport. De bestaande Meta-proef blijft als ijkpunt in de spec.",
+      "recorded_at": "2026-12-17T10:20:03+00:00"
     }
   }
 }

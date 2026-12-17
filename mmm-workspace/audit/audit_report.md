@@ -2,7 +2,7 @@
 
 **Data**: `data/demo/swiss_sense_synthetisch.csv`  
 **Target framework**: pymc-marketing  
-**Audited**: 2026-12-17T09:17:24  
+**Audited**: 2026-12-17T10:20:02  
 **Verdict**: ⚠️ WARN
 
 | | |

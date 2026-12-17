@@ -18,7 +18,15 @@
     "not_ignored": [
       "mmm-workspace/"
     ],
-    "tracked_workspace_files": []
+    "tracked_workspace_files": [
+      "mmm-workspace/audit/audit.json",
+      "mmm-workspace/audit/audit_report.md",
+      "mmm-workspace/audit/data_quality_tips.json",
+      "mmm-workspace/audit/data_quality_tips.md",
+      "mmm-workspace/progress.json",
+      "mmm-workspace/scan.json",
+      "mmm-workspace/spec.yaml"
+    ]
   },
   "data_files": [
     {
@@ -125,7 +133,7 @@
     },
     {
       "path": "data/demo/swiss_sense_synthetisch.csv",
-      "size_kb": 67.1,
+      "size_kb": 73.7,
       "columns": [
         "date",
         "omzet",
@@ -183,6 +191,24 @@
         "y"
       ],
       "kind": "model-ready candidate (date + media + KPI)"
+    },
+    {
+      "path": "data/demo/swiss_sense_experimenten.csv",
+      "size_kb": 0.8,
+      "columns": [
+        "kanaal",
+        "ontwerp",
+        "start",
+        "einde",
+        "regio_aandeel_zonder_meta",
+        "uitkomstmaat",
+        "besteding_per_week_tijdens_test",
+        "extra_besteding_per_week_zonder_holdout",
+        "gemeten_extra_omzet_per_testweek",
+        "standaardfout_per_testweek",
+        "toelichting"
+      ],
+      "kind": "unknown"
     },
     {
       "path": "data/demo/bronnen/cbs_83693NED_consumentenvertrouwen.csv",
@@ -250,43 +276,43 @@
       "num": 0,
       "title": "Frame the decision",
       "command": "(conversation)",
-      "status": "todo",
+      "status": "passed",
       "optional": false,
       "artifacts_found": [],
-      "note": "",
-      "recorded_at": ""
+      "note": "Hoofdvraag (akkoord gebruiker 17-12-2026): hoeveel winkelomzet leveren de online activiteiten op, en welke het meest, om het online budget 2027 te verdelen op totaal effect (online + winkel) i.p.v. alleen online conversies. Beslismoment budgetronde Q1 2027. Gevolg: veel effect op de winkel = platformrapportages onderschatten online, budget naar die kanalen; weinig = budget blijft bij tv en folders. Tv en andere kanalen blijven in het model.",
+      "recorded_at": "2026-12-17T09:13:01+00:00"
     },
     {
       "num": 1,
       "title": "Discover",
       "command": "/mmm-discover",
-      "status": "todo",
+      "status": "skipped",
       "optional": false,
       "artifacts_found": [],
-      "note": "",
-      "recorded_at": ""
+      "note": "Geen ruwe exports: de dataset is synthetisch en zelf gemaakt (scripts/genereer_swiss_sense.py). Akkoord gebruiker 17-12-2026.",
+      "recorded_at": "2026-12-17T09:13:01+00:00"
     },
     {
       "num": 2,
       "title": "Intake and spec",
       "command": "/mmm-intake",
-      "status": "unconfirmed",
+      "status": "passed",
       "optional": false,
       "artifacts_found": [
         "spec.yaml"
       ],
-      "note": "",
-      "recorded_at": ""
+      "note": "Intake op verzoek van de gebruiker (17-12-2026) door Claude ingevuld in de rol van Swiss Sense, op basis van openbare strategie (docs/swiss-sense/strategie.md) en aannames: mmm-workspace/intake.md. Doel omzet_winkel (tweede model omzet_online); rollen van alle kolommen vastgelegd; tussenstappen en platformcijfers geen invoer.",
+      "recorded_at": "2026-12-17T10:19:53+00:00"
     },
     {
       "num": 3,
       "title": "Build the dataset",
       "command": "/mmm-map-channels, /mmm-reconcile, /mmm-prepare-data",
-      "status": "todo",
+      "status": "skipped",
       "optional": false,
       "artifacts_found": [],
-      "note": "",
-      "recorded_at": ""
+      "note": "Dataset is modelklaar gegenereerd en gecontroleerd; geen taxonomie of financiele afstemming nodig. Akkoord gebruiker 17-12-2026.",
+      "recorded_at": "2026-12-17T09:13:01+00:00"
     },
     {
       "num": 4,
@@ -402,8 +428,10 @@
       "recorded_at": ""
     }
   ],
-  "next_stage": 0,
-  "stale": [],
+  "next_stage": 4,
+  "stale": [
+    "audit/audit.json is older than ['spec.yaml'] \u2014 re-run before relying on it"
+  ],
   "questions": [
     {
       "topic": "project",
@@ -416,14 +444,14 @@
       "why": "New results are judged against them; large differences need an explanation ready."
     },
     {
-      "topic": "decision",
-      "question": "What decision will this model inform, by when, and what would change if the answer came back differently?",
-      "why": "It sets the precision needed, the channel granularity, and whether an MMM is the right tool."
-    },
-    {
       "topic": "security",
       "question": "These are not git-ignored: ['mmm-workspace/']. May I add them to .gitignore?",
       "why": "mmm-workspace/ will hold client spend and sales data."
+    },
+    {
+      "topic": "security",
+      "question": "Workspace files are already tracked by git. Did they contain client data?",
+      "why": "Untracking does not remove them from history."
     }
   ],
   "truncated": false
