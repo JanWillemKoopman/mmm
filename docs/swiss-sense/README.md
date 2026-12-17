@@ -29,7 +29,8 @@
 | `kanaaloverzicht.md` | 16 kanalen met bewijs en voorstel, plus een voorlopige kanaallijst voor de dataset |
 | `actiekalender.md` | Wat we weten over kortingen en acties, plus een voorstel voor de kalender |
 | `externe-factoren.md` | Welke echte CBS- en KNMI-reeksen we kunnen gebruiken, en wat er níet in mag |
-| `aannames.md` | 9 aannames met reden en wat ze zou weerleggen |
+| `aannames.md` | 13 aannames met reden en wat ze zou weerleggen |
+| `ontwerp-dataset.md` | **Poort 3**: het ontwerp van de synthetische dataset, met omvang, kanalen, werkelijke effecten, ingebouwde problemen en het toetscriterium |
 
 ## Wat er nodig is voor ronde 2
 
@@ -46,4 +47,6 @@ Twee alternatieven:
 
 ## Volgende poort
 
-**Poort 2: is het kanaaloverzicht compleet en geloofwaardig genoeg?** Daarnaast staan de open vragen uit paragraaf 6 van de opzet nog open, vooral of de naam Swiss Sense in deze openbare repository mag staan.
+Op 17 december 2026 besloot de gebruiker door te gaan met de aannames in plaats van de geblokkeerde bronnen zelf op te zoeken. Het ontwerp van de dataset staat in `ontwerp-dataset.md`.
+
+**Poort 3: akkoord op het ontwerp**, inclusief de naam van het databestand in deze openbare repository (advies: een neutrale naam). Daarna volgt poort 4: het maken van de data, de eerste stap met code.
