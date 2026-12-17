@@ -19,7 +19,8 @@ matplotlib.use("Agg")
 import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.font_manager as fm  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import numpy as np
+from matplotlib.ticker import MaxNLocator  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
@@ -486,14 +487,16 @@ def cv():
 def kanaalpaginas():
     w = A["weekreeks"]
     d = datum(w["datum"])
+    lmax = A["l_max"]
     for c in A["kanalen"]:
-        fig = plt.figure(figsize=(6.8, 3.9))
-        gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], hspace=0.55, wspace=0.28)
+        fig = plt.figure(figsize=(6.8, 5.9))
+        gs = fig.add_gridspec(3, 2, height_ratios=[1, 1.15, 1.15], hspace=0.75, wspace=0.28)
         ax1 = fig.add_subplot(gs[0, :])
         ax1.fill_between(d, np.array(w[c]) / 1e3, color=kleur(c), linewidth=0, alpha=0.9)
         ax1.set_title("Besteding per week" + (" (verzonden e-mails, duizend)" if c == "email_sends" else " (€ duizend)"),
                       fontsize=8.5)
         fmt_tijd(ax1)
+        # extra omzet per week
         ax2 = fig.add_subplot(gs[1, 0])
         bw = np.array(A["bijdrage_week"][c]["winkel"]) / 1e3
         bo = np.array(A["bijdrage_week"][c]["online"]) / 1e3
@@ -502,21 +505,56 @@ def kanaalpaginas():
         ax2.xaxis.set_major_locator(mdates.YearLocator())
         ax2.xaxis.set_major_formatter(mdates.DateFormatter("'%y"))
         ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=7, ncol=2, handlelength=1.0, borderaxespad=0)
+        # naijleffect: hoe het effect van één week reclame uitdooft
+        ax4 = fig.add_subplot(gs[2, 0])
+        aq = K[c]["alpha_winkel"]
+        lag = np.arange(lmax)
+
+        def gew(a):
+            v = a ** lag
+            return 100 * v / v.sum()
+        ax4.bar(lag, gew(aq["med"]), color=kleur(c), width=0.7, alpha=0.9)
+        lo, hi = np.minimum(gew(aq["p05"]), gew(aq["p95"])), np.maximum(gew(aq["p05"]), gew(aq["p95"]))
+        ax4.vlines(lag, lo, hi, color=INK, lw=0.9)
+        hw = K[c]["halfwaarde_weken"]["med"]
+        ax4.set_title(f"Naijleffect: halfwaardetijd {num(hw, 1)} weken", fontsize=8.5)
+        ax4.set_xlabel("weken na de reclameweek (0 = zelfde week)", fontsize=7.5)
+        ax4.set_ylabel("% van het effect", fontsize=7.5)
+        ax4.set_xlim(-0.6, min(lmax, max(6, int(np.ceil(hw * 4)) + 1)) - 0.4)
+        ax4.grid(axis="x", visible=False)
+        ax4.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax3 = fig.add_subplot(gs[1, 1])
+        ax5 = fig.add_subplot(gs[2, 1])
         if c in A["curves"]:
             cv = A["curves"][c]
-            x = np.array(cv["week_besteding"]) / 1e3
-            ax3.fill_between(x, np.array(cv["totaal_p05"]) / 1e3, np.array(cv["totaal_p95"]) / 1e3,
-                             color=kleur(c), alpha=BAND_ALPHA, linewidth=0)
-            ax3.plot(x, np.array(cv["totaal_gem"]) / 1e3, color=kleur(c), lw=1.6)
-            h = cv["huidig"] / 1e3
-            ax3.plot(h, np.interp(h, x, np.array(cv["totaal_gem"]) / 1e3), "o", color=INK, ms=5, mec="white")
+            x = np.array(cv["week_besteding"])
+            g, p5, p95 = (np.array(cv[k]) for k in ("totaal_gem", "totaal_p05", "totaal_p95"))
+            ax3.fill_between(x / 1e3, p5 / 1e3, p95 / 1e3, color=kleur(c), alpha=BAND_ALPHA, linewidth=0)
+            ax3.plot(x / 1e3, g / 1e3, color=kleur(c), lw=1.6)
+            h = cv["huidig"]
+            ax3.plot(h / 1e3, np.interp(h, x, g) / 1e3, "o", color=INK, ms=5, mec="white")
+            ax3.annotate("nu", (h / 1e3, np.interp(h, x, g) / 1e3), textcoords="offset points", xytext=(-4, 6),
+                         ha="right", fontsize=7)
             ax3.set_title("Responscurve (€ duizend per week)", fontsize=8.5)
-            ax3.set_xlabel("besteding per week", fontsize=7.5)
+            ax3.set_xlabel("besteding per week (€ duizend)", fontsize=7.5)
+            # verzadiging: wat levert de volgende euro op bij elk weekbudget?
+            m, m5, m95 = (np.gradient(v, x) for v in (g, p5, p95))
+            ax5.fill_between(x / 1e3, np.minimum(m5, m95), np.maximum(m5, m95), color=kleur(c), alpha=BAND_ALPHA,
+                             linewidth=0)
+            ax5.plot(x / 1e3, m, color=kleur(c), lw=1.6)
+            mh = np.interp(h, x, m)
+            ax5.plot(h / 1e3, mh, "o", color=INK, ms=5, mec="white")
+            ax5.annotate(f"nu: € {num(mh, 2)}", (h / 1e3, mh), textcoords="offset points", xytext=(5, 5), fontsize=7)
+            ax5.axhline(1, color=INK, lw=0.8, ls=":")
+            ax5.set_ylim(0, max(np.max(m95[1:]), 1.2) * 1.08)
+            ax5.set_title("Verzadiging: opbrengst van de volgende euro", fontsize=8.5)
+            ax5.set_xlabel("besteding per week (€ duizend); stippellijn = € 1 terug", fontsize=7.5)
         else:
-            ax3.axis("off")
-            ax3.text(0, 0.5, "E-mail heeft geen besteding in euro's;\nhet effect staat links.", fontsize=8, color=MUTED)
-        for ax in (ax1, ax2, ax3):
+            for ax in (ax3, ax5):
+                ax.axis("off")
+            ax3.text(0, 0.5, "E-mail heeft geen besteding in euro's,\ndus geen responscurve of verzadiging\nin euro's. "
+                     "Het effect staat links.", fontsize=8, color=MUTED)
+        for ax in (ax1, ax2, ax3, ax4, ax5):
             ax.tick_params(labelsize=7)
         save(fig, f"kanaal_{c}")
 
