@@ -49,4 +49,4 @@ Twee alternatieven:
 
 Op 17 december 2026 besloot de gebruiker door te gaan met de aannames in plaats van de geblokkeerde bronnen zelf op te zoeken. Het ontwerp van de dataset staat in `ontwerp-dataset.md`.
 
-**Poort 3: akkoord op het ontwerp**, inclusief de naam van het databestand in deze openbare repository (advies: een neutrale naam). Daarna volgt poort 4: het maken van de data, de eerste stap met code.
+De naam Swiss Sense mag worden gebruikt (besloten 17-12-2026). **Poort 3: akkoord op het ontwerp** staat nog open. Daarna volgt poort 4: het maken van de data, de eerste stap met code.

@@ -204,7 +204,7 @@ Pas daarna, en na jouw akkoord, volgt het maken van de data zelf:
 
 | Bestand | Inhoud |
 |---|---|
-| `data/demo/swiss_sense_synthetisch.csv` | De dataset van ongeveer 208 weken |
+| `data/demo/swiss_sense_synthetisch.csv` | De dataset van ongeveer 208 weken (naam goedgekeurd op 17-12-2026) |
 | `data/demo/swiss_sense_waarheid.md` (of `.yaml`) | De werkelijke effecten per kanaal (ROAS, naijleffect, verzadiging) waarmee de toets werkt |
 
 ### Realistische problemen die we bewust inbouwen
@@ -238,7 +238,7 @@ Bij elke poort stopt het werk tot jij akkoord geeft.
 
 ## 6. Open vragen voor jou
 
-1. **Deze repository is openbaar.** Vind je het goed dat er een onderzoek naar Swiss Sense (een echt bedrijf) en een dataset met hun naam in staan? De data is synthetisch en we zetten dat er duidelijk bij, maar iemand die alleen het bestand ziet, kan denken dat het echte cijfers zijn. Alternatieven: de repository privé maken, of in de dataset een neutrale naam gebruiken ("beddenketen NL") en de naam Swiss Sense alleen in het onderzoek noemen.
+1. **Besloten op 17 december 2026: de naam Swiss Sense mag worden gebruikt.** De oorspronkelijke vraag was: **Deze repository is openbaar.** Vind je het goed dat er een onderzoek naar Swiss Sense (een echt bedrijf) en een dataset met hun naam in staan? De data is synthetisch en we zetten dat er duidelijk bij, maar iemand die alleen het bestand ziet, kan denken dat het echte cijfers zijn. Alternatieven: de repository privé maken, of in de dataset een neutrale naam gebruiken ("beddenketen NL") en de naam Swiss Sense alleen in het onderzoek noemen.
 2. **Is Swiss Sense een (toekomstige) klant, of is dit puur een oefencasus?** Bij een echte klant komt later echte data, en die hoort niet in deze repository.
 3. **Kameo Sleep**: als aparte omzetstroom opnemen (voorstel), weglaten, of samenvoegen met Swiss Sense?
 4. **Winkel en online**: één omzetkolom (voorstel) of twee aparte?

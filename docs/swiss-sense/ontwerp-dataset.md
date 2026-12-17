@@ -124,8 +124,8 @@ Dat zijn ruim 45 kolommen. Het model gebruikt er straks maar een deel van. Juist
 
 | Bestand | Inhoud |
 |---|---|
-| `data/demo/<naam>_synthetisch.csv` | De dataset. De naam hangt af van open vraag 1 (zie hieronder). |
-| `data/demo/<naam>_waarheid.md` | De werkelijke parameters per kanaal: precies wat in paragraaf 2 staat, plus de technische waarden voor naijleffect en verzadiging |
+| `data/demo/swiss_sense_synthetisch.csv` | De dataset |
+| `data/demo/swiss_sense_waarheid.md` | De werkelijke parameters per kanaal: precies wat in paragraaf 2 staat, plus de technische waarden voor naijleffect en verzadiging |
 | Een script dat de dataset maakt, met een vast startgetal voor het toeval | Zodat je de dataset precies opnieuw kunt maken |
 
 ## 8. Toetscriterium
@@ -138,6 +138,6 @@ De opzet is geslaagd als het model:
 
 ## 9. Wat nog openstaat voordat we de data maken
 
-1. **De naam in deze openbare repository** (open vraag 1 in de opzet). Mijn advies: noem het bestand neutraal (`beddenketen_nl_synthetisch.csv`) en zet bovenaan de waarheid dat het een oefendataset is die losjes is gebaseerd op openbare informatie over Swiss Sense. Zo kan niemand de cijfers aanzien voor echte cijfers van Swiss Sense.
+1. **De naam in deze openbare repository: besloten op 17 december 2026.** De gebruiker vindt het goed dat de naam Swiss Sense wordt gebruikt. De bestanden heten `swiss_sense_synthetisch.csv` en `swiss_sense_waarheid.md`. Bovenaan de waarheid en in de README komt dat het een **synthetische oefendataset** is, losjes gebaseerd op openbare informatie, en dat er geen echte cijfers van Swiss Sense in staan.
 2. **De overige open vragen** (Kameo, winkel en online, productgroepen, regio's) heb ik ingevuld volgens de voorstellen uit de opzet: Kameo apart, één omzetkolom met opsplitsingen ernaast, slapen en beddengoed apart, alleen landelijk.
 3. **Het downloaden van de echte CBS- en KNMI-reeksen** gebeurt bij poort 4. Lukt dat vanuit deze omgeving niet, dan bootsen we ze na en melden we dat.
